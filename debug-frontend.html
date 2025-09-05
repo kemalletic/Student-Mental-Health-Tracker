@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call System Debug</title>
+</head>
+<body>
+    <h1>Call System Debug Test</h1>
+    <button id="testCallBtn">Test Call API</button>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('testCallBtn').addEventListener('click', async function() {
+            console.log('🧪 Testing call API...');
+            
+            try {
+                // Create test token (same as backend test)
+                const studentToken = btoa(JSON.stringify({
+                    id: 2,
+                    role: 'student',
+                    firstName: 'Tarik',
+                    lastName: 'Coralic'
+                }));
+                
+                console.log('📋 Token created:', studentToken);
+                
+                const response = await fetch('http://localhost:5000/api/calls/initiate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${studentToken}`
+                    },
+                    body: JSON.stringify({
+                        psychologistId: 3
+                    })
+                });
+                
+                console.log('📊 Response status:', response.status);
+                console.log('📊 Response ok:', response.ok);
+                
+                const data = await response.json();
+                console.log('📄 Response data:', data);
+                
+                document.getElementById('result').innerHTML = `
+                    <h3>Result:</h3>
+                    <p><strong>Status:</strong> ${response.status}</p>
+                    <p><strong>Success:</strong> ${data.success}</p>
+                    <p><strong>Message:</strong> ${data.message}</p>
+                    ${data.callRequest ? `<p><strong>Call ID:</strong> ${data.callRequest.callId}</p>` : ''}
+                `;
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h3>Error:</h3>
+                    <p style="color: red;">${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

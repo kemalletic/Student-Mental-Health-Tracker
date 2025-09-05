@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Meet Integration - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>My Psychologist</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="google-meet-integration.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Student</p>
+                    </div>
+                    <div class="user-actions">
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
+                <li><a href="#" id="mobileDashboardLink"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                <li><a href="#" id="mobilePatientsLink"><i class="fas fa-users"></i><span>Patients</span></a></li>
+                <li><a href="#appointments"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
+                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
+                <li><a href="#" id="mobileResourcesLink"><i class="fas fa-book"></i><span>Resources</span></a></li>
+                <li><a href="#" id="mobileProgressLink"><i class="fas fa-chart-line"></i><span>Progress</span></a></li>
+                <li><a href="#" id="mobilePsychologistLink"><i class="fas fa-user-md"></i><span>My Psychologist</span></a></li>
+                <li class="active"><a href="#"><i class="fas fa-video"></i><span>Google Meet</span></a></li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role" id="mobileUserRole">Loading...</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <div class="notification-bell" id="mobileNotificationBell" style="display: none;">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                    </div>
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="video-main-content">
+            <div class="video-call-header">
+                <h1><i class="fab fa-google"></i> Google Meet Integration</h1>
+                <p>Connect with your psychologist using Google Meet</p>
+            </div>
+
+            <div class="meet-options">
+                <!-- Option 1: Create Meeting -->
+                <div class="meet-option">
+                    <h3><i class="fas fa-plus-circle"></i> Create New Meeting</h3>
+                    <p>Start a new Google Meet session and invite your psychologist</p>
+                    <button id="createMeetingBtn" class="meet-btn primary">
+                        <i class="fas fa-video"></i>
+                        Create Meeting
+                    </button>
+                </div>
+
+                <!-- Option 2: Join Meeting -->
+                <div class="meet-option">
+                    <h3><i class="fas fa-sign-in-alt"></i> Join Meeting</h3>
+                    <p>Join an existing meeting using a meeting code or link</p>
+                    <div class="join-form">
+                        <input type="text" id="meetingCode" placeholder="Enter meeting code or paste Google Meet link">
+                        <button id="joinMeetingBtn" class="meet-btn secondary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Join Meeting
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 3: Scheduled Meeting -->
+                <div class="meet-option">
+                    <h3><i class="fas fa-calendar-alt"></i> Scheduled Meeting</h3>
+                    <p>Join your scheduled session with your psychologist</p>
+                    <div id="scheduledMeeting" class="scheduled-meeting">
+                        <div class="meeting-info">
+                            <h4>Next Session</h4>
+                            <p id="nextSessionInfo">No upcoming sessions</p>
+                        </div>
+                        <button id="joinScheduledBtn" class="meet-btn primary" disabled>
+                            <i class="fas fa-calendar-check"></i>
+                            Join Scheduled Meeting
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meeting Status -->
+            <div id="meetingStatus" class="meeting-status" style="display: none;">
+                <div class="status-content">
+                    <h3>Meeting Status</h3>
+                    <p id="statusMessage">Preparing meeting...</p>
+                    <div class="meeting-actions">
+                        <button id="openMeetBtn" class="meet-btn primary">
+                            <i class="fab fa-google"></i>
+                            Open in Google Meet
+                        </button>
+                        <button id="copyLinkBtn" class="meet-btn secondary">
+                            <i class="fas fa-copy"></i>
+                            Copy Link
+                        </button>
+                        <button id="cancelMeetingBtn" class="meet-btn danger">
+                            <i class="fas fa-times"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to Use</h3>
+                <div class="instruction-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <p>Click "Create Meeting" to start a new Google Meet session</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <p>Share the meeting link with your psychologist</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <p>Join the meeting when your psychologist is ready</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .video-call-container {
+            display: flex;
+            height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .video-main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .video-call-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .video-call-header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .video-call-header p {
+            color: #666;
+            margin: 0;
+        }
+
+        .meet-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .meet-option {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .meet-option:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.1);
+        }
+
+        .meet-option h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meet-option p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .join-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .join-form input {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .meet-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .meet-btn.primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .meet-btn.primary:hover {
+            background: #0056b3;
+        }
+
+        .meet-btn.secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .meet-btn.secondary:hover {
+            background: #545b62;
+        }
+
+        .meet-btn.danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .meet-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .meet-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .scheduled-meeting {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .meeting-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+        }
+
+        .meeting-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        .meeting-status {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-content h3 {
+            margin: 0 0 1rem 0;
+            color: #1976d2;
+        }
+
+        .meeting-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .instruction-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .step-number {
+            background: #007bff;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step p {
+            margin: 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .meet-options {
+                grid-template-columns: 1fr;
+            }
+
+            .meeting-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/google-meet-integration.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/dashboard-nav.js"></script>
+</body>
+</html> 

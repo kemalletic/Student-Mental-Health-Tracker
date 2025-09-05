@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Call - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>My Psychologist</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Student</p>
+                    </div>
+                    <div class="user-actions">
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
+                <li><a href="#" id="mobileDashboardLink"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                <li><a href="#" id="mobilePatientsLink"><i class="fas fa-users"></i><span>Patients</span></a></li>
+                <li><a href="#appointments"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
+                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
+                <li><a href="#" id="mobileResourcesLink"><i class="fas fa-book"></i><span>Resources</span></a></li>
+                <li><a href="#" id="mobileProgressLink"><i class="fas fa-chart-line"></i><span>Progress</span></a></li>
+                <li><a href="#" id="mobilePsychologistLink"><i class="fas fa-user-md"></i><span>My Psychologist</span></a></li>
+                <li class="active"><a href="#"><i class="fas fa-video"></i><span>Video Call</span></a></li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role" id="mobileUserRole">Loading...</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <div class="notification-bell" id="mobileNotificationBell" style="display: none;">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                    </div>
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="video-main-content">
+            <div class="video-call-header">
+                <h1><i class="fas fa-video"></i> Video Call Options</h1>
+                <p>Choose your preferred video call platform</p>
+            </div>
+
+            <div class="platform-options">
+                <!-- Google Meet -->
+                <div class="platform-option">
+                    <div class="platform-icon">
+                        <i class="fab fa-google"></i>
+                    </div>
+                    <div class="platform-info">
+                        <h3>Google Meet</h3>
+                        <p>Free video calling with Google account</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> No time limits</li>
+                            <li><i class="fas fa-check"></i> Screen sharing</li>
+                            <li><i class="fas fa-check"></i> Works in browser</li>
+                            <li><i class="fas fa-check"></i> Recording available</li>
+                        </ul>
+                    </div>
+                    <div class="platform-actions">
+                        <button class="platform-btn primary" onclick="openGoogleMeet()">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open Google Meet
+                        </button>
+                        <button class="platform-btn secondary" onclick="copyGoogleMeetInfo()">
+                            <i class="fas fa-copy"></i>
+                            Copy Info
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Zoom -->
+                <div class="platform-option">
+                    <div class="platform-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="platform-info">
+                        <h3>Zoom</h3>
+                        <p>Professional video conferencing platform</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> High quality video</li>
+                            <li><i class="fas fa-check"></i> Breakout rooms</li>
+                            <li><i class="fas fa-check"></i> Virtual backgrounds</li>
+                            <li><i class="fas fa-check"></i> Meeting recording</li>
+                        </ul>
+                    </div>
+                    <div class="platform-actions">
+                        <button class="platform-btn primary" onclick="openZoom()">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open Zoom
+                        </button>
+                        <button class="platform-btn secondary" onclick="copyZoomInfo()">
+                            <i class="fas fa-copy"></i>
+                            Copy Info
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Microsoft Teams -->
+                <div class="platform-option">
+                    <div class="platform-icon">
+                        <i class="fab fa-microsoft"></i>
+                    </div>
+                    <div class="platform-info">
+                        <h3>Microsoft Teams</h3>
+                        <p>Integrated communication platform</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> File sharing</li>
+                            <li><i class="fas fa-check"></i> Chat integration</li>
+                            <li><i class="fas fa-check"></i> Calendar sync</li>
+                            <li><i class="fas fa-check"></i> Meeting notes</li>
+                        </ul>
+                    </div>
+                    <div class="platform-actions">
+                        <button class="platform-btn primary" onclick="openTeams()">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open Teams
+                        </button>
+                        <button class="platform-btn secondary" onclick="copyTeamsInfo()">
+                            <i class="fas fa-copy"></i>
+                            Copy Info
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Skype -->
+                <div class="platform-option">
+                    <div class="platform-icon">
+                        <i class="fab fa-skype"></i>
+                    </div>
+                    <div class="platform-info">
+                        <h3>Skype</h3>
+                        <p>Simple and reliable video calling</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> Easy to use</li>
+                            <li><i class="fas fa-check"></i> Screen sharing</li>
+                            <li><i class="fas fa-check"></i> File transfer</li>
+                            <li><i class="fas fa-check"></i> Call recording</li>
+                        </ul>
+                    </div>
+                    <div class="platform-actions">
+                        <button class="platform-btn primary" onclick="openSkype()">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open Skype
+                        </button>
+                        <button class="platform-btn secondary" onclick="copySkypeInfo()">
+                            <i class="fas fa-copy"></i>
+                            Copy Info
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to Connect</h3>
+                <div class="instruction-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <p>Choose your preferred video call platform</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <p>Click "Open [Platform]" to launch the service</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <p>Create a meeting and share the link with your psychologist</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <p>Use "Copy Info" to save platform details for later</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <h3><i class="fas fa-phone"></i> Need Help?</h3>
+                <p>If you need assistance setting up your video call, please contact:</p>
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>support@mentalhealthtracker.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>+1 (555) 123-4567</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .video-call-container {
+            display: flex;
+            height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .video-main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .video-call-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .video-call-header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .video-call-header p {
+            color: #666;
+            margin: 0;
+        }
+
+        .platform-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .platform-option {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .platform-option:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.1);
+        }
+
+        .platform-icon {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .platform-icon i {
+            font-size: 3rem;
+            color: #007bff;
+        }
+
+        .platform-info h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .platform-info p {
+            color: #666;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .features li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .features li i {
+            color: #28a745;
+            font-size: 0.875rem;
+        }
+
+        .platform-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .platform-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .platform-btn.primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .platform-btn.primary:hover {
+            background: #0056b3;
+        }
+
+        .platform-btn.secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .platform-btn.secondary:hover {
+            background: #545b62;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .instruction-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .step-number {
+            background: #007bff;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step p {
+            margin: 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .contact-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .contact-info h3 {
+            color: #1976d2;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .contact-info p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+        }
+
+        .contact-item i {
+            color: #2196f3;
+            width: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .platform-options {
+                grid-template-columns: 1fr;
+            }
+
+            .platform-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/external-video-call.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/dashboard-nav.js"></script>
+</body>
+</html> 

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - Student Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .appointments-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .appointments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .appointments-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .appointments-header h1 {
+            color: white;
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .appointments-header h1 i {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2rem;
+        }
+
+        .appointments-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3a86ff, #4ecdc4);
+        }
+
+        .stat-card.scheduled::before {
+            background: linear-gradient(90deg, #3a86ff, #4ecdc4);
+        }
+
+        .stat-card.confirmed::before {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .stat-card.completed::before {
+            background: linear-gradient(90deg, #6c757d, #adb5bd);
+        }
+
+        .stat-card.cancelled::before {
+            background: linear-gradient(90deg, #dc3545, #fd7e14);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .appointments-filters {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            color: #2a3b4c;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-width: 60px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            flex: 1;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .appointments-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .appointment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .appointment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3a86ff, #4ecdc4);
+        }
+
+        .appointment-card.scheduled::before {
+            background: linear-gradient(90deg, #3a86ff, #4ecdc4);
+        }
+
+        .appointment-card.confirmed::before {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .appointment-card.completed::before {
+            background: linear-gradient(90deg, #6c757d, #adb5bd);
+        }
+
+        .appointment-card.cancelled::before {
+            background: linear-gradient(90deg, #dc3545, #fd7e14);
+        }
+
+        .appointment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .appointment-info h3 {
+            margin: 0 0 0.75rem 0;
+            color: #2a3b4c;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .appointment-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .appointment-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6c757d;
+            font-size: 0.95rem;
+            font-weight: 500;
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+
+        .appointment-meta i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .appointment-status {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .appointment-status.scheduled {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #1976d2;
+            border-color: #90caf9;
+        }
+
+        .appointment-status.confirmed {
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            color: #2e7d32;
+            border-color: #a5d6a7;
+        }
+
+        .appointment-status.completed {
+            background: linear-gradient(135deg, #f5f5f5, #eeeeee);
+            color: #424242;
+            border-color: #bdbdbd;
+        }
+
+        .appointment-status.cancelled {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+            border-color: #ef9a9a;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3a86ff, #4ecdc4);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #adb5bd);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .meeting-link-section {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .meeting-link-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+
+        .meeting-link-info i {
+            font-size: 1.2rem;
+        }
+
+        .meeting-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .meeting-link-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .no-appointments {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6c757d;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .no-appointments i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .no-appointments h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #2a3b4c;
+        }
+
+        .no-appointments p {
+            font-size: 1rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6c757d;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .loading p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .appointment-notes {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            font-style: italic;
+            color: #6c757d;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .appointment-notes:empty {
+            display: none;
+        }
+
+        .appointment-notes::before {
+            content: '📝';
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Enhanced responsive design */
+        @media (max-width: 768px) {
+            .appointments-container {
+                padding: 1rem;
+            }
+
+            .appointments-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: flex-start;
+                padding: 1.5rem;
+            }
+
+            .appointments-header h1 {
+                font-size: 2rem;
+            }
+
+            .appointments-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .appointments-filters {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+
+            .filter-group {
+                min-width: auto;
+            }
+
+            .appointment-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .appointment-meta {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .appointment-actions {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .appointments-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stat-card {
+                padding: 1.5rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .appointment-card {
+                padding: 1.5rem;
+            }
+
+            .appointment-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="take-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>My Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="progress.html">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Progress</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Student</p>
+                    </div>
+                    <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="take-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>My Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="progress.html">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Progress</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Student</p>
+                    </div>
+                    <div class="user-actions">
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="mobileSidebarLogoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="mobileNotificationsList">
+                <!-- Mobile notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="appointments-container">
+            <div class="appointments-header">
+                <h1><i class="fas fa-calendar-alt"></i> My Appointments</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshAppointments()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="appointments-stats">
+                <div class="stat-card scheduled">
+                    <div class="stat-number" id="scheduledCount">0</div>
+                    <div class="stat-label">Scheduled</div>
+                </div>
+                <div class="stat-card confirmed">
+                    <div class="stat-number" id="confirmedCount">0</div>
+                    <div class="stat-label">Confirmed</div>
+                </div>
+                <div class="stat-card completed">
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card cancelled">
+                    <div class="stat-number" id="cancelledCount">0</div>
+                    <div class="stat-label">Cancelled</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="appointments-filters">
+                <div class="filter-group">
+                    <label for="statusFilter">Status:</label>
+                    <select id="statusFilter" onchange="filterAppointments()">
+                        <option value="">All Statuses</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateFilter">Date:</label>
+                    <input type="date" id="dateFilter" onchange="filterAppointments()">
+                </div>
+                <div class="filter-group">
+                    <label for="searchFilter">Search:</label>
+                    <input type="text" id="searchFilter" placeholder="Search by psychologist name..." oninput="filterAppointments()">
+                </div>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="appointments-list" id="appointmentsList">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading appointments...</p>
+                </div>
+            </div>
+                    </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
+    <script src="scripts/appointments.js"></script>
+    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+</body>
+</html>

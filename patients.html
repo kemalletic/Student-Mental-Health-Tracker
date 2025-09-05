@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .patients-container {
+            padding: 2rem;
+        }
+        
+        .patients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem 0;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .patients-header h1 {
+            margin: 0;
+            color: #2a3b4c;
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .patients-header h1 i {
+            color: #3a86ff;
+            font-size: 2rem;
+        }
+        
+        .add-patient-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .add-patient-btn:hover {
+            background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+        
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .patient-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .patient-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #3a86ff 0%, #265bb5 100%);
+        }
+        
+        .patient-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #e0e0e0;
+        }
+        
+        .patient-header {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .patient-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3a86ff 0%, #265bb5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(58, 134, 255, 0.3);
+            border: 3px solid #f8f9fa;
+        }
+        
+        .patient-info h3 {
+            margin: 0 0 0.3rem 0;
+            color: #2a3b4c;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .patient-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .patient-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1.2rem 0.8rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+        
+        .stat-item:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateY(-2px);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2a3b4c;
+            margin-bottom: 0.3rem;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .risk-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.8rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid transparent;
+        }
+        
+        .risk-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .risk-high {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .risk-high::before {
+            background: #dc3545;
+        }
+        
+        .risk-moderate {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+        
+        .risk-moderate::before {
+            background: #ffc107;
+        }
+        
+        .risk-low {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        
+        .risk-low::before {
+            background: #28a745;
+        }
+        
+        .patient-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.9rem 1.2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .action-btn:hover::before {
+            left: 100%;
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, #3a86ff 0%, #265bb5 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+        
+        .action-btn.primary:hover {
+            background: linear-gradient(135deg, #265bb5 0%, #1e4a8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(58, 134, 255, 0.4);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #2a3b4c;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .action-btn.secondary:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border-color: #3a86ff;
+            color: #3a86ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(58, 134, 255, 0.15);
+        }
+        
+        .action-btn.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .action-btn.danger:hover {
+            background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .no-patients {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .no-patients i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            align-items: center;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #3a86ff;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.1);
+        }
+        
+        .filter-select {
+            padding: 1rem 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: #f8f9fa;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #3a86ff;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.1);
+        }
+
+        /* Mobile Notifications Panel */
+        .mobile-notifications-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 3000;
+            display: none;
+            overflow-y: auto;
+            animation: slideInFromRight 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .mobile-notifications-header {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-notifications-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .mobile-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.2s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        #mobileNotificationsList {
+            padding: 1rem;
+        }
+
+        .mobile-notification-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+        }
+
+        .mobile-notification-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .mobile-notification-item.unread {
+            border-left: 4px solid #3a86ff;
+            background: #f8fbff;
+        }
+
+        .mobile-notification-item.clickable {
+            cursor: pointer;
+            border: 2px solid #3a86ff;
+        }
+
+        .mobile-notification-item.clickable:hover {
+            background: #e3f2fd;
+        }
+
+        @keyframes slideInFromRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* Mobile notification bell styling */
+        .mobile-nav-user-actions .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            align-self: center;
+            margin: 0 auto;
+        }
+
+        .mobile-nav-user-actions .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .mobile-nav-user-actions .notification-bell i {
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .mobile-nav-user-actions .notification-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+            z-index: 10;
+        }
+
+        /* Prevent icon rotations and ensure navbar stays open */
+        .mobile-nav-user-actions .notification-bell:active i,
+        .mobile-nav-user-actions .notification-bell:focus i,
+        .mobile-nav-user-actions .profile-btn:active i,
+        .mobile-nav-user-actions .profile-btn:focus i,
+        .mobile-nav-user-actions .logout-btn:active i,
+        .mobile-nav-user-actions .logout-btn:focus i {
+            transform: none !important;
+            transition: none !important;
+        }
+
+        /* Ensure mobile nav stays open when notifications are active */
+        .mobile-nav-menu.dashboard-mobile-nav.show {
+            z-index: 1000 !important;
+        }
+
+        .mobile-nav-menu.dashboard-mobile-nav {
+            z-index: 1000 !important;
+        }
+
+        /* Prevent notifications panel from affecting navbar visibility */
+        .mobile-notifications-panel {
+            isolation: isolate;
+        }
+
+        /* Ensure mobile nav overlay doesn't interfere with notifications */
+        .mobile-nav-overlay {
+            z-index: 999 !important;
+        }
+
+        /* Prevent any unwanted interactions between panels */
+        .mobile-notifications-panel * {
+            pointer-events: auto;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .large-modal {
+            max-width: 1000px;
+            width: 95%;
+        }
+
+        .patient-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .patient-details-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+
+        .patient-details-section h4 {
+            margin: 0 0 1rem 0;
+            color: #2a3b4c;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .patient-details-section h4 i {
+            color: #3a86ff;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .detail-value {
+            color: #2a3b4c;
+            font-weight: 500;
+        }
+
+        .assessment-history {
+            margin-top: 2rem;
+        }
+
+        .assessment-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .assessment-item:hover {
+            border-color: #3a86ff;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.1);
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .assessment-title {
+            font-weight: 600;
+            color: #2a3b4c;
+        }
+
+        .assessment-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .assessment-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .assessment-risk {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-moderate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .appointment-history {
+            margin-top: 2rem;
+        }
+
+        .appointment-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .appointment-item:hover {
+            border-color: #3a86ff;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.1);
+        }
+
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-date {
+            font-weight: 600;
+            color: #2a3b4c;
+        }
+
+        .appointment-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-scheduled {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-confirmed {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-completed {
+            background: #f5f5f5;
+            color: #424242;
+        }
+
+        .status-cancelled {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .appointment-details {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .no-data i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .patient-details-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .large-modal {
+                width: 98%;
+                margin: 1vh auto;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f8f9fa;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e9ecef;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Assessment List Styles */
+        .assessment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .assessment-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .assessment-item:hover {
+            border-color: #3a86ff;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.1);
+        }
+
+        .assessment-item.high-risk {
+            border-left: 4px solid #dc3545;
+            background: #fff5f5;
+        }
+
+        .assessment-item.moderate-risk {
+            border-left: 4px solid #ffc107;
+            background: #fffbf0;
+        }
+
+        .assessment-item.low-risk {
+            border-left: 4px solid #28a745;
+            background: #f8fff9;
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .assessment-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .assessment-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .assessment-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .risk-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .risk-badge.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-badge.moderate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-badge.low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Assessment Details Styles */
+        .assessment-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .assessment-summary {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #3a86ff;
+        }
+
+        .assessment-summary h3 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .summary-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .questions-section {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .questions-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .questions-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .question-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .answer-display {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 6px;
+            border-left: 3px solid #3a86ff;
+        }
+
+        .answer-text {
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .answer-meta {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .critical-answer {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .critical-answer .answer-text {
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        /* Mobile notifications responsive adjustments */
+        @media (max-width: 480px) {
+            .mobile-notifications-header {
+                padding: 0.75rem;
+            }
+            
+            .mobile-notifications-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            .mobile-close-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.25rem;
+            }
+            
+            /* Center notification bell on small screens */
+            .mobile-nav-user-actions .notification-bell {
+                align-self: center;
+                margin: 0 auto;
+                width: fit-content;
+            }
+            
+            /* Make notification badge more prominent on small screens */
+            .mobile-nav-user-actions .notification-badge {
+                width: 22px;
+                height: 22px;
+                font-size: 0.8rem;
+                top: 0.2rem;
+                right: 0.2rem;
+            }
+            
+            #mobileNotificationsList {
+                padding: 0.75rem;
+            }
+            
+            .mobile-notification-item {
+                padding: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+
+            /* Mobile modal adjustments */
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .large-modal {
+                width: 98%;
+            }
+
+            .modal-header {
+                padding: 1rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Mobile patient card adjustments */
+            .patients-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .patient-card {
+                padding: 1.5rem;
+            }
+
+            .patient-header {
+                gap: 1rem;
+            }
+
+            .patient-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .patient-info h3 {
+                font-size: 1.2rem;
+            }
+
+            .patient-actions {
+                grid-template-columns: 1fr;
+                gap: 0.6rem;
+            }
+
+            .action-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .search-filter {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .filter-select {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .patients-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .patients-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .add-patient-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                    <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
+                <li><a href="psychologist-dashboard.html"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="#"><i class="fas fa-users"></i><span>Patients</span></a></li>
+                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
+
+                <li><a href="user-profile.html"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                <li><a href="external-video-call.html"><i class="fas fa-video"></i><span>Video Calls</span></a></li>
+                <li><a href="#reports"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <div class="notification-bell" id="mobileNotificationBell">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                    </div>
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="mobileNotificationsList">
+                <!-- Mobile notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="patients-container">
+                <div class="patients-header">
+                    <h1><i class="fas fa-users"></i> My Patients</h1>
+                    <button class="add-patient-btn" onclick="window.location.href='add-patient.html'">
+                        <i class="fas fa-user-plus"></i>
+                        Add Patient
+                    </button>
+                </div>
+
+                <div class="search-filter">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search patients...">
+                    <select class="filter-select" id="riskFilter">
+                        <option value="">All Risk Levels</option>
+                        <option value="high">High Risk</option>
+                        <option value="moderate">Moderate Risk</option>
+                        <option value="low">Low Risk</option>
+                    </select>
+                </div>
+
+                <div id="loading" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading patients...</p>
+                </div>
+
+                <div id="error" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorMessage"></span>
+                </div>
+
+                <div id="noPatients" class="no-patients" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <h3>No Patients Found</h3>
+                    <p>You haven't been assigned any patients yet.</p>
+                    <button class="add-patient-btn" onclick="window.location.href='add-patient.html'">
+                        <i class="fas fa-user-plus"></i>
+                        Add Your First Patient
+                    </button>
+                </div>
+
+                <div id="patientsGrid" class="patients-grid" style="display: none;">
+                    <!-- Patient cards will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+            <!-- Patient Details Modal -->
+        <div id="patientDetailsModal" class="modal">
+            <div class="modal-content large-modal">
+                <div class="modal-header">
+                    <h3 id="patientDetailsTitle">Patient Details</h3>
+                    <button class="close-btn" onclick="closePatientDetailsModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="patientDetailsLoading" class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading patient details...</p>
+                    </div>
+                    <div id="patientDetailsError" class="error" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p id="patientDetailsErrorMessage"></p>
+                    </div>
+                    <div id="patientDetailsContent" style="display: none;">
+                        <!-- Patient Details Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div id="patientAssessmentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalPatientName">Patient Assessments</h2>
+                <button class="modal-close" onclick="closePatientAssessmentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="assessmentLoading" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading assessments...</p>
+                </div>
+                <div id="assessmentError" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="assessmentErrorMessage"></span>
+                </div>
+                <div id="assessmentList" class="assessment-list" style="display: none;">
+                    <!-- Assessments will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Details Modal -->
+    <div id="assessmentDetailsModal" class="modal" style="display: none;">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2 id="assessmentDetailsTitle">Assessment Details</h2>
+                <button class="modal-close" onclick="closeAssessmentDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="assessmentDetailsLoading" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading assessment details...</p>
+                </div>
+                <div id="assessmentDetailsError" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="assessmentDetailsErrorMessage"></span>
+                </div>
+                <div id="assessmentDetailsContent" class="assessment-details" style="display: none;">
+                    <!-- Assessment details will be loaded here -->
+                </div>
+            </div>
+        </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/patients.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script>
+        let currentUser = null;
+        let patients = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set user info
+            currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userNameElement = document.getElementById('userName');
+            if (userNameElement && currentUser) {
+                const fullName = currentUser.firstName && currentUser.lastName ? 
+                    `${currentUser.firstName} ${currentUser.lastName}` : 'Psychologist';
+                userNameElement.textContent = fullName;
+            }
+
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    localStorage.removeItem('currentUser');
+                    window.location.href = 'login.html';
+                });
+            }
+
+            // Load patients
+            loadPatients();
+
+            // Load notifications
+            loadNotifications();
+
+            // Search and filter functionality
+            const searchInput = document.getElementById('searchInput');
+            const riskFilter = document.getElementById('riskFilter');
+
+            searchInput.addEventListener('input', filterPatients);
+            riskFilter.addEventListener('change', filterPatients);
+
+            // Connect to WebSocket for real-time notifications
+            connectToWebSocket();
+        });
+
+        // WebSocket connection for real-time notifications
+        function connectToWebSocket() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                console.log('No current user found for WebSocket connection');
+                return;
+            }
+
+            const socket = io('http://localhost:5000');
+            
+            socket.on('connect', () => {
+                console.log('Connected to WebSocket server');
+                socket.emit('join', { userId: currentUser.id, role: currentUser.role });
+            });
+
+            socket.on('notification', (notification) => {
+                console.log('Received notification:', notification);
+                
+                if (notification.type === 'high_risk_assessment') {
+                    showAssessmentNotification(notification, 'high-risk');
+                } else if (notification.type === 'assessment_completed') {
+                    showAssessmentNotification(notification, 'completed');
+                }
+                
+                // Refresh notifications when new ones arrive
+                loadNotifications();
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Disconnected from WebSocket server');
+            });
+        }
+
+        // Load notifications for the current user
+        async function loadNotifications() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    console.log('No current user found');
+                    return;
+                }
+
+                const response = await fetch(`http://localhost:5000/api/auth/notifications/${currentUser.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const notifications = await response.json();
+                console.log('Loaded notifications:', notifications);
+                
+                // Update notification count in header if it exists
+                const notificationBadge = document.querySelector('.notification-badge');
+                if (notificationBadge) {
+                    const unreadCount = notifications.filter(n => !n.isRead).length;
+                    if (unreadCount > 0) {
+                        notificationBadge.textContent = unreadCount;
+                        notificationBadge.style.display = 'flex';
+                    } else {
+                        notificationBadge.style.display = 'none';
+                    }
+                }
+                
+                // Update notification list if it exists
+                const notificationList = document.querySelector('.notification-list');
+                if (notificationList) {
+                    if (notifications.length === 0) {
+                        notificationList.innerHTML = '<div class="no-notifications">No notifications</div>';
+                    } else {
+                        notificationList.innerHTML = notifications.map(notification => {
+                            const notificationData = typeof notification.data === 'string' ? 
+                                JSON.parse(notification.data) : notification.data;
+                            
+                            const isAssessmentNotification = notification.type === 'assessment_completed' || 
+                                                           notification.type === 'high_risk_assessment';
+                            
+                            const clickHandler = isAssessmentNotification && notificationData?.assessmentId ? 
+                                `onclick="handleNotificationClick('${notification.type}', ${notificationData.assessmentId})"` : '';
+                            
+                            const cursorStyle = isAssessmentNotification ? 'cursor: pointer;' : '';
+                            
+                            return `
+                                <div class="notification-item ${!notification.isRead ? 'unread' : ''}" 
+                                     ${clickHandler} 
+                                     style="${cursorStyle}">
+                                    <div class="notification-icon">
+                                        ${getNotificationIcon(notification.type)}
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">${notification.title}</div>
+                                        <div class="notification-message">${notification.message}</div>
+                                        <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
+                                        ${isAssessmentNotification ? '<div class="notification-hint">Click to view assessment</div>' : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'assessment_completed':
+                    return '📝';
+                case 'high_risk_assessment':
+                    return '🚨';
+                case 'assessment_assigned':
+                    return '📋';
+                // Call notification types removed
+                default:
+                    return '🔔';
+            }
+        }
+
+        function handleNotificationClick(type, assessmentId) {
+            if (type === 'assessment_completed' || type === 'high_risk_assessment') {
+                if (assessmentId && assessmentId !== 'null') {
+                    window.location.href = `review-assessment.html?id=${assessmentId}`;
+                } else {
+                    alert('Assessment ID not found');
+                }
+            }
+        }
+
+        function showAssessmentNotification(notification, type) {
+            // Remove any existing assessment notification
+            const existingNotification = document.querySelector('.assessment-notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+
+            const isHighRisk = type === 'high-risk';
+            const icon = isHighRisk ? '🚨' : '📝';
+            const title = isHighRisk ? 'High Risk Assessment' : 'Assessment Completed';
+            const bgColor = isHighRisk ? '#fee' : '#efe';
+            const borderColor = isHighRisk ? '#fcc' : '#cfc';
+            const textColor = isHighRisk ? '#c33' : '#363';
+
+            // Create notification element
+            const notificationEl = document.createElement('div');
+            notificationEl.className = 'assessment-notification';
+            notificationEl.innerHTML = `
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <span style="font-size: 1.5rem;">${icon}</span>
+                        <h3>${title}</h3>
+                        <button class="close-btn" onclick="closeAssessmentNotification()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <p style="margin: 0.5rem 0; font-weight: 500;">${notification.message}</p>
+                    <div class="notification-details">
+                        <p><strong>Student:</strong> ${notification.data?.studentName || 'Unknown'}</p>
+                        <p><strong>Assessment:</strong> ${notification.data?.type || 'Unknown'}</p>
+                        ${notification.data?.riskLevel ? `<p><strong>Risk Level:</strong> <span class="risk-badge ${notification.data.riskLevel}">${notification.data.riskLevel.toUpperCase()}</span></p>` : ''}
+                        ${notification.data?.riskScore ? `<p><strong>Risk Score:</strong> ${notification.data.riskScore}%</p>` : ''}
+                    </div>
+                    <div class="notification-actions">
+                        <button class="view-assessment-btn" onclick="viewAssessmentFromNotification(${notification.data?.assessmentId})">
+                            <i class="fas fa-eye"></i> View Assessment
+                        </button>
+                        <button class="review-assessment-btn" onclick="reviewAssessmentFromNotification(${notification.data?.assessmentId})">
+                            <i class="fas fa-clipboard-check"></i> Review Assessment
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Add styles
+            notificationEl.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${bgColor};
+                border: 2px solid ${borderColor};
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                padding: 1.5rem;
+                z-index: 1000;
+                min-width: 350px;
+                max-width: 400px;
+                animation: slideIn 0.3s ease;
+                color: ${textColor};
+            `;
+
+            // Add animation styles if not already present
+            if (!document.querySelector('#assessment-notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'assessment-notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    .assessment-notification .notification-header {
+                        display: flex;
+                        align-items: center;
+                        gap: 0.8rem;
+                        margin-bottom: 1rem;
+                        justify-content: space-between;
+                    }
+                    .assessment-notification .notification-header h3 {
+                        margin: 0;
+                        flex: 1;
+                    }
+                    .assessment-notification .close-btn {
+                        background: none;
+                        border: none;
+                        font-size: 1.2rem;
+                        cursor: pointer;
+                        color: inherit;
+                        padding: 0.2rem;
+                        border-radius: 50%;
+                        transition: background 0.2s;
+                    }
+                    .assessment-notification .close-btn:hover {
+                        background: rgba(0,0,0,0.1);
+                    }
+                    .assessment-notification .notification-details {
+                        background: rgba(255,255,255,0.7);
+                        padding: 0.8rem;
+                        border-radius: 8px;
+                        margin: 1rem 0;
+                    }
+                    .assessment-notification .notification-details p {
+                        margin: 0.3rem 0;
+                        font-size: 0.9rem;
+                    }
+                    .assessment-notification .risk-badge {
+                        padding: 0.2rem 0.5rem;
+                        border-radius: 12px;
+                        font-size: 0.8rem;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                    }
+                    .assessment-notification .risk-badge.critical,
+                    .assessment-notification .risk-badge.high {
+                        background: #fcc;
+                        color: #c33;
+                    }
+                    .assessment-notification .risk-badge.moderate {
+                        background: #ffc;
+                        color: #a50;
+                    }
+                    .assessment-notification .risk-badge.low {
+                        background: #cfc;
+                        color: #363;
+                    }
+                    .assessment-notification .notification-actions {
+                        display: flex;
+                        gap: 0.8rem;
+                        margin-top: 1rem;
+                    }
+                    .assessment-notification .view-assessment-btn,
+                    .assessment-notification .review-assessment-btn {
+                        flex: 1;
+                        padding: 0.8rem;
+                        border: none;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: all 0.2s;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 0.5rem;
+                    }
+                    .assessment-notification .view-assessment-btn {
+                        background: #3a86ff;
+                        color: white;
+                    }
+                    .assessment-notification .view-assessment-btn:hover {
+                        background: #265bb5;
+                        transform: translateY(-2px);
+                    }
+                    .assessment-notification .review-assessment-btn {
+                        background: #28a745;
+                        color: white;
+                    }
+                    .assessment-notification .review-assessment-btn:hover {
+                        background: #218838;
+                        transform: translateY(-2px);
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            document.body.appendChild(notificationEl);
+
+            // Auto-remove after 30 seconds
+            setTimeout(() => {
+                if (notificationEl.parentNode) {
+                    notificationEl.remove();
+                }
+            }, 30000);
+        }
+
+        function closeAssessmentNotification() {
+            const notification = document.querySelector('.assessment-notification');
+            if (notification) {
+                notification.remove();
+            }
+        }
+
+        function viewAssessmentFromNotification(assessmentId) {
+            if (!assessmentId) {
+                alert('Assessment ID not found');
+                return;
+            }
+            
+            // Close the notification
+            closeAssessmentNotification();
+            
+            // Navigate to review assessment page
+            window.location.href = `review-assessment.html?id=${assessmentId}`;
+        }
+
+        function reviewAssessmentFromNotification(assessmentId) {
+            if (!assessmentId) {
+                alert('Assessment ID not found');
+                return;
+            }
+            
+            // Close the notification
+            closeAssessmentNotification();
+            
+            // Navigate to review assessment page
+            window.location.href = `review-assessment.html?id=${assessmentId}`;
+        }
+
+        async function loadPatients() {
+            try {
+                const response = await fetch(`http://localhost:5000/api/auth/psychologist/${currentUser.id}/patients`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                patients = await response.json();
+                displayPatients(patients);
+                
+            } catch (error) {
+                console.error('Error loading patients:', error);
+                showError('Failed to load patients. Please try again.');
+            }
+        }
+
+        function displayPatients(patientsToShow) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const noPatients = document.getElementById('noPatients');
+            const patientsGrid = document.getElementById('patientsGrid');
+
+            loading.style.display = 'none';
+            error.style.display = 'none';
+            noPatients.style.display = 'none';
+            patientsGrid.style.display = 'none';
+
+            if (patientsToShow.length === 0) {
+                noPatients.style.display = 'block';
+                return;
+            }
+
+            patientsGrid.style.display = 'grid';
+            patientsGrid.innerHTML = patientsToShow.map(patient => {
+                const initials = `${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}`;
+                const riskClass = patient.latestRiskLevel === 'high' ? 'risk-high' : 
+                                patient.latestRiskLevel === 'moderate' ? 'risk-moderate' : 'risk-low';
+                
+                return `
+                    <div class="patient-card" data-patient-id="${patient.id}">
+                        <div class="patient-header">
+                            <div class="patient-avatar">${initials}</div>
+                            <div class="patient-info">
+                                <h3>${patient.firstName} ${patient.lastName}</h3>
+                                <p>${patient.email}</p>
+                                <div class="risk-indicator ${riskClass}">
+                                    ${patient.latestRiskLevel || 'Unknown'} Risk
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="patient-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${patient.assessmentCount || 0}</div>
+                                <div class="stat-label">Assessments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${patient.highRiskCount || 0}</div>
+                                <div class="stat-label">High Risk</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${patient.lastAssessmentDays || 'N/A'}</div>
+                                <div class="stat-label">Days Ago</div>
+                            </div>
+                        </div>
+                        
+                        <div class="patient-actions">
+                            <button class="action-btn primary" onclick="viewPatientAssessments(${patient.id}, '${patient.firstName} ${patient.lastName}')">
+                                <i class="fas fa-clipboard-list"></i> Assessments
+                            </button>
+                            <button class="action-btn secondary" onclick="viewPatientDetails(${patient.id})">
+                                <i class="fas fa-eye"></i> Details
+                            </button>
+                            <button class="action-btn secondary" onclick="scheduleAppointment(${patient.id})">
+                                <i class="fas fa-calendar"></i> Schedule
+                            </button>
+                            <button class="action-btn secondary" onclick="startVideoCall(${patient.id})">
+                                <i class="fas fa-video"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterPatients() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const riskFilter = document.getElementById('riskFilter').value;
+            
+            const filteredPatients = patients.filter(patient => {
+                const matchesSearch = patient.firstName.toLowerCase().includes(searchTerm) || 
+                                    patient.lastName.toLowerCase().includes(searchTerm) ||
+                                    patient.email.toLowerCase().includes(searchTerm);
+                
+                const matchesRisk = !riskFilter || patient.latestRiskLevel === riskFilter;
+                
+                return matchesSearch && matchesRisk;
+            });
+            
+            displayPatients(filteredPatients);
+        }
+
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // Global variables for modals
+        let currentPatientId = null;
+        let currentPatientName = null;
+
+        function viewPatientAssessments(patientId, patientName) {
+            currentPatientId = patientId;
+            currentPatientName = patientName;
+            
+            // Update modal title
+            document.getElementById('modalPatientName').textContent = `${patientName} - Assessments`;
+            
+            // Show modal
+            document.getElementById('patientAssessmentModal').style.display = 'flex';
+            
+            // Load assessments
+            loadPatientAssessments(patientId);
+        }
+
+        function closePatientAssessmentModal() {
+            document.getElementById('patientAssessmentModal').style.display = 'none';
+            currentPatientId = null;
+            currentPatientName = null;
+        }
+
+        function closeAssessmentDetailsModal() {
+            document.getElementById('assessmentDetailsModal').style.display = 'none';
+        }
+
+        async function loadPatientAssessments(patientId) {
+            const loading = document.getElementById('assessmentLoading');
+            const error = document.getElementById('assessmentError');
+            const assessmentList = document.getElementById('assessmentList');
+            
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            assessmentList.style.display = 'none';
+            
+            try {
+                const authToken = localStorage.getItem('authToken');
+                const response = await fetch(`http://localhost:5000/api/assessments/student/${patientId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const assessments = await response.json();
+                displayPatientAssessments(assessments);
+                
+            } catch (error) {
+                console.error('Error loading patient assessments:', error);
+                showAssessmentError('Failed to load assessments. Please try again.');
+            }
+        }
+
+        function displayPatientAssessments(assessments) {
+            const loading = document.getElementById('assessmentLoading');
+            const error = document.getElementById('assessmentError');
+            const assessmentList = document.getElementById('assessmentList');
+            
+            loading.style.display = 'none';
+            error.style.display = 'none';
+            
+            if (assessments.length === 0) {
+                assessmentList.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #666;">
+                        <i class="fas fa-clipboard-list" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <h3>No Assessments Found</h3>
+                        <p>This patient hasn't completed any assessments yet.</p>
+                    </div>
+                `;
+                assessmentList.style.display = 'block';
+                return;
+            }
+            
+            assessmentList.style.display = 'block';
+            assessmentList.innerHTML = assessments.map(assessment => {
+                const completedDate = assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString() : 'Not completed';
+                const riskClass = assessment.riskLevel === 'high' || assessment.riskLevel === 'critical' ? 'high-risk' : 
+                                assessment.riskLevel === 'moderate' ? 'moderate-risk' : 'low-risk';
+                const riskBadgeClass = assessment.riskLevel === 'high' || assessment.riskLevel === 'critical' ? 'high' : 
+                                     assessment.riskLevel === 'moderate' ? 'moderate' : 'low';
+                
+                return `
+                    <div class="assessment-item ${riskClass}" onclick="viewAssessmentDetails(${assessment.id}, '${assessment.title}')">
+                        <div class="assessment-header">
+                            <div class="assessment-title">${assessment.title}</div>
+                            <div class="assessment-date">${completedDate}</div>
+                        </div>
+                        <div class="assessment-meta">
+                            <span>Status: ${assessment.status}</span>
+                            <span class="risk-badge ${riskBadgeClass}">${assessment.riskLevel || 'Unknown'} Risk</span>
+                            ${assessment.riskScore ? `<span>Score: ${assessment.riskScore}%</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function viewAssessmentDetails(assessmentId, assessmentTitle) {
+            // Update modal title
+            document.getElementById('assessmentDetailsTitle').textContent = assessmentTitle;
+            
+            // Show modal
+            document.getElementById('assessmentDetailsModal').style.display = 'flex';
+            
+            // Load assessment details
+            loadAssessmentDetails(assessmentId);
+        }
+
+        async function loadAssessmentDetails(assessmentId) {
+            const loading = document.getElementById('assessmentDetailsLoading');
+            const error = document.getElementById('assessmentDetailsError');
+            const content = document.getElementById('assessmentDetailsContent');
+            
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            content.style.display = 'none';
+            
+            try {
+                const authToken = localStorage.getItem('authToken');
+                
+                // Load assessment with questions
+                const assessmentResponse = await fetch(`http://localhost:5000/api/assessments/${assessmentId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!assessmentResponse.ok) {
+                    throw new Error(`HTTP error! status: ${assessmentResponse.status}`);
+                }
+                
+                const assessment = await assessmentResponse.json();
+                
+                // Load assessment answers
+                const answersResponse = await fetch(`http://localhost:5000/api/assessments/${assessmentId}/answers`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!answersResponse.ok) {
+                    throw new Error(`HTTP error! status: ${answersResponse.status}`);
+                }
+                
+                const answers = await answersResponse.json();
+                
+                displayAssessmentDetails(assessment, answers);
+                
+            } catch (error) {
+                console.error('Error loading assessment details:', error);
+                showAssessmentDetailsError('Failed to load assessment details. Please try again.');
+            }
+        }
+
+        function displayAssessmentDetails(assessment, answers) {
+            const loading = document.getElementById('assessmentDetailsLoading');
+            const error = document.getElementById('assessmentDetailsError');
+            const content = document.getElementById('assessmentDetailsContent');
+            
+            loading.style.display = 'none';
+            error.style.display = 'none';
+            content.style.display = 'block';
+            
+            // Create answers map for easy lookup
+            const answersMap = {};
+            answers.forEach(answer => {
+                answersMap[answer.questionId] = answer;
+            });
+            
+            content.innerHTML = `
+                <div class="assessment-summary">
+                    <h3>Assessment Summary</h3>
+                    <p>${assessment.description || 'No description available'}</p>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <div class="summary-label">Status</div>
+                            <div class="summary-value">${assessment.status}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Risk Level</div>
+                            <div class="summary-value">${assessment.riskLevel || 'Unknown'}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Completed Date</div>
+                            <div class="summary-value">${assessment.completedAt ? new Date(assessment.completedAt).toLocaleDateString() : 'Not completed'}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Due Date</div>
+                            <div class="summary-value">${assessment.dueDate ? new Date(assessment.dueDate).toLocaleDateString() : 'No due date'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="questions-section">
+                    <div class="questions-header">
+                        <h3>Questions & Answers (${assessment.questions ? assessment.questions.length : 0})</h3>
+                    </div>
+                    ${assessment.questions ? assessment.questions.map(question => {
+                        const answer = answersMap[question.id];
+                        const isCritical = answer && answer.scaleValue && question.criticalThreshold && answer.scaleValue >= question.criticalThreshold;
+                        
+                        return `
+                            <div class="question-item">
+                                <div class="question-text">${question.questionText}</div>
+                                <div class="question-meta">
+                                    <span>Type: ${question.type}</span>
+                                    <span>Weight: ${question.riskWeight || 1}</span>
+                                    ${question.criticalThreshold ? `<span>Critical: ${question.criticalThreshold}+</span>` : ''}
+                                </div>
+                                <div class="answer-display ${isCritical ? 'critical-answer' : ''}">
+                                    ${answer ? `
+                                        <div class="answer-text">
+                                            ${question.type === 'scale' ? `Scale: ${answer.scaleValue || answer.answerValue}` : 
+                                              question.type === 'text' ? answer.textResponse || answer.answerValue : 
+                                              answer.answerValue}
+                                        </div>
+                                        <div class="answer-meta">
+                                            Answered: ${new Date(answer.answeredAt).toLocaleString()}
+                                            ${answer.riskScore ? ` | Risk Score: ${answer.riskScore}` : ''}
+                                        </div>
+                                    ` : `
+                                        <div class="answer-text" style="color: #999; font-style: italic;">
+                                            No answer provided
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : '<div style="padding: 1rem; color: #666;">No questions found</div>'}
+                </div>
+            `;
+        }
+
+        function showAssessmentError(message) {
+            document.getElementById('assessmentLoading').style.display = 'none';
+            document.getElementById('assessmentError').style.display = 'block';
+            document.getElementById('assessmentErrorMessage').textContent = message;
+        }
+
+        function showAssessmentDetailsError(message) {
+            document.getElementById('assessmentDetailsLoading').style.display = 'none';
+            document.getElementById('assessmentDetailsError').style.display = 'block';
+            document.getElementById('assessmentDetailsErrorMessage').textContent = message;
+        }
+
+        function viewPatientDetails(patientId) {
+            const patient = patients.find(p => p.id === patientId);
+            if (!patient) {
+                alert('Patient not found');
+                return;
+            }
+            
+            // Update modal title
+            document.getElementById('patientDetailsTitle').textContent = `${patient.firstName} ${patient.lastName} - Patient Details`;
+            
+            // Show modal
+            document.getElementById('patientDetailsModal').style.display = 'flex';
+            
+            // Load patient details
+            loadPatientDetails(patientId);
+        }
+
+        function closePatientDetailsModal() {
+            document.getElementById('patientDetailsModal').style.display = 'none';
+        }
+
+        async function loadPatientDetails(patientId) {
+            const loading = document.getElementById('patientDetailsLoading');
+            const error = document.getElementById('patientDetailsError');
+            const content = document.getElementById('patientDetailsContent');
+            
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            content.style.display = 'none';
+            
+            try {
+                const token = localStorage.getItem('authToken');
+                
+                // Load patient assessments
+                const assessmentsResponse = await fetch(`${API_CONFIG.BASE_URL}/api/assessments/student/${patientId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                // Load patient appointments
+                const appointmentsResponse = await fetch(`${API_CONFIG.BASE_URL}/api/appointments/student/${patientId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                let assessments = [];
+                let appointments = [];
+                
+                if (assessmentsResponse.ok) {
+                    assessments = await assessmentsResponse.json();
+                }
+                
+                if (appointmentsResponse.ok) {
+                    appointments = await appointmentsResponse.json();
+                }
+                
+                // Display patient details
+                displayPatientDetails(patientId, assessments, appointments);
+                
+            } catch (error) {
+                console.error('Error loading patient details:', error);
+                showPatientDetailsError('Failed to load patient details. Please try again.');
+            }
+        }
+
+        function displayPatientDetails(patientId, assessments, appointments) {
+            const patient = patients.find(p => p.id === patientId);
+            const loading = document.getElementById('patientDetailsLoading');
+            const content = document.getElementById('patientDetailsContent');
+            
+            loading.style.display = 'none';
+            content.style.display = 'block';
+            
+            // Calculate statistics
+            const totalAssessments = assessments.length;
+            const completedAssessments = assessments.filter(a => a.status === 'completed').length;
+            const highRiskAssessments = assessments.filter(a => a.riskLevel === 'high').length;
+            const totalAppointments = appointments.length;
+            const upcomingAppointments = appointments.filter(a => 
+                a.status === 'scheduled' || a.status === 'confirmed'
+            ).length;
+            
+            // Get latest assessment
+            const latestAssessment = assessments.length > 0 ? 
+                assessments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0] : null;
+            
+            // Get latest appointment
+            const latestAppointment = appointments.length > 0 ? 
+                appointments.sort((a, b) => new Date(a.date) - new Date(b.date))[0] : null;
+            
+            content.innerHTML = `
+                <div class="patient-details-grid">
+                    <div class="patient-details-section">
+                        <h4><i class="fas fa-user"></i> Personal Information</h4>
+                        <div class="detail-item">
+                            <span class="detail-label">Full Name:</span>
+                            <span class="detail-value">${patient.firstName} ${patient.lastName}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${patient.email}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Student ID:</span>
+                            <span class="detail-value">${patient.id}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Current Risk Level:</span>
+                            <span class="detail-value">
+                                <span class="assessment-risk ${patient.latestRiskLevel ? 'risk-' + patient.latestRiskLevel.toLowerCase() : ''}">
+                                    ${patient.latestRiskLevel || 'Unknown'}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-details-section">
+                        <h4><i class="fas fa-chart-bar"></i> Statistics</h4>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Assessments:</span>
+                            <span class="detail-value">${totalAssessments}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Completed Assessments:</span>
+                            <span class="detail-value">${completedAssessments}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">High Risk Assessments:</span>
+                            <span class="detail-value">${highRiskAssessments}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Appointments:</span>
+                            <span class="detail-value">${totalAppointments}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Upcoming Appointments:</span>
+                            <span class="detail-value">${upcomingAppointments}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="assessment-history">
+                    <h4><i class="fas fa-clipboard-list"></i> Assessment History</h4>
+                    ${assessments.length > 0 ? assessments.map(assessment => {
+                        const assessmentDate = new Date(assessment.createdAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        return `
+                            <div class="assessment-item">
+                                <div class="assessment-header">
+                                    <div>
+                                        <div class="assessment-title">${assessment.title || 'Assessment'}</div>
+                                        <div class="assessment-date">${assessmentDate}</div>
+                                    </div>
+                                    <div>
+                                        <span class="assessment-status status-${assessment.status}">${assessment.status}</span>
+                                        ${assessment.riskLevel ? `
+                                            <span class="assessment-risk risk-${assessment.riskLevel.toLowerCase()}">
+                                                ${assessment.riskLevel} Risk
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                ${assessment.notes ? `<p>${assessment.notes}</p>` : ''}
+                            </div>
+                        `;
+                    }).join('') : `
+                        <div class="no-data">
+                            <i class="fas fa-clipboard-list"></i>
+                            <p>No assessments found for this patient.</p>
+                        </div>
+                    `}
+                </div>
+                
+                <div class="appointment-history">
+                    <h4><i class="fas fa-calendar-alt"></i> Appointment History</h4>
+                    ${appointments.length > 0 ? appointments.map(appointment => {
+                        const appointmentDate = new Date(appointment.date).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                        
+                        const durationText = appointment.duration === 60 ? '1 hour' : `${appointment.duration} minutes`;
+                        
+                        return `
+                            <div class="appointment-item">
+                                <div class="appointment-header">
+                                    <div class="appointment-date">${appointmentDate} at ${appointment.time}</div>
+                                    <span class="appointment-status status-${appointment.status}">${appointment.status}</span>
+                                </div>
+                                <div class="appointment-details">
+                                    <strong>Type:</strong> ${getTypeText(appointment.type)} | 
+                                    <strong>Duration:</strong> ${durationText} | 
+                                    <strong>Location:</strong> ${getLocationText(appointment.location)}
+                                    ${appointment.notes ? `<br><strong>Notes:</strong> ${appointment.notes}` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : `
+                        <div class="no-data">
+                            <i class="fas fa-calendar-alt"></i>
+                            <p>No appointments found for this patient.</p>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function showPatientDetailsError(message) {
+            const loading = document.getElementById('patientDetailsLoading');
+            const error = document.getElementById('patientDetailsError');
+            const errorMessage = document.getElementById('patientDetailsErrorMessage');
+            
+            loading.style.display = 'none';
+            error.style.display = 'block';
+            errorMessage.textContent = message;
+        }
+
+        // Helper functions for appointment details
+        function getTypeText(type) {
+            const typeMap = {
+                'initial': 'Initial Consultation',
+                'follow_up': 'Follow-up Session',
+                'assessment_review': 'Assessment Review',
+                'crisis_intervention': 'Crisis Intervention',
+                'therapy': 'Therapy Session',
+                'other': 'Other'
+            };
+            return typeMap[type] || type;
+        }
+
+        function getLocationText(location) {
+            const locationMap = {
+                'video_call': 'Video Call',
+                'in_person': 'In Person',
+                'phone_call': 'Phone Call'
+            };
+            return locationMap[location] || location;
+        }
+
+        function scheduleAppointment(patientId) {
+            const patient = patients.find(p => p.id === patientId);
+            if (!patient) {
+                alert('Patient not found');
+                return;
+            }
+            
+            showAppointmentModal(patient);
+        }
+
+        function showAppointmentModal(patient) {
+            // Remove any existing modal
+            const existingModal = document.querySelector('.appointment-modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            const modal = document.createElement('div');
+            modal.className = 'appointment-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Schedule Appointment</h3>
+                        <button class="close-btn" onclick="closeAppointmentModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="patient-info">
+                            <h4>Patient: ${patient.firstName} ${patient.lastName}</h4>
+                            <p>${patient.email}</p>
+                        </div>
+                        
+                        <form id="appointmentForm">
+                            <div class="form-group">
+                                <label for="appointmentDate">Date:</label>
+                                <input type="date" id="appointmentDate" required min="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointmentTime">Time:</label>
+                                <input type="time" id="appointmentTime" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointmentDuration">Duration (minutes):</label>
+                                <select id="appointmentDuration" required>
+                                    <option value="30">30 minutes</option>
+                                    <option value="45">45 minutes</option>
+                                    <option value="60" selected>60 minutes</option>
+                                    <option value="90">90 minutes</option>
+                                    <option value="120">120 minutes</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointmentType">Type:</label>
+                                <select id="appointmentType" required>
+                                    <option value="initial">Initial Consultation</option>
+                                    <option value="follow_up">Follow-up Session</option>
+                                    <option value="assessment_review">Assessment Review</option>
+                                    <option value="crisis_intervention">Crisis Intervention</option>
+                                    <option value="therapy">Therapy Session</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointmentNotes">Notes (optional):</label>
+                                <textarea id="appointmentNotes" rows="3" placeholder="Add any notes about the appointment..."></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointmentLocation">Location:</label>
+                                <select id="appointmentLocation" required>
+                                    <option value="video_call">Video Call</option>
+                                    <option value="in_person">In Person</option>
+                                    <option value="phone_call">Phone Call</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="closeAppointmentModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Schedule Appointment</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            // Add styles
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+
+            // Add modal styles if not already present
+            if (!document.querySelector('#appointment-modal-styles')) {
+                const style = document.createElement('style');
+                style.id = 'appointment-modal-styles';
+                style.textContent = `
+                    .appointment-modal .modal-content {
+                        background: white;
+                        border-radius: 16px;
+                        max-width: 500px;
+                        width: 90%;
+                        max-height: 90vh;
+                        overflow-y: auto;
+                        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+                    }
+                    
+                    .appointment-modal .modal-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 1.5rem;
+                        border-bottom: 1px solid #e9ecef;
+                    }
+                    
+                    .appointment-modal .modal-header h3 {
+                        margin: 0;
+                        color: #2a3b4c;
+                        font-size: 1.5rem;
+                    }
+                    
+                    .appointment-modal .close-btn {
+                        background: none;
+                        border: none;
+                        font-size: 1.2rem;
+                        cursor: pointer;
+                        color: #6c757d;
+                        padding: 0.5rem;
+                        border-radius: 50%;
+                        transition: background 0.2s;
+                    }
+                    
+                    .appointment-modal .close-btn:hover {
+                        background: #f8f9fa;
+                    }
+                    
+                    .appointment-modal .modal-body {
+                        padding: 1.5rem;
+                    }
+                    
+                    .appointment-modal .patient-info {
+                        background: #f8f9fa;
+                        padding: 1rem;
+                        border-radius: 8px;
+                        margin-bottom: 1.5rem;
+                    }
+                    
+                    .appointment-modal .patient-info h4 {
+                        margin: 0 0 0.5rem 0;
+                        color: #2a3b4c;
+                    }
+                    
+                    .appointment-modal .patient-info p {
+                        margin: 0;
+                        color: #6c757d;
+                    }
+                    
+                    .appointment-modal .form-group {
+                        margin-bottom: 1.5rem;
+                    }
+                    
+                    .appointment-modal .form-group label {
+                        display: block;
+                        margin-bottom: 0.5rem;
+                        font-weight: 600;
+                        color: #2a3b4c;
+                    }
+                    
+                    .appointment-modal .form-group input,
+                    .appointment-modal .form-group select,
+                    .appointment-modal .form-group textarea {
+                        width: 100%;
+                        padding: 0.8rem;
+                        border: 2px solid #e9ecef;
+                        border-radius: 8px;
+                        font-size: 1rem;
+                        transition: border-color 0.2s;
+                    }
+                    
+                    .appointment-modal .form-group input:focus,
+                    .appointment-modal .form-group select:focus,
+                    .appointment-modal .form-group textarea:focus {
+                        outline: none;
+                        border-color: #3a86ff;
+                    }
+                    
+                    .appointment-modal .form-actions {
+                        display: flex;
+                        gap: 1rem;
+                        justify-content: flex-end;
+                        margin-top: 2rem;
+                    }
+                    
+                    .appointment-modal .btn {
+                        padding: 0.8rem 1.5rem;
+                        border: none;
+                        border-radius: 8px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    
+                    .appointment-modal .btn-primary {
+                        background: #3a86ff;
+                        color: white;
+                    }
+                    
+                    .appointment-modal .btn-primary:hover {
+                        background: #265bb5;
+                        transform: translateY(-2px);
+                    }
+                    
+                    .appointment-modal .btn-secondary {
+                        background: #6c757d;
+                        color: white;
+                    }
+                    
+                    .appointment-modal .btn-secondary:hover {
+                        background: #5a6268;
+                        transform: translateY(-2px);
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            document.body.appendChild(modal);
+
+            // Add form submission handler
+            const form = modal.querySelector('#appointmentForm');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitAppointment(patient.id);
+            });
+
+            // Set default time to next hour
+            const timeInput = modal.querySelector('#appointmentTime');
+            const now = new Date();
+            const nextHour = new Date(now.getTime() + 60 * 60 * 1000);
+            timeInput.value = nextHour.toTimeString().slice(0, 5);
+        }
+
+        function closeAppointmentModal() {
+            const modal = document.querySelector('.appointment-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        async function submitAppointment(patientId) {
+            try {
+                const form = document.getElementById('appointmentForm');
+                const formData = {
+                    patientId: patientId,
+                    date: form.appointmentDate.value,
+                    time: form.appointmentTime.value,
+                    duration: parseInt(form.appointmentDuration.value),
+                    type: form.appointmentType.value,
+                    notes: form.appointmentNotes.value,
+                    location: form.appointmentLocation.value
+                };
+
+                console.log('Sending appointment data:', formData);
+
+                const response = await fetch('http://localhost:5000/api/appointments/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.log('Error response:', errorData);
+                    throw new Error(`HTTP error! status: ${response.status} - ${errorData.error || 'Unknown error'}`);
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Close modal
+                closeAppointmentModal();
+                
+                // Show success message
+                showNotification('Appointment scheduled successfully!', 'success');
+                
+                // Refresh patient data if needed
+                loadPatients();
+                
+            } catch (error) {
+                console.error('Error scheduling appointment:', error);
+                showNotification('Failed to schedule appointment. Please try again.', 'error');
+            }
+        }
+
+        function showNotification(message, type) {
+            // Remove any existing notification
+            const existingNotification = document.querySelector('.notification-toast');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+
+            const notification = document.createElement('div');
+            notification.className = 'notification-toast';
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            // Add styles
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#d4edda' : '#f8d7da'};
+                color: ${type === 'success' ? '#155724' : '#721c24'};
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 10001;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 600;
+                animation: slideIn 0.3s ease;
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        function startVideoCall(patientId) {
+            // This would start a video call
+            window.location.href = `external-video-call.html?patientId=${patientId}`;
+        }
+
+        // Desktop notification system
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationsPanel = document.getElementById('notificationsPanel');
+        const notificationsList = document.getElementById('notificationsList');
+        const closeNotifications = document.getElementById('closeNotifications');
+
+        // Toggle desktop notifications panel
+        if (notificationBell && notificationsPanel) {
+            notificationBell.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                notificationsPanel.classList.toggle('show');
+                if (notificationsPanel.classList.contains('show')) {
+                    loadDesktopNotifications();
+                }
+            });
+        }
+
+        // Close desktop notifications panel
+        if (closeNotifications && notificationsPanel) {
+            closeNotifications.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                notificationsPanel.classList.remove('show');
+            });
+        }
+
+        // Mobile notification system
+        const mobileNotificationBell = document.getElementById('mobileNotificationBell');
+        const mobileNotificationBadge = document.getElementById('mobileNotificationBadge');
+        const mobileNotificationsPanel = document.getElementById('mobileNotificationsPanel');
+        const mobileNotificationsList = document.getElementById('mobileNotificationsList');
+        const closeMobileNotifications = document.getElementById('closeMobileNotifications');
+
+        // Toggle mobile notifications panel
+        mobileNotificationBell.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            mobileNotificationsPanel.style.display = 'block';
+            loadMobileNotifications();
+        });
+
+        // Close mobile notifications panel
+        closeMobileNotifications.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            mobileNotificationsPanel.style.display = 'none';
+        });
+
+        // Close mobile notifications panel when clicking outside (but don't affect navbar)
+        document.addEventListener('click', function(e) {
+            if (mobileNotificationsPanel.style.display === 'block' && 
+                !mobileNotificationsPanel.contains(e.target) && 
+                !mobileNotificationBell.contains(e.target)) {
+                mobileNotificationsPanel.style.display = 'none';
+            }
+        });
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            const patientAssessmentModal = document.getElementById('patientAssessmentModal');
+            const assessmentDetailsModal = document.getElementById('assessmentDetailsModal');
+            
+            // Close patient assessment modal
+            if (patientAssessmentModal.style.display === 'flex' && 
+                e.target === patientAssessmentModal) {
+                closePatientAssessmentModal();
+            }
+            
+            // Close assessment details modal
+            if (assessmentDetailsModal.style.display === 'flex' && 
+                e.target === assessmentDetailsModal) {
+                closeAssessmentDetailsModal();
+            }
+        });
+
+        // Load desktop notifications
+        async function loadDesktopNotifications() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    console.log('No current user found');
+                    return;
+                }
+
+                console.log('Loading desktop notifications for user:', currentUser.id);
+                const response = await fetch(`http://localhost:5000/api/auth/notifications/${currentUser.id}`);
+                const notifications = await response.json();
+
+                console.log('Fetched desktop notifications:', notifications);
+                
+                // Count unread notifications for badge
+                const unreadCount = notifications.filter(n => !n.isRead).length;
+                if (notificationBadge) {
+                    if (unreadCount > 0) {
+                        notificationBadge.textContent = unreadCount;
+                        notificationBadge.style.display = 'block';
+                    } else {
+                        notificationBadge.style.display = 'none';
+                    }
+                }
+                
+                // Display desktop notifications
+                if (notificationsList) {
+                    notificationsList.innerHTML = notifications.length === 0 
+                        ? '<div style="padding: 1rem; text-align: center; color: #666;">No notifications</div>'
+                        : notifications.map(notification => {
+                            console.log('Processing desktop notification:', notification);
+                            
+                            // Parse the data field if it's a string
+                            let notificationData = notification.data;
+                            if (typeof notificationData === 'string') {
+                                try {
+                                    notificationData = JSON.parse(notificationData);
+                                } catch (e) {
+                                    console.error('Error parsing desktop notification data:', e);
+                                    notificationData = null;
+                                }
+                            }
+                            
+                            const isAssessmentNotification = notification.type === 'assessment_completed' || notification.type === 'high_risk_assessment';
+                            
+                            return `
+                                <div class="notification-item ${!notification.isRead ? 'unread' : ''}" data-id="${notification.id}" onclick="handleNotificationClick('${notification.type}', ${notificationData?.assessmentId || 'null'})">
+                                    <div class="notification-content">
+                                        <div class="notification-title">${notification.title}</div>
+                                        <div class="notification-message">${notification.message}</div>
+                                        <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
+                                        ${isAssessmentNotification ? '<div class="notification-hint">Click to view assessment</div>' : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                }
+
+                // Add click handlers for marking desktop notifications as read
+                document.querySelectorAll('.notification-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const notificationId = this.dataset.id;
+                        markNotificationAsRead(notificationId);
+                        this.classList.remove('unread');
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error loading desktop notifications:', error);
+            }
+        }
+
+        // Load mobile notifications
+        async function loadMobileNotifications() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    console.log('No current user found');
+                    return;
+                }
+
+                console.log('Loading mobile notifications for user:', currentUser.id);
+                const response = await fetch(`http://localhost:5000/api/auth/notifications/${currentUser.id}`);
+                const notifications = await response.json();
+
+                console.log('Fetched mobile notifications:', notifications);
+                
+                // Display mobile notifications
+                mobileNotificationsList.innerHTML = notifications.length === 0 
+                    ? '<div style="padding: 1rem; text-align: center; color: #666;">No notifications</div>'
+                    : notifications.map(notification => {
+                        console.log('Processing mobile notification:', notification);
+                        
+                        // Parse the data field if it's a string
+                        let notificationData = notification.data;
+                        if (typeof notificationData === 'string') {
+                            try {
+                                notificationData = JSON.parse(notificationData);
+                            } catch (e) {
+                                console.error('Error parsing mobile notification data:', e);
+                                notificationData = null;
+                            }
+                        }
+                        
+                        return `
+                            <div class="mobile-notification-item ${!notification.isRead ? 'unread' : ''}" data-id="${notification.id}">
+                                <div class="notification-type ${notification.type}">${getNotificationTypeLabel(notification.type)}</div>
+                                <div class="notification-title">${notification.title}</div>
+                                <div class="notification-message">${notification.message}</div>
+                                <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                // Add click handlers for marking mobile notifications as read
+                document.querySelectorAll('.mobile-notification-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const notificationId = this.dataset.id;
+                        markNotificationAsRead(notificationId);
+                        this.classList.remove('unread');
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error loading mobile notifications:', error);
+            }
+        }
+
+        function getNotificationTypeLabel(type) {
+            switch(type) {
+                // Call notification types removed
+                default: return 'General';
+            }
+        }
+
+        async function markNotificationAsRead(notificationId) {
+            try {
+                await fetch(`http://localhost:5000/api/auth/notifications/${notificationId}/read`, {
+                    method: 'PUT'
+                });
+                
+                // Update badge count for mobile
+                const unreadNotifications = document.querySelectorAll('.mobile-notification-item.unread');
+                const newUnreadCount = unreadNotifications.length;
+                
+                if (newUnreadCount > 0) {
+                    mobileNotificationBadge.textContent = newUnreadCount;
+                    mobileNotificationBadge.style.display = 'flex';
+                } else {
+                    mobileNotificationBadge.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+
+    </script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/dashboard-nav.js"></script>
+</body>
+</html> 

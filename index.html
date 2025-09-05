@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/home.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="home-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-logo">
+                    <a href="#" class="logo-link">
+                        <i class="fas fa-brain"></i>
+                        <span>Student Mental Health Tracker</span>
+                    </a>
+                </div>
+                
+                <!-- Mobile Navigation Toggle -->
+                <button class="mobile-nav-toggle" aria-label="Toggle mobile menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="navbar-menu">
+                    <ul class="navbar-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                    <div class="navbar-buttons">
+                        <a href="login.html" class="navbar-button login-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="#" class="navbar-button dashboard-btn" style="display: none;" id="dashboardBtn">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <button class="navbar-button logout-btn" style="display: none;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu landing-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li><a href="#features"><i class="fas fa-star"></i><span>Features</span></a></li>
+                <li><a href="#about"><i class="fas fa-info-circle"></i><span>About</span></a></li>
+                <li><a href="#contact"><i class="fas fa-envelope"></i><span>Contact</span></a></li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 id="mobileUserName">Guest</h3>
+                        <p id="mobileUserRole">Visitor</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <a href="login.html" class="mobile-nav-profile-btn" id="mobileLoginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="#" class="mobile-nav-profile-btn" id="mobileDashboardBtn" style="display: none;">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn" style="display: none;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-background">
+                <div class="hero-bg-shapes">
+                    <div class="shape shape-1"></div>
+                    <div class="shape shape-2"></div>
+                    <div class="shape shape-3"></div>
+                    <div class="shape shape-4"></div>
+                </div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-text" data-aos="fade-right" data-aos-duration="1000">
+                    <h1 class="hero-title">
+                        <span class="title-line">Student Mental</span>
+                        <span class="title-line">Health Tracker</span>
+                    </h1>
+                    <p class="hero-description" data-aos="fade-up" data-aos-delay="300" data-aos-duration="800">
+                        Empowering students with tools and resources for better mental health and academic success.
+                    </p>
+                    <div class="hero-buttons" data-aos="fade-up" data-aos-delay="500" data-aos-duration="800">
+                        <a href="register.html" class="hero-btn primary">
+                            <span>Get Started</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="#features" class="hero-btn secondary">
+                            <span>Learn More</span>
+                            <i class="fas fa-info-circle"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
+                    <div class="floating-elements">
+                        <div class="floating-element element-1" data-aos="zoom-in" data-aos-delay="800">
+                            <span>🧠</span>
+                        </div>
+                        <div class="floating-element element-2" data-aos="zoom-in" data-aos-delay="1000">
+                            <span>💙</span>
+                        </div>
+                        <div class="floating-element element-3" data-aos="zoom-in" data-aos-delay="1200">
+                            <span>📚</span>
+                        </div>
+                        <div class="floating-element element-4" data-aos="zoom-in" data-aos-delay="1400">
+                            <span>🌟</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features">
+            <h2>Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Mental Health Tracking</h3>
+                    <p>Monitor your mental well-being and track your progress over time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3>Professional Support</h3>
+                    <p>Connect with licensed psychologists and mental health professionals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Progress Tracking</h3>
+                    <p>Monitor your mental health journey with detailed analytics and insights.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about">
+            <div class="about-content">
+                <h2>About Our Platform</h2>
+                <p>Our Student Mental Health Tracker is designed to support students in maintaining their mental well-being while pursuing academic excellence. We provide a comprehensive suite of tools and resources to help you thrive both academically and personally.</p>
+                <div class="about-stats">
+                    <div class="stat">
+                        <h3>1000+</h3>
+                        <p>Students Supported</p>
+                    </div>
+                    <div class="stat">
+                        <h3>50+</h3>
+                        <p>Professional Psychologists</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Support Available</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section id="testimonials" class="testimonials">
+            <h2>What Students Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"This platform has been a game-changer for my mental health journey. The regular check-ins and professional support have made a significant difference in my academic performance."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div>
+                            <h4>Amra Hadžić</h4>
+                            <p>Computer Science Student</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"The progress tracking feature helped me understand my mental health patterns and make positive changes in my daily routine. Highly recommended!"</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div>
+                            <h4>Adnan Kovačević</h4>
+                            <p>Electrical Engineering Student</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact">
+            <div class="section-header" data-aos="fade-up">
+                <h2>Contact Us</h2>
+                <p>Get in touch with our team</p>
+            </div>
+            <div class="contact-content">
+                <div class="contact-info" data-aos="fade-right">
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>support@studentmentalhealth.com</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <span>+387 61 123 456</span>
+                    </div>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <form class="contact-form" data-aos="fade-left">
+                    <div class="form-group">
+                        <input type="text" class="form-input" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" class="form-input" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea class="form-input" placeholder="Your Message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="home-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Student Mental Health Tracker</h4>
+                    <p>Supporting student well-being through comprehensive mental health tracking and support.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li id="authLink">
+                            <a href="login.html" class="login-link">Login</a>
+                            <a href="#" class="logout-link" style="display: none;">Logout</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Mental Health Tips</a></li>
+                        <li><a href="#">Support Groups</a></li>
+                        <li><a href="#">Emergency Contacts</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Student Mental Health Tracker. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="scripts/home.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script>
+        // Add smooth scroll to top when clicking the logo
+        document.querySelector('.logo-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html> 

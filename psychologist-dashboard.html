@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychologist Dashboard - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fallback styles in case CSS doesn't load */
+        .dashboard-content {
+            background-color: #f8f9fa !important;
+            color: #2d3748 !important;
+            min-height: 100vh !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            padding: 3rem 2rem !important;
+            border-radius: 1.5rem !important;
+            margin-bottom: 2.5rem !important;
+        }
+        .dashboard-card {
+            background: white !important;
+            padding: 2rem !important;
+            border-radius: 1.5rem !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+            margin-bottom: 2.5rem !important;
+        }
+        /* Action button styles will now use the dashboard.css styles */
+        
+        /* Ensure psychologist dashboard buttons match student dashboard exactly */
+        .quick-actions .action-btn {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            padding: 1.25rem 2rem !important;
+            background: white !important;
+            border: 2px solid var(--primary-color, #4a6cf7) !important;
+            border-radius: 1rem !important;
+            color: var(--primary-color, #4a6cf7) !important;
+            font-weight: 600 !important;
+            font-size: 1rem !important;
+            text-decoration: none !important;
+            transition: all 0.3s ease !important;
+            cursor: pointer !important;
+            box-shadow: 0 8px 25px rgba(74, 108, 247, 0.15) !important;
+            min-width: 180px !important;
+            justify-content: center !important;
+        }
+        
+        .quick-actions .action-btn:hover {
+            background: var(--primary-color, #4a6cf7) !important;
+            color: white !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 15px 35px rgba(74, 108, 247, 0.3) !important;
+            border-color: var(--primary-color, #4a6cf7) !important;
+        }
+        
+        .quick-actions .action-btn i {
+            font-size: 1.2rem !important;
+        }
+        
+        /* Assessment section styles */
+        .assessment-list {
+            margin-bottom: 1rem;
+        }
+        
+        .assessment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+        }
+        
+        .assessment-info {
+            flex: 1;
+        }
+        
+        .assessment-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .assessment-student {
+            font-size: 0.875rem;
+            color: #666;
+        }
+        
+        .assessment-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-draft { background: #e9ecef; color: #495057; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-completed { background: #cce5ff; color: #004085; }
+        .status-archived { background: #f8d7da; color: #721c24; }
+        
+        .assessment-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        
+        .action-btn.small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            min-width: auto;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 1rem;
+        }
+    </style>
+    <style>
+        /* Modal Overlay */
+        #addPatientModal.modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(2px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+        #addPatientModal.modal.show {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* Modal Content */
+        #addPatientModal .modal-content {
+            background: #fff;
+            padding: 2rem 1.5rem;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 95%;
+            margin: 5vh auto;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            animation: fadeIn 0.4s;
+        }
+        #addPatientModal h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            color: #2a3b4c;
+        }
+        #closeAddPatientModal {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2rem;
+            color: #888;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #closeAddPatientModal:hover {
+            color: #e74c3c;
+        }
+        #studentListContainer ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        #studentListContainer li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            background: #f7fafd;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .add-patient-btn {
+            background: #3a86ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.4rem 1.1rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(58,134,255,0.08);
+        }
+        .add-patient-btn:hover {
+            background: #265bb5;
+        }
+        #studentListContainer div[style*='color:green'],
+        #studentListContainer div[style*='color:red'] {
+            text-align: center;
+            font-weight: 500;
+            margin-top: 1.5rem;
+        }
+        
+        /* Enhanced table styles */
+        .patient-table table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .patient-table th,
+        .patient-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+        
+        .patient-table th {
+            background: rgba(74, 108, 247, 0.05);
+            font-weight: 600;
+            color: var(--text-primary, #2d3748);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .patient-table td {
+            color: var(--text-primary, #2d3748);
+            font-weight: 500;
+        }
+        
+        /* Status badge styles */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-badge.active {
+            background: rgba(72, 187, 120, 0.1);
+            color: #48bb78;
+            border: 1px solid rgba(72, 187, 120, 0.3);
+        }
+        
+        .status-badge.pending {
+            background: rgba(237, 137, 54, 0.1);
+            color: #ed8936;
+            border: 1px solid rgba(237, 137, 54, 0.3);
+        }
+        
+        /* Action link styles */
+        .action-link {
+            background: var(--primary-color, #4a6cf7);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-link:hover {
+            background: var(--primary-dark, #3a5ce5);
+            transform: translateY(-1px);
+        }
+        
+        /* Session list styles */
+        .session-list {
+            margin-top: 1rem;
+        }
+        
+        .session-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            transition: all 0.2s ease;
+        }
+        
+        .session-item:last-child {
+            border-bottom: none;
+        }
+        
+        .session-item:hover {
+            background: rgba(74, 108, 247, 0.02);
+            padding-left: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .session-time {
+            font-weight: 600;
+            color: var(--text-primary, #2d3748);
+            font-size: 0.9rem;
+        }
+        
+        .session-patient {
+            color: var(--text-secondary, #4a5568);
+            font-size: 0.9rem;
+        }
+        
+        /* Small action buttons for session items - different from main action buttons */
+        .session-item .action-btn.small {
+            padding: 0.5rem 1rem !important;
+            font-size: 0.8rem !important;
+            min-width: auto !important;
+            background: var(--primary-color, #4a6cf7) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+            font-weight: 500 !important;
+            box-shadow: 0 2px 8px rgba(74, 108, 247, 0.2) !important;
+        }
+        
+        .session-item .action-btn.small:hover {
+            background: var(--primary-dark, #3a5ce5) !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(74, 108, 247, 0.3) !important;
+        }
+        
+        /* Alert list styles */
+        .alert-list {
+            margin-top: 1rem;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            transition: all 0.2s ease;
+        }
+        
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+        
+        .alert-item:hover {
+            background: rgba(74, 108, 247, 0.02);
+            padding-left: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .alert-item.info {
+            color: var(--info, #4299e1);
+        }
+        
+        .alert-item.warning {
+            color: var(--warning, #ed8936);
+        }
+        
+        .alert-item i {
+            font-size: 1.1rem;
+            min-width: 20px;
+        }
+        
+        /* Notification styles */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .notification-bell i {
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+            z-index: 10;
+        }
+        
+        .notifications-panel {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        
+        .notifications-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            background: rgba(74, 108, 247, 0.05);
+        }
+        
+        .notifications-header h3 {
+            margin: 0;
+            color: var(--text-primary, #2d3748);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .notifications-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            width: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        .notifications-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .notification-item:hover {
+            background: #f8fbff;
+        }
+        .notification-item.unread {
+            background: #f0f8ff;
+            border-left: 4px solid #3a86ff;
+        }
+        .notification-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+        .notification-message {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .notification-time {
+            color: #999;
+            font-size: 0.8rem;
+        }
+        .notification-type {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        
+
+
+        /* Mobile Notifications Panel */
+        .mobile-notifications-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 3000; /* Higher than mobile nav (1000) and overlay (999) */
+            display: none;
+            overflow-y: auto;
+            animation: slideInFromRight 0.3s ease;
+            pointer-events: auto; /* Ensure it can receive clicks */
+        }
+        
+        /* Mobile responsive improvements */
+        @media (max-width: 768px) {
+            .dashboard-content {
+                margin-left: 0;
+                padding: 2rem 1rem;
+            }
+            
+            .welcome-section {
+                padding: 2rem 1.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .welcome-section h1 {
+                font-size: 2rem;
+            }
+            
+            .quick-actions {
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            /* Action button styles now use dashboard.css */
+            
+            .dashboard-grid {
+                gap: 1.5rem;
+                padding: 0;
+            }
+            
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+            
+            .patient-table {
+                overflow-x: auto;
+            }
+            
+            .patient-table table {
+                min-width: 600px;
+            }
+        }
+
+        .mobile-notifications-header {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-notifications-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .mobile-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.2s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        #mobileNotificationsList {
+            padding: 1rem;
+        }
+
+        .mobile-notification-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+        }
+
+        .mobile-notification-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .mobile-notification-item.unread {
+            border-left: 4px solid #3a86ff;
+            background: #f8fbff;
+        }
+
+
+
+
+
+        @keyframes slideInFromRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* Mobile notification bell styling */
+        .mobile-nav-user-actions .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            align-self: center;
+            margin: 0 auto;
+        }
+
+        .mobile-nav-user-actions .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .mobile-nav-user-actions .notification-bell i {
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        /* Prevent icon rotations and ensure navbar stays open */
+        .mobile-nav-user-actions .notification-bell:active i,
+        .mobile-nav-user-actions .notification-bell:focus i,
+        .mobile-nav-user-actions .profile-btn:active i,
+        .mobile-nav-user-actions .profile-btn:focus i,
+        .mobile-nav-user-actions .logout-btn:active i,
+        .mobile-nav-user-actions .logout-btn:focus i {
+            transform: none !important;
+            transition: none !important;
+        }
+
+        /* Ensure mobile nav stays open when notifications are active */
+        .mobile-nav-menu.dashboard-mobile-nav.show {
+            z-index: 1000 !important;
+        }
+
+        .mobile-nav-menu.dashboard-mobile-nav {
+            z-index: 1000 !important;
+        }
+
+        /* Prevent notifications panel from affecting navbar visibility */
+        .mobile-notifications-panel {
+            isolation: isolate;
+        }
+
+        /* Ensure mobile nav overlay doesn't interfere with notifications */
+        .mobile-nav-overlay {
+            z-index: 999 !important;
+        }
+
+        /* Prevent any unwanted interactions between panels */
+        .mobile-notifications-panel * {
+            pointer-events: auto;
+        }
+
+        .mobile-nav-user-actions .notification-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+            z-index: 10;
+        }
+
+        /* Mobile notifications responsive adjustments */
+        @media (max-width: 480px) {
+            .mobile-notifications-header {
+                padding: 0.75rem;
+            }
+            
+            .mobile-notifications-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            .mobile-close-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.25rem;
+            }
+            
+            /* Center notification bell on small screens */
+            .mobile-nav-user-actions .notification-bell {
+                align-self: center;
+                margin: 0 auto;
+                width: fit-content;
+            }
+            
+            /* Make notification badge more prominent on small screens */
+            .mobile-nav-user-actions .notification-badge {
+                width: 22px;
+                height: 22px;
+                font-size: 0.8rem;
+                top: 0.2rem;
+                right: 0.2rem;
+            }
+            
+            #mobileNotificationsList {
+                padding: 0.75rem;
+            }
+            
+            .mobile-notification-item {
+                padding: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+
+        /* Incoming Call Popup Styles */
+        .incoming-call-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+            animation: callPopupFadeIn 0.3s ease-out;
+        }
+
+        @keyframes callPopupFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .call-popup-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: callPopupSlideIn 0.4s ease-out;
+        }
+
+        @keyframes callPopupSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .call-popup-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .call-popup-avatar {
+            background: linear-gradient(135deg, #3a86ff 0%, #5a9cff 100%);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .call-popup-info h3 {
+            color: #2a3b4c;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.3rem;
+        }
+
+        .call-popup-info p {
+            color: #666;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .call-popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .call-popup-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .call-popup-btn.accept {
+            background: #28a745;
+            color: white;
+        }
+
+        .call-popup-btn.accept:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .call-popup-btn.decline {
+            background: #dc3545;
+            color: white;
+        }
+
+        .call-popup-btn.decline:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+        }
+
+        .call-popup-timer {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .call-popup-timer span {
+            color: #dc3545;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Mobile responsive for call popup */
+        @media (max-width: 768px) {
+            .call-popup-content {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .call-popup-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .call-popup-actions {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .call-popup-btn {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 4000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-success {
+            background: #28a745;
+        }
+
+        .notification-error {
+            background: #dc3545;
+        }
+
+        .notification-info {
+            background: #17a2b8;
+        }
+
+        .notification-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        /* Meeting Link Popup Styles */
+        .meeting-link-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+            backdrop-filter: blur(5px);
+            animation: meetingLinkPopupFadeIn 0.3s ease-out;
+        }
+
+        @keyframes meetingLinkPopupFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .meeting-link-popup-content {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .meeting-link-popup-header {
+            margin-bottom: 2rem;
+        }
+
+        .meeting-link-popup-icon {
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .meeting-link-popup-info h3 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .meeting-link-popup-info p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .meeting-link-popup-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .meeting-link-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meeting-link-btn.join {
+            background: #28a745;
+            color: white;
+        }
+
+        .meeting-link-btn.join:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .meeting-link-btn.copy {
+            background: #6c757d;
+            color: white;
+        }
+
+        .meeting-link-btn.copy:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .meeting-link-btn.close {
+            background: #dc3545;
+            color: white;
+        }
+
+        .meeting-link-btn.close:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .meeting-link-popup-content {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .meeting-link-popup-actions {
+                flex-direction: column;
+            }
+            
+            .meeting-link-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active">
+                    <a href="#dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                    <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="#dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <div class="notification-bell" id="mobileNotificationBell">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                    </div>
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="mobileNotificationsList">
+                <!-- Mobile notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="welcome-section">
+                <h1>Welcome, <span id="welcomeName">Psychologist</span>!</h1>
+                <p>Your patient overview and professional dashboard</p>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-btn" id="addPatientBtn" onclick="window.open('add-patient.html', '_blank')">
+                    <i class="fas fa-user-plus"></i>
+                    Add New Patient
+                </button>
+                <button class="action-btn" onclick="window.open('create-assessment.html', '_blank')">
+                    <i class="fas fa-clipboard-list"></i>
+                    Create Assessment
+                </button>
+                <button class="action-btn" onclick="window.open('patients.html', '_blank')">
+                    <i class="fas fa-users"></i>
+                    Manage Patients
+                </button>
+                <button class="action-btn" onclick="window.location.href='psychologist-appointments.html'">
+                    <i class="fas fa-calendar-alt"></i>
+                    View Appointments
+                </button>
+
+                <button class="action-btn">
+                    <i class="fas fa-chart-line"></i>
+                    View Analytics
+                </button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card patient-list">
+                    <h2>Recent Patients</h2>
+                    <div class="patient-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Last Session</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Student A</td>
+                                    <td>2 days ago</td>
+                                    <td><span class="status-badge active">Active</span></td>
+                                    <td><button class="action-link">View Profile</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Student B</td>
+                                    <td>1 week ago</td>
+                                    <td><span class="status-badge pending">Pending</span></td>
+                                    <td><button class="action-link">View Profile</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dashboard-card upcoming-sessions">
+                    <h2>Upcoming Sessions</h2>
+                    <div class="session-list">
+                        <div class="session-item">
+                            <div class="session-time">Today, 2:00 PM</div>
+                            <div class="session-patient">Student A</div>
+                            <button class="action-btn small">Start Session</button>
+                        </div>
+                        <div class="session-item">
+                            <div class="session-time">Tomorrow, 10:00 AM</div>
+                            <div class="session-patient">Student B</div>
+                            <button class="action-btn small">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card alerts">
+                    <h2>Alerts & Notifications</h2>
+                    <div class="alert-list">
+                        <div class="alert-item info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>New patient registration</span>
+                        </div>
+                        <div class="alert-item warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Session reminder: Student A at 2:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card assessments">
+                    <h2>Recent Assessments</h2>
+                    <div class="assessment-list" id="assessmentList">
+                        <div class="loading">Loading assessments...</div>
+                    </div>
+                    <div class="assessment-actions">
+                        <button class="action-btn small" onclick="window.open('create-assessment.html', '_blank')">
+                            <i class="fas fa-plus"></i>
+                            Create New
+                        </button>
+                        <button class="action-btn small" onclick="window.open('patients.html', '_blank')">
+                            <i class="fas fa-eye"></i>
+                            View All
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="addPatientModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.4); z-index:1000; align-items:center; justify-content:center;">
+                <div class="modal-content" style="background:#fff; padding:2rem; border-radius:8px; max-width:500px; width:90%; margin:5vh auto; position:relative;">
+                    <span id="closeAddPatientModal" style="position:absolute; top:10px; right:20px; font-size:1.5rem; cursor:pointer;">&times;</span>
+                    <h3>Select a Student to Add as Patient</h3>
+                    <div id="studentListContainer">
+                        <div>Loading students...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Incoming Call Popup -->
+    <div id="incomingCallPopup" class="incoming-call-popup" style="display: none;">
+        <div class="call-popup-content">
+            <div class="call-popup-header">
+                <div class="call-popup-avatar">
+                    <i class="fas fa-user fa-3x"></i>
+                </div>
+                <div class="call-popup-info">
+                    <h3 id="incomingCallStudentName">Student Name</h3>
+                    <p id="incomingCallMessage">Incoming Call</p>
+                </div>
+            </div>
+            <div class="call-popup-actions">
+                <button id="acceptCallBtn" class="call-popup-btn accept">
+                    <i class="fas fa-phone"></i>
+                    Accept
+                </button>
+                <button id="declineCallBtn" class="call-popup-btn decline">
+                    <i class="fas fa-phone-slash"></i>
+                    Decline
+                </button>
+            </div>
+            <div class="call-popup-timer">
+                <span id="callTimer">30</span> seconds remaining
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/psychologist-dashboard.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
+    <script>
+        console.log('Psychologist dashboard HTML loaded');
+        console.log('Dashboard content element:', document.querySelector('.dashboard-content'));
+        console.log('Welcome section element:', document.querySelector('.welcome-section'));
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // The notification system is now handled by scripts/notifications.js
+        console.log('Psychologist dashboard loaded - notifications handled by shared script');
+    });
+    </script>
+    <script src="scripts/dashboard-nav.js"></script>
+</body>
+</html> 

@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Patient - Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Add Patient Page Specific Styles */
+        .add-patient-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .add-patient-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .add-patient-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .add-patient-header h1 {
+            margin: 0 0 1rem 0;
+            font-size: 2.8rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .add-patient-header p {
+            margin: 0;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-filter {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .search-filter h3 {
+            margin: 0 0 2rem 0;
+            color: #2d3748;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #f1f3f4;
+            position: relative;
+        }
+        
+        .search-filter h3::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        .search-filter h3 i {
+            color: #667eea;
+            font-size: 1.4rem;
+        }
+        
+        .search-controls {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            min-width: 300px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .filter-select {
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            min-width: 180px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .student-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .student-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .student-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .student-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            border: 4px solid white;
+        }
+        
+        .student-avatar::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            z-index: -1;
+            opacity: 0.2;
+        }
+        
+        .student-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #2d3748;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .student-info p {
+            margin: 0 0 1rem 0;
+            color: #6c757d;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .student-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .detail-value {
+            font-size: 1rem;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .student-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 1rem;
+        }
+        
+        .student-status.unassigned {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
+        }
+        
+        .student-status.assigned {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            box-shadow: 0 8px 20px rgba(245, 101, 101, 0.3);
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .add-student-btn {
+            flex: 1;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 140px;
+        }
+        
+        .add-student-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+        
+        .add-student-btn:hover::before {
+            left: 100%;
+        }
+        
+        .add-student-btn.primary {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
+        }
+        
+        .add-student-btn.primary:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(72, 187, 120, 0.4);
+        }
+        
+        .add-student-btn.danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            box-shadow: 0 8px 25px rgba(245, 101, 101, 0.3);
+        }
+        
+        .add-student-btn.danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(245, 101, 101, 0.4);
+        }
+        
+        .add-student-btn:disabled {
+            background: linear-gradient(135deg, #a0aec0, #718096);
+            color: white;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 4rem 2rem;
+            color: #6c757d;
+            font-weight: 500;
+            font-size: 1.2rem;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .loading i {
+            font-size: 2rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            color: #c53030;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid #feb2b2;
+            box-shadow: 0 15px 35px rgba(245, 101, 101, 0.1);
+        }
+        
+        .error i {
+            font-size: 1.5rem;
+        }
+        
+        .no-results, .no-patients {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6c757d;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .no-results i, .no-patients i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+        
+        .no-results h3, .no-patients h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .no-results p, .no-patients p {
+            color: #6c757d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .message {
+            text-align: center;
+            margin: 2rem 0;
+            font-weight: 600;
+            padding: 1.5rem 2rem;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid transparent;
+        }
+        
+        .message.success { 
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border-color: #38a169;
+        }
+        
+        .message.error {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border-color: #e53e3e;
+        }
+        
+        .message.info {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border-color: #3182ce;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .students-grid {
+                grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .add-patient-container {
+                padding: 1rem;
+            }
+            
+            .add-patient-header {
+                padding: 2rem 1.5rem;
+                border-radius: 20px;
+            }
+            
+            .add-patient-header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .add-patient-header p {
+                font-size: 1.1rem;
+            }
+            
+            .search-filter {
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+            
+            .search-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            
+            .search-input, .filter-select {
+                min-width: 100%;
+            }
+            
+            .students-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .student-card {
+                padding: 1.5rem;
+            }
+            
+            .student-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .student-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .add-patient-container {
+                padding: 0.5rem;
+            }
+            
+            .add-patient-header {
+                padding: 1.5rem 1rem;
+            }
+            
+            .add-patient-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .search-filter {
+                padding: 1rem;
+            }
+            
+            .student-card {
+                padding: 1rem;
+            }
+        }
+
+        /* Mobile Notifications Panel Styles */
+        .mobile-notifications-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 3000;
+            display: none;
+            overflow-y: auto;
+            animation: slideInFromRight 0.3s ease-out;
+            pointer-events: auto;
+            isolation: isolate;
+        }
+
+        .mobile-notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+        }
+
+        .mobile-notifications-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .mobile-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #666;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .mobile-close-btn:hover {
+            background: #e5e7eb;
+        }
+
+        #mobileNotificationsList {
+            padding: 1rem;
+        }
+
+        .mobile-notification-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .mobile-notification-item.unread {
+            border-left: 4px solid #3a86ff;
+            background: #f8f9ff;
+        }
+
+        .mobile-notification-item.clickable {
+            cursor: pointer;
+        }
+
+        .mobile-notification-item.clickable:hover {
+            background: #f1f5f9;
+            border-color: #3a86ff;
+        }
+
+        .notification-type {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+
+
+        /* Call notification styles removed */
+
+        .notification-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-message {
+            color: #666;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        @keyframes slideInFromRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* Mobile notification bell styling */
+        .mobile-nav-user-actions .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            align-self: center;
+            margin: 0 auto;
+        }
+
+        .mobile-nav-user-actions .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .mobile-nav-user-actions .notification-bell i {
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .mobile-nav-user-actions .notification-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+            z-index: 10;
+        }
+
+        /* Prevent icon rotations in mobile nav */
+        .mobile-nav-user-actions .notification-bell:active i,
+        .mobile-nav-user-actions .notification-bell:focus i,
+        .mobile-nav-user-actions .profile-btn:active i,
+        .mobile-nav-user-actions .profile-btn:focus i,
+        .mobile-nav-user-actions .logout-btn:active i,
+        .mobile-nav-user-actions .logout-btn:focus i {
+            transform: none !important;
+            transition: none !important;
+        }
+
+        /* Ensure mobile nav stays open */
+        .mobile-nav-menu.dashboard-mobile-nav.show {
+            z-index: 1000 !important;
+        }
+        .mobile-nav-menu.dashboard-mobile-nav {
+            z-index: 1000 !important;
+        }
+        .mobile-nav-overlay {
+            z-index: 999 !important;
+        }
+        .mobile-notifications-panel * {
+            pointer-events: auto;
+        }
+
+        /* Mobile notifications responsive adjustments */
+        @media (max-width: 480px) {
+            .mobile-notifications-header {
+                padding: 0.75rem;
+            }
+            
+            .mobile-notifications-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            .mobile-close-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.25rem;
+            }
+            
+            /* Center notification bell on small screens */
+            .mobile-nav-user-actions .notification-bell {
+                align-self: center;
+                margin: 0 auto;
+                width: fit-content;
+            }
+            
+            /* Make notification badge more prominent on small screens */
+            .mobile-nav-user-actions .notification-badge {
+                width: 22px;
+                height: 22px;
+                font-size: 0.8rem;
+                top: 0.2rem;
+                right: 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+
+            </div>
+            <ul class="nav-links">
+                <li><a href="psychologist-dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="#add-patient"><i class="fas fa-user-plus"></i><span>Add Patient</span></a></li>
+                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
+                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
+                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
+                <li><a href="#reports"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            </ul>
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                    <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
+                <li><a href="psychologist-dashboard.html"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
+                <li class="active"><a href="#"><i class="fas fa-user-plus"></i><span>Add Patient</span></a></li>
+                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
+                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
+                <li><a href="external-video-call.html"><i class="fas fa-video"></i><span>Video Calls</span></a></li>
+                <li><a href="#reports"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Psychologist</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <div class="notification-bell" id="mobileNotificationBell">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                    </div>
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="mobileNotificationsList">
+                <!-- Mobile notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="add-patient-container">
+            <div class="add-patient-header">
+                    <h1><i class="fas fa-user-plus"></i> Add Patient</h1>
+                    <p>Search and add students to your patient list</p>
+            </div>
+
+                <div class="search-filter">
+                    <h3><i class="fas fa-search"></i> Search & Filter Students</h3>
+                    <div class="search-controls">
+                        <input type="text" class="search-input" id="studentSearch" placeholder="Search students by name or email...">
+                        <select class="filter-select" id="statusFilter">
+                            <option value="">All Students</option>
+                            <option value="unassigned">Unassigned Only</option>
+                            <option value="assigned">Already Assigned</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="loading" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <span>Loading students...</span>
+                </div>
+
+                <div id="error" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorMessage"></span>
+                </div>
+
+                <div id="noResultsState" class="no-results" style="display: none;">
+                    <i class="fas fa-search"></i>
+                    <h3>No students found</h3>
+                    <p>Try adjusting your search criteria or filters</p>
+                </div>
+
+                <div id="emptyState" class="no-patients" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <h3>No students available</h3>
+                    <p>There are currently no students in the system</p>
+                </div>
+
+                <div id="studentsGrid" class="students-grid" style="display: none;">
+                    <!-- Student cards will be loaded here -->
+                </div>
+
+                <!-- Message Display -->
+                <div id="message" class="message" style="display: none;"></div>
+            </div>
+        </main>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set user info
+        currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        const userNameElement = document.getElementById('userName');
+        if (userNameElement && currentUser) {
+            const fullName = currentUser.firstName && currentUser.lastName ? 
+                `${currentUser.firstName} ${currentUser.lastName}` : 'Psychologist';
+            userNameElement.textContent = fullName;
+        }
+        // Logout
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            });
+        }
+        // Global variables for search and filtering
+        let allStudents = [];
+        let filteredStudents = [];
+        
+        // Fetch students
+        const messageDiv = document.getElementById('message');
+        const searchInput = document.getElementById('studentSearch');
+        const statusFilter = document.getElementById('statusFilter');
+        
+        if (!currentUser || currentUser.role !== 'psychologist') {
+            showErrorState('You must be logged in as a psychologist.');
+            return;
+        }
+        
+        // Load students initially
+        loadStudents();
+        
+        // Search functionality with debouncing
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterStudents();
+            }, 300); // Debounce search by 300ms
+        });
+        
+        // Status filter
+        statusFilter.addEventListener('change', function() {
+            filterStudents();
+        });
+        
+        function loadStudents() {
+            showLoadingState();
+            
+            // First fetch students
+            fetch('http://localhost:5000/api/auth/students')
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`HTTP error! status: ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(students => {
+                    if (!Array.isArray(students) || students.length === 0) {
+                        showEmptyState();
+                        return;
+                    }
+                    
+                    // Now fetch current patients to check assignment status
+                    return fetch(`http://localhost:5000/api/auth/psychologist/${currentUser.id}/patients`)
+                        .then(res => {
+                            if (!res.ok) {
+                                console.warn('Failed to fetch patients, using fallback');
+                                return [];
+                            }
+                            return res.json();
+                        })
+                        .then(patients => {
+                            // Mark students as assigned if they're in the current patient list
+                            const assignedStudentIds = patients.map(patient => patient.id);
+                            console.log('Current patients:', patients);
+                            console.log('Assigned student IDs:', assignedStudentIds);
+                            
+                            allStudents = students.map(student => ({
+                                ...student,
+                                isAssigned: assignedStudentIds.includes(student.id)
+                            }));
+                            
+                            console.log('Students with assignment status:', allStudents);
+                            filteredStudents = [...allStudents];
+                            displayStudents(filteredStudents);
+                        })
+                        .catch((error) => {
+                            console.error('Failed to fetch patients, using fallback:', error);
+                            // If we can't fetch patients, assume all students are unassigned
+                            allStudents = students.map(student => ({
+                                ...student,
+                                isAssigned: false
+                            }));
+                            filteredStudents = [...allStudents];
+                            displayStudents(filteredStudents);
+                        });
+                })
+                .catch((error) => {
+                    console.error('Error loading students:', error);
+                    showErrorState('Failed to load students. Please check your connection and try again.');
+                });
+        }
+        
+        function filterStudents() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const statusFilterValue = statusFilter.value;
+            
+            filteredStudents = allStudents.filter(student => {
+                const matchesSearch = !searchTerm || 
+                    student.firstName.toLowerCase().includes(searchTerm) ||
+                    student.lastName.toLowerCase().includes(searchTerm) ||
+                    student.email.toLowerCase().includes(searchTerm);
+                
+                const matchesStatus = !statusFilterValue || 
+                    (statusFilterValue === 'unassigned' && !student.isAssigned) ||
+                    (statusFilterValue === 'assigned' && student.isAssigned);
+                
+                return matchesSearch && matchesStatus;
+            });
+            
+            displayStudents(filteredStudents);
+        }
+        
+        // Global function for displaying students
+        function displayStudents(students) {
+            if (students.length === 0) {
+                showNoResultsState();
+                return;
+            }
+            
+            console.log('Displaying students with assignment status:', students);
+            
+            const studentsGrid = document.getElementById('studentsGrid');
+            studentsGrid.style.display = 'grid';
+            
+            studentsGrid.innerHTML = students.map(student => {
+                console.log(`Student ${student.firstName} ${student.lastName}: isAssigned = ${student.isAssigned}`);
+                return `
+                    <div class="student-card">
+                        <div class="student-header">
+                            <div class="student-avatar">
+                                ${student.firstName.charAt(0)}${student.lastName.charAt(0)}
+                            </div>
+                            <div class="student-info">
+                                <h3>${student.firstName} ${student.lastName}</h3>
+                                <p>${student.email}</p>
+                                <span class="student-status ${student.isAssigned ? 'assigned' : 'unassigned'}">
+                                    ${student.isAssigned ? 'Already Assigned' : 'Unassigned'}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="student-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Student ID</span>
+                                <span class="detail-value">${student.studentId || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Institution</span>
+                                <span class="detail-value">${student.institution || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Field of Study</span>
+                                <span class="detail-value">${student.fieldOfStudy || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Year Level</span>
+                                <span class="detail-value">${student.yearLevel || 'N/A'}</span>
+                            </div>
+                        </div>
+                        <div class="student-actions">
+                            <button class="add-student-btn primary" 
+                                    data-student-id="${student.id}"
+                                    ${student.isAssigned ? 'disabled' : ''}>
+                                <i class="fas ${student.isAssigned ? 'fa-check' : 'fa-plus'}"></i>
+                                ${student.isAssigned ? 'Assigned' : 'Add Patient'}
+                            </button>
+                            ${student.isAssigned ? `
+                                <button class="add-student-btn danger" 
+                                        data-student-id="${student.id}">
+                                    <i class="fas fa-user-minus"></i>
+                                    Unassign
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Add event listeners to buttons
+            document.querySelectorAll('.add-student-btn.primary').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        const studentId = this.getAttribute('data-student-id');
+                        addPatient(currentUser.id, studentId);
+                    }
+                    });
+                });
+            
+            // Add event listeners to unassign buttons
+            document.querySelectorAll('.add-student-btn.danger').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const studentId = this.getAttribute('data-student-id');
+                    unassignPatient(currentUser.id, studentId);
+                });
+            });
+        }
+        
+        function showLoadingState() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('studentsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('noResultsState').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function showEmptyState() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('studentsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('noResultsState').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function showNoResultsState() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('studentsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('noResultsState').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function showErrorState(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('studentsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('noResultsState').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+        function addPatient(psychologistId, studentId) {
+            console.log('Adding patient:', { psychologistId, studentId });
+            messageDiv.textContent = '';
+            messageDiv.style.display = 'block';
+            
+            // Find the button and disable it temporarily
+            const button = document.querySelector(`[data-student-id="${studentId}"].primary`);
+            console.log('Found button:', button);
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Adding...';
+            }
+            
+            fetch('http://localhost:5000/api/auth/psychologist/add-patient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ psychologistId, studentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log('Add patient response:', data);
+                if (data.message === 'Patient added successfully') {
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = 'message success';
+                    
+                    // Update the local student data to reflect the new assignment
+                    const studentIndex = allStudents.findIndex(s => s.id == studentId);
+                    if (studentIndex !== -1) {
+                        allStudents[studentIndex].isAssigned = true;
+                        // Update the filtered list as well
+                        const filteredIndex = filteredStudents.findIndex(s => s.id == studentId);
+                        if (filteredIndex !== -1) {
+                            filteredStudents[filteredIndex].isAssigned = true;
+                        }
+                        // Re-display the current filtered results
+                        displayStudents(filteredStudents);
+                    }
+                    
+                    // Clear the message after 3 seconds
+                    setTimeout(() => {
+                        messageDiv.textContent = '';
+                        messageDiv.className = '';
+                        messageDiv.style.display = 'none';
+                    }, 3000);
+                } else {
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = 'message error';
+                    
+                    // Re-enable the button if failed
+                    if (button) {
+                        button.disabled = false;
+                        button.textContent = 'Add Patient';
+                    }
+                }
+            })
+            .catch((error) => {
+                console.error('Error adding patient:', error);
+                messageDiv.textContent = 'Failed to add patient.';
+                messageDiv.className = 'message error';
+                
+                // Re-enable the button if failed
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = 'Add Patient';
+                }
+            });
+        }
+        
+        // Global function for unassigning patients
+        function unassignPatient(psychologistId, studentId) {
+            if (!confirm('Are you sure you want to unassign this student? They will no longer be your patient.')) {
+                return;
+            }
+            
+            console.log('Unassigning patient:', { psychologistId, studentId });
+            
+            // Get the message div
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = '';
+            messageDiv.style.display = 'block';
+            
+            // Find the buttons and disable them temporarily
+            const addButton = document.querySelector(`[data-student-id="${studentId}"].primary`);
+            const unassignButton = document.querySelector(`[data-student-id="${studentId}"].danger`);
+            
+            console.log('Found buttons:', { addButton, unassignButton });
+            
+            if (addButton) addButton.disabled = true;
+            if (unassignButton) unassignButton.disabled = true;
+            
+            fetch('http://localhost:5000/api/auth/psychologist/remove-patient', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ psychologistId, studentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log('Unassign response:', data);
+                if (data.message === 'Patient removed successfully') {
+                    messageDiv.textContent = data.message;
+                    messageDiv.className = 'message success';
+                    
+                    // Update the local student data to reflect the removal
+                    const studentIndex = allStudents.findIndex(s => s.id == studentId);
+                    if (studentIndex !== -1) {
+                        allStudents[studentIndex].isAssigned = false;
+                        // Update the filtered list as well
+                        const filteredIndex = filteredStudents.findIndex(s => s.id == studentId);
+                        if (filteredIndex !== -1) {
+                            filteredStudents[filteredIndex].isAssigned = false;
+                        }
+                        // Re-display the current filtered results
+                        displayStudents(filteredStudents);
+                    }
+                    
+                    // Clear the message after 3 seconds
+                    setTimeout(() => {
+                        messageDiv.textContent = '';
+                        messageDiv.className = '';
+                        messageDiv.style.display = 'none';
+                    }, 3000);
+                } else {
+                    messageDiv.textContent = data.message || 'Failed to remove patient.';
+                    messageDiv.className = 'message error';
+                    
+                    // Re-enable the buttons if failed
+                    if (addButton) addButton.disabled = false;
+                    if (unassignButton) unassignButton.disabled = false;
+                }
+            })
+            .catch((error) => {
+                console.error('Error unassigning patient:', error);
+                messageDiv.textContent = 'Failed to remove patient.';
+                messageDiv.className = 'message error';
+                
+                // Re-enable the buttons if failed
+                if (addButton) addButton.disabled = false;
+                if (unassignButton) unassignButton.disabled = false;
+            });
+        }
+
+        // Mobile notification system
+        const mobileNotificationBell = document.getElementById('mobileNotificationBell');
+        const mobileNotificationBadge = document.getElementById('mobileNotificationBadge');
+        const mobileNotificationsPanel = document.getElementById('mobileNotificationsPanel');
+        const mobileNotificationsList = document.getElementById('mobileNotificationsList');
+        const closeMobileNotifications = document.getElementById('closeMobileNotifications');
+
+        // Toggle mobile notifications panel
+        mobileNotificationBell.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            mobileNotificationsPanel.style.display = 'block';
+            loadMobileNotifications();
+        });
+
+        // Close mobile notifications panel
+        closeMobileNotifications.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            mobileNotificationsPanel.style.display = 'none';
+        });
+
+        // Close mobile notifications panel when clicking outside (but don't affect navbar)
+        document.addEventListener('click', function(e) {
+            if (mobileNotificationsPanel.style.display === 'block' && 
+                !mobileNotificationsPanel.contains(e.target) && 
+                !mobileNotificationBell.contains(e.target)) {
+                mobileNotificationsPanel.style.display = 'none';
+            }
+        });
+
+        // Load mobile notifications
+        async function loadMobileNotifications() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser) {
+                    console.log('No current user found');
+                    return;
+                }
+
+                console.log('Loading mobile notifications for user:', currentUser.id);
+                const response = await fetch(`http://localhost:5000/api/auth/notifications/${currentUser.id}`);
+                const notifications = await response.json();
+
+                console.log('Fetched mobile notifications:', notifications);
+                
+                // Display mobile notifications
+                mobileNotificationsList.innerHTML = notifications.length === 0 
+                    ? '<div style="padding: 1rem; text-align: center; color: #666;">No notifications</div>'
+                    : notifications.map(notification => {
+                        console.log('Processing mobile notification:', notification);
+                        
+                        // Parse the data field if it's a string
+                        let notificationData = notification.data;
+                        if (typeof notificationData === 'string') {
+                            try {
+                                notificationData = JSON.parse(notificationData);
+                            } catch (e) {
+                                console.error('Error parsing mobile notification data:', e);
+                                notificationData = null;
+                            }
+                        }
+                        
+                        return `
+                            <div class="mobile-notification-item ${!notification.isRead ? 'unread' : ''}" data-id="${notification.id}">
+                                <div class="notification-type ${notification.type}">${getNotificationTypeLabel(notification.type)}</div>
+                                <div class="notification-title">${notification.title}</div>
+                                <div class="notification-message">${notification.message}</div>
+                                <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                // Add click handlers for marking mobile notifications as read
+                document.querySelectorAll('.mobile-notification-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const notificationId = this.dataset.id;
+                        markNotificationAsRead(notificationId);
+                        this.classList.remove('unread');
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error loading mobile notifications:', error);
+            }
+        }
+
+        function getNotificationTypeLabel(type) {
+            switch(type) {
+                // Call notification types removed
+                default: return 'General';
+            }
+        }
+
+        async function markNotificationAsRead(notificationId) {
+            try {
+                await fetch(`http://localhost:5000/api/auth/notifications/${notificationId}/read`, {
+                    method: 'PUT'
+                });
+                
+                // Update badge count for mobile
+                const unreadNotifications = document.querySelectorAll('.mobile-notification-item.unread');
+                const newUnreadCount = unreadNotifications.length;
+                
+                if (newUnreadCount > 0) {
+                    mobileNotificationBadge.textContent = newUnreadCount;
+                    mobileNotificationBadge.style.display = 'flex';
+                } else {
+                    mobileNotificationBadge.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+        // Prevent navbar from closing when notifications panel is open
+        const originalMobileNavClose = document.querySelector('.mobile-nav-close');
+        if (originalMobileNavClose) {
+            originalMobileNavClose.addEventListener('click', function(e) {
+                if (mobileNotificationsPanel.style.display !== 'block') {
+                    return true;
+                } else {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            });
+        }
+    });
+    </script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
+</body>
+</html> 
+</html> 

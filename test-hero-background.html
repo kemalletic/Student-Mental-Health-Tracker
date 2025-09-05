@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Modern Hero Design</title>
+    <link rel="stylesheet" href="styles/home.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .test-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        /* Mock navbar for testing */
+        .mock-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+        }
+        
+        .mock-navbar .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        /* Adjust hero for navbar */
+        .hero {
+            height: 100vh;
+            padding-top: 80px;
+            box-sizing: border-box;
+        }
+        
+        .hero-content {
+            height: calc(100vh - 80px);
+            box-sizing: border-box;
+        }
+        
+        /* Add a mock features section for testing */
+        .mock-features {
+            height: 100vh;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #333;
+        }
+        
+        .test-controls h3 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .test-controls button {
+            margin: 5px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-controls button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .test-controls button.active {
+            background: #27ae60;
+        }
+        
+        .test-controls .color-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .test-controls .color-option input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .test-controls .color-option label {
+            font-size: 12px;
+            color: #555;
+        }
+        
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .info-panel h3 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .info-panel p {
+            margin: 8px 0;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.4;
+        }
+        
+        .info-panel .feature {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #667eea;
+        }
+
+        .test-text {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            position: relative;
+            transform: translateX(-20px);
+            animation: slideInLeft 1s ease-out;
+            max-width: 500px;
+        }
+        
+        .test-text h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInLeft 1s ease-out;
+        }
+        
+        .test-text p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            font-weight: 400;
+            animation: fadeInLeft 1s ease-out;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .test-buttons .btn {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .test-controls {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 20px auto;
+                max-width: 100%;
+            }
+            
+            .info-panel {
+                margin: 20px;
+                padding: 15px;
+            }
+            
+            .test-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 0 2rem;
+            }
+            
+            .test-text {
+                padding: 2rem;
+                text-align: center;
+                transform: translateX(0);
+                max-width: 100%;
+                order: 2;
+            }
+            
+            .test-text h1 {
+                font-size: 2.2rem;
+                margin-bottom: 1rem;
+            }
+            
+            .test-text p {
+                font-size: 1rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .test-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+                margin-top: 1.5rem;
+            }
+            
+            .test-buttons .btn {
+                padding: 0.9rem 1.8rem;
+                font-size: 0.95rem;
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .test-visual {
+                order: 1;
+                height: auto;
+                min-height: 200px;
+            }
+            
+            .visual-elements {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .visual-element:nth-child(1) {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            .visual-element:nth-child(2) {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+            
+            .visual-element:nth-child(3) {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+            
+            .visual-element:nth-child(4) {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .test-content {
+                padding: 0 1rem;
+                gap: 1.5rem;
+            }
+            
+            .test-text {
+                padding: 1.5rem;
+            }
+            
+            .test-text h1 {
+                font-size: 1.8rem;
+            }
+            
+            .test-text p {
+                font-size: 0.9rem;
+            }
+            
+            .test-buttons .btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .visual-elements {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .visual-element:nth-child(1) {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .visual-element:nth-child(2) {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            
+            .visual-element:nth-child(3) {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+            
+            .visual-element:nth-child(4) {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mock Navbar for Testing -->
+    <div class="mock-navbar">
+        <div class="logo">🧠 Student Mental Health Tracker</div>
+    </div>
+
+    <div class="info-panel">
+        <h3>🎨 Modern Hero Features</h3>
+        <div class="feature">✨ CSS-only graphics (no images needed)</div>
+        <div class="feature">🎭 Animated floating elements</div>
+        <div class="feature">🌈 Gradient backgrounds & text</div>
+        <div class="feature">📱 Fully responsive design</div>
+        <div class="feature">🎯 Glass morphism effects</div>
+        <div class="feature">🚀 Smooth animations & transitions</div>
+    </div>
+
+    <div class="test-controls">
+        <h3>🎛️ Design Controls</h3>
+        
+        <div class="color-option">
+            <input type="color" id="primaryColor" value="#667eea">
+            <label>Primary Color</label>
+        </div>
+        
+        <div class="color-option">
+            <input type="color" id="secondaryColor" value="#764ba2">
+            <label>Secondary Color</label>
+        </div>
+        
+        <div class="color-option">
+            <input type="color" id="accentColor" value="#f093fb">
+            <label>Accent Color</label>
+        </div>
+        
+        <button onclick="toggleAnimation()" id="animationBtn">⏸️ Pause Animation</button>
+        <button onclick="toggleGlow()" id="glowBtn">✨ Toggle Glow</button>
+        <button onclick="toggleFloating()" id="floatBtn">🌊 Toggle Floating</button>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Student Mental Health Tracker</h1>
+                <p>Empowering students with tools and resources for better mental health and academic success.</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-primary">Get Started</a>
+                    <a href="#" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="visual-elements">
+                    <div class="visual-element">🧠</div>
+                    <div class="visual-element">💙</div>
+                    <div class="visual-element">📚</div>
+                    <div class="visual-element">🌟</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Mock Features Section for Testing -->
+    <section class="mock-features">
+        <div>📚 Features Section - Perfect Separation!</div>
+    </section>
+    
+    <script>
+        console.log('Modern hero test page loaded');
+        
+        // Color customization
+        const primaryColor = document.getElementById('primaryColor');
+        const secondaryColor = document.getElementById('secondaryColor');
+        const accentColor = document.getElementById('accentColor');
+        
+        function updateColors() {
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', primaryColor.value);
+            root.style.setProperty('--secondary-color', secondaryColor.value);
+            root.style.setProperty('--accent-color', accentColor.value);
+            
+            // Update CSS custom properties
+            document.documentElement.style.setProperty('--primary-color', primaryColor.value);
+            document.documentElement.style.setProperty('--secondary-color', secondaryColor.value);
+            document.documentElement.style.setProperty('--accent-color', accentColor.value);
+        }
+        
+        primaryColor.addEventListener('input', updateColors);
+        secondaryColor.addEventListener('input', updateColors);
+        accentColor.addEventListener('input', updateColors);
+        
+        // Animation controls
+        let animationsPaused = false;
+        let glowEnabled = true;
+        let floatingEnabled = true;
+        
+        function toggleAnimation() {
+            const btn = document.getElementById('animationBtn');
+            const elements = document.querySelectorAll('.visual-element, .hero::before, .hero::after');
+            
+            if (animationsPaused) {
+                elements.forEach(el => el.style.animationPlayState = 'running');
+                btn.textContent = '⏸️ Pause Animation';
+                btn.style.background = '#667eea';
+            } else {
+                elements.forEach(el => el.style.animationPlayState = 'paused');
+                btn.textContent = '▶️ Resume Animation';
+                btn.style.background = '#e74c3c';
+            }
+            animationsPaused = !animationsPaused;
+        }
+        
+        function toggleGlow() {
+            const btn = document.getElementById('glowBtn');
+            const heroText = document.querySelector('.hero-text');
+            
+            if (glowEnabled) {
+                heroText.style.filter = 'none';
+                btn.textContent = '✨ Enable Glow';
+                btn.style.background = '#95a5a6';
+            } else {
+                heroText.style.filter = 'drop-shadow(0 0 20px rgba(102, 126, 234, 0.5))';
+                btn.textContent = '✨ Disable Glow';
+                btn.style.background = '#f39c12';
+            }
+            glowEnabled = !glowEnabled;
+        }
+        
+        function toggleFloating() {
+            const btn = document.getElementById('floatBtn');
+            const elements = document.querySelectorAll('.visual-element');
+            
+            if (floatingEnabled) {
+                elements.forEach(el => el.style.animation = 'none');
+                btn.textContent = '🌊 Enable Floating';
+                btn.style.background = '#95a5a6';
+            } else {
+                elements.forEach(el => el.style.animation = 'float 6s ease-in-out infinite');
+                btn.textContent = '🌊 Disable Floating';
+                btn.style.background = '#27ae60';
+            }
+            floatingEnabled = !floatingEnabled;
+        }
+        
+        // Add some interactive hover effects
+        document.querySelectorAll('.visual-element').forEach(el => {
+            el.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.2) rotate(10deg)';
+                this.style.background = 'rgba(255, 255, 255, 1)';
+            });
+            
+            el.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1) rotate(0deg)';
+                this.style.background = 'rgba(255, 255, 255, 0.9)';
+            });
+        });
+        
+        console.log('✅ All interactive features loaded');
+    </script>
+</body>
+</html> 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reschedule</title>
+</head>
+<body>
+    <h1>Test Reschedule Endpoint</h1>
+    <button onclick="testReschedule()">Test Reschedule</button>
+    <div id="result"></div>
+
+    <script>
+        async function testReschedule() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                // First get appointments
+                const appointmentsResponse = await fetch('http://localhost:3000/api/appointments/psychologist', {
+                    headers: {
+                        'Authorization': 'Bearer ' + btoa(JSON.stringify({
+                            id: 1,
+                            role: 'psychologist',
+                            email: 'psychologist@test.com'
+                        }))
+                    }
+                });
+
+                if (!appointmentsResponse.ok) {
+                    throw new Error(`Failed to get appointments: ${appointmentsResponse.status}`);
+                }
+
+                const appointments = await appointmentsResponse.json();
+                console.log('Appointments found:', appointments);
+
+                if (appointments.length === 0) {
+                    resultDiv.innerHTML = 'No appointments found to test';
+                    return;
+                }
+
+                const appointment = appointments[0];
+                console.log('Testing with appointment:', appointment);
+
+                // Test reschedule
+                const rescheduleData = {
+                    date: '2024-12-25',
+                    time: '14:00',
+                    duration: 60,
+                    notes: 'Test reschedule'
+                };
+
+                console.log('Sending reschedule request:', rescheduleData);
+
+                const rescheduleResponse = await fetch(
+                    `http://localhost:3000/api/appointments/${appointment.id}/reschedule`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': 'Bearer ' + btoa(JSON.stringify({
+                                id: 1,
+                                role: 'psychologist',
+                                email: 'psychologist@test.com'
+                            })),
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(rescheduleData)
+                    }
+                );
+
+                console.log('Response status:', rescheduleResponse.status);
+                console.log('Response ok:', rescheduleResponse.ok);
+
+                if (rescheduleResponse.ok) {
+                    const result = await rescheduleResponse.json();
+                    resultDiv.innerHTML = `✅ Success: ${JSON.stringify(result)}`;
+                } else {
+                    const error = await rescheduleResponse.json();
+                    resultDiv.innerHTML = `❌ Error: ${JSON.stringify(error)}`;
+                }
+
+            } catch (error) {
+                console.error('Test failed:', error);
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
+
+

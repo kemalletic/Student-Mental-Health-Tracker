@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Database Relationships</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .data-display {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test Database Relationships</h1>
+    
+    <div class="test-section">
+        <h2>Step 1: Check All Users</h2>
+        <button onclick="checkUsers()">Check All Users</button>
+        <div id="usersLog" class="log"></div>
+        <div id="usersDisplay"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 2: Check Psychologist-Patient Relationships</h2>
+        <button onclick="checkRelationships()">Check Relationships</button>
+        <div id="relationshipsLog" class="log"></div>
+        <div id="relationshipsDisplay"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 3: Create Test Relationship</h2>
+        <button onclick="createRelationship()">Create Test Relationship</button>
+        <div id="createLog" class="log"></div>
+    </div>
+
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            element.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        async function checkUsers() {
+            try {
+                log('usersLog', 'Checking all users...');
+                
+                const response = await fetch('http://localhost:5000/api/auth/users');
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('usersLog', `Error: ${errorText}`, 'error');
+                    return;
+                }
+                
+                const users = await response.json();
+                log('usersLog', `✅ Found ${users.length} users`, 'success');
+                
+                const usersDisplay = document.getElementById('usersDisplay');
+                usersDisplay.innerHTML = '';
+                
+                users.forEach((user, index) => {
+                    const userDiv = document.createElement('div');
+                    userDiv.className = 'data-display';
+                    userDiv.innerHTML = `
+                        <h3>User ${index + 1}: ${user.firstName} ${user.lastName}</h3>
+                        <p><strong>ID:</strong> ${user.id}</p>
+                        <p><strong>Email:</strong> ${user.email}</p>
+                        <p><strong>Role:</strong> ${user.role}</p>
+                    `;
+                    usersDisplay.appendChild(userDiv);
+                });
+                
+            } catch (error) {
+                log('usersLog', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkRelationships() {
+            try {
+                log('relationshipsLog', 'Checking psychologist-patient relationships...');
+                
+                // We'll need to create a simple endpoint to check relationships
+                // For now, let's try to create a relationship
+                log('relationshipsLog', 'No direct API for relationships, trying to create one...');
+                
+            } catch (error) {
+                log('relationshipsLog', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function createRelationship() {
+            try {
+                log('createLog', 'Creating test relationship...');
+                
+                const relationshipData = {
+                    psychologistId: 3, // Cok Cok
+                    studentId: 2 // Tarik Coralic
+                };
+                
+                const response = await fetch('http://localhost:5000/api/auth/psychologist/assign-patient', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(relationshipData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('createLog', `Error: ${errorText}`, 'error');
+                    return;
+                }
+                
+                const result = await response.json();
+                log('createLog', `✅ Relationship created successfully!`, 'success');
+                log('createLog', `Result: ${JSON.stringify(result)}`);
+                
+            } catch (error) {
+                log('createLog', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', function() {
+            log('usersLog', 'Page loaded. Ready to test database relationships!');
+        });
+    </script>
+</body>
+</html> 
