@@ -197,16 +197,6 @@ PORT=5000
 - CORS configured for security
 - Input validation and sanitization
 
-## 📞 Support
 
-For technical support or questions:
-- Email: support@studentmentalhealth.com
-- Phone: +387 61 123 456
 
-## 📄 License
 
-This project is for educational purposes. Please ensure compliance with local regulations when using in production.
-
----
-
-**Happy coding! 🎉** 
