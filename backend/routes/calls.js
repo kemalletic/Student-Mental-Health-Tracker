@@ -527,6 +527,10 @@ router.post('/send-meeting-link', authenticateUser, async (req, res) => {
 
         // Send real-time WebSocket notification to psychologist
         if (io) {
+            console.log(`🔍 Debug - Sending meeting link to psychologist ${psychologistId}`);
+            console.log(`🔍 Debug - Meeting link: ${meetingLink}`);
+            console.log(`🔍 Debug - Student: ${req.user.firstName} ${req.user.lastName}`);
+            
             const roomFormats = [
                 `psychologist_${psychologistId}`,
                 `undefined_${psychologistId}`,
@@ -537,6 +541,7 @@ router.post('/send-meeting-link', authenticateUser, async (req, res) => {
             let notificationSent = false;
             for (const room of roomFormats) {
                 const roomUsers = io.sockets.adapter.rooms.get(room);
+                console.log(`🔍 Debug - Checking room ${room}: ${roomUsers ? roomUsers.size : 0} users`);
                 if (roomUsers && roomUsers.size > 0) {
                     io.to(room).emit('meetingLinkReceived', {
                         psychologistId: psychologistId,
@@ -556,7 +561,10 @@ router.post('/send-meeting-link', authenticateUser, async (req, res) => {
             
             if (!notificationSent) {
                 console.log(`⚠️  Psychologist ${psychologistId} not connected to WebSocket`);
+                console.log(`🔍 Available rooms:`, Array.from(io.sockets.adapter.rooms.keys()));
             }
+        } else {
+            console.log(`❌ WebSocket io instance not available`);
         }
 
         res.json({

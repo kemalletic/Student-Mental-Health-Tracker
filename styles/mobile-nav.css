@@ -14,7 +14,8 @@
     transition: all 0.3s ease;
 }
 
-.mobile-nav-overlay.active {
+.mobile-nav-overlay.active,
+.mobile-nav-overlay.show {
     opacity: 1;
     visibility: visible;
 }
@@ -35,7 +36,8 @@
     -webkit-backdrop-filter: blur(20px);
 }
 
-.mobile-nav-menu.active {
+.mobile-nav-menu.active,
+.mobile-nav-menu.show {
     right: 0;
 }
 

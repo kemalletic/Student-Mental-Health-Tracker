@@ -14,58 +14,47 @@
         .appointments-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
 
-        .appointments-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2.5rem;
-            padding: 2rem;
+        .welcome-section {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            animation: slideInFromTop 0.8s ease-out;
             position: relative;
             overflow: hidden;
         }
 
-        .appointments-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
-            background-size: 300% 100%;
-            animation: gradientShift 3s ease infinite;
+
+        @keyframes slideInFromTop {
+            0% {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        .appointments-header h1 {
+        .welcome-section h1 {
             color: white;
-            margin: 0;
+            margin: 0 0 0.5rem 0;
             font-size: 2.5rem;
-            font-weight: 800;
+            font-weight: 700;
             text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
+            text-align: center;
         }
 
-        .appointments-header h1 i {
-            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-size: 2.2rem;
+        .welcome-section p {
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 400;
+            text-align: center;
         }
 
         .appointments-stats {
@@ -529,15 +518,14 @@
                 padding: 1rem;
             }
 
-            .appointments-header {
-                flex-direction: column;
-                gap: 1.5rem;
-                align-items: flex-start;
+            .welcome-section {
                 padding: 1.5rem;
+                margin-bottom: 1.5rem;
             }
 
-            .appointments-header h1 {
+            .welcome-section h1 {
                 font-size: 2rem;
+                text-align: center;
             }
 
             .appointments-stats {
@@ -582,8 +570,9 @@
                 grid-template-columns: 1fr;
             }
 
-            .appointments-header h1 {
+            .welcome-section h1 {
                 font-size: 1.8rem;
+                text-align: center;
             }
 
             .stat-card {
@@ -633,8 +622,8 @@
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -665,6 +654,18 @@
                     <a href="user-profile.html">
                         <i class="fas fa-user"></i>
                         <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
                     </a>
                 </li>
             </ul>
@@ -708,15 +709,21 @@
             
             <ul class="mobile-nav-links">
                 <li>
-                    <a href="student-dashboard.html">
+                    <a href="index.html">
                         <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -749,6 +756,18 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -758,6 +777,11 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -798,15 +822,11 @@
         <!-- Main Content -->
         <main class="dashboard-content">
             <div class="appointments-container">
-            <div class="appointments-header">
-                <h1><i class="fas fa-calendar-alt"></i> My Appointments</h1>
-                <div class="header-actions">
-                    <button class="btn btn-primary" onclick="refreshAppointments()">
-                        <i class="fas fa-sync-alt"></i>
-                        Refresh
-                    </button>
-                </div>
+            <div class="welcome-section">
+                <h1>My Appointments</h1>
+                <p>Manage your scheduled appointments and view your upcoming sessions</p>
             </div>
+
 
             <!-- Statistics -->
             <div class="appointments-stats">
@@ -864,7 +884,7 @@
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="scripts/config.js"></script>
     <script src="scripts/appointments.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
     <script src="scripts/mobile-nav.js"></script>
 </body>
 </html>

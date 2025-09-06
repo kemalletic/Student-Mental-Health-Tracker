@@ -56,8 +56,6 @@ async function createSampleAssessment() {
                 questionText: 'Over the past week, how often have you felt down, depressed, or hopeless?',
                 order: 1,
                 isRequired: true,
-                scaleMin: 1,
-                scaleMax: 5,
                 scaleLabels: {
                     '1': 'Not at all',
                     '2': 'Several days',
@@ -65,8 +63,6 @@ async function createSampleAssessment() {
                     '4': 'Nearly every day',
                     '5': 'Every day'
                 },
-                riskWeight: 3,
-                criticalThreshold: 4
             },
             {
                 assessmentId: sampleAssessment.id,
@@ -74,8 +70,6 @@ async function createSampleAssessment() {
                 questionText: 'Over the past week, how often have you had thoughts that you would be better off dead or of hurting yourself in some way?',
                 order: 2,
                 isRequired: true,
-                scaleMin: 1,
-                scaleMax: 5,
                 scaleLabels: {
                     '1': 'Not at all',
                     '2': 'Several days',
@@ -83,8 +77,6 @@ async function createSampleAssessment() {
                     '4': 'Nearly every day',
                     '5': 'Every day'
                 },
-                riskWeight: 5,
-                criticalThreshold: 3
             },
             {
                 assessmentId: sampleAssessment.id,
@@ -92,8 +84,6 @@ async function createSampleAssessment() {
                 questionText: 'Over the past week, how often have you had trouble falling or staying asleep, or sleeping too much?',
                 order: 3,
                 isRequired: true,
-                scaleMin: 1,
-                scaleMax: 5,
                 scaleLabels: {
                     '1': 'Not at all',
                     '2': 'Several days',
@@ -101,8 +91,6 @@ async function createSampleAssessment() {
                     '4': 'Nearly every day',
                     '5': 'Every day'
                 },
-                riskWeight: 2,
-                criticalThreshold: 4
             },
             {
                 assessmentId: sampleAssessment.id,
@@ -110,8 +98,6 @@ async function createSampleAssessment() {
                 questionText: 'Over the past week, how often have you felt nervous, anxious, or on edge?',
                 order: 4,
                 isRequired: true,
-                scaleMin: 1,
-                scaleMax: 5,
                 scaleLabels: {
                     '1': 'Not at all',
                     '2': 'Several days',
@@ -119,8 +105,6 @@ async function createSampleAssessment() {
                     '4': 'Nearly every day',
                     '5': 'Every day'
                 },
-                riskWeight: 2,
-                criticalThreshold: 4
             },
             {
                 assessmentId: sampleAssessment.id,
@@ -128,7 +112,6 @@ async function createSampleAssessment() {
                 questionText: 'Please describe your current mood and any significant events or thoughts that have affected you this week.',
                 order: 5,
                 isRequired: false,
-                riskWeight: 2
             },
             {
                 assessmentId: sampleAssessment.id,
@@ -142,7 +125,6 @@ async function createSampleAssessment() {
                     { text: 'Somewhat, with significant difficulty', value: 3 },
                     { text: 'No, I have been unable to function normally', value: 4 }
                 ],
-                riskWeight: 3
             }
         ];
         

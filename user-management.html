@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Student Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* User Management Page Specific Styles */
+        .user-management-container {
+            padding: 2rem;
+        }
+
+
+        /* Override dark mode for ALL dashboard cards */
+        .dashboard-card {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        .dashboard-card:hover {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #667eea !important;
+        }
+
+        .dashboard-card .card-header {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        .dashboard-card h2 {
+            color: #2d3748 !important;
+        }
+
+        .dashboard-card .card-subtitle {
+            color: #718096 !important;
+        }
+
+        .dashboard-card .card-actions {
+            background: white !important;
+        }
+
+        .dashboard-card .btn-icon {
+            background: #f7fafc !important;
+            color: #4a5568 !important;
+        }
+
+        .dashboard-card .btn-icon:hover {
+            background: #f1f5f9 !important;
+            color: #4a5568 !important;
+        }
+
+        .dashboard-card .card-content {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        /* Override dark mode for stat cards */
+        .stat-card {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        .stat-card:hover {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-content {
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-value {
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-label {
+            color: #718096 !important;
+        }
+
+        /* Override dark mode for user section in navigation */
+        .user-section {
+            background: transparent !important;
+            color: white !important;
+        }
+
+        .user-profile {
+            background: transparent !important;
+            color: white !important;
+        }
+
+        .user-info {
+            color: white !important;
+        }
+
+        .user-name {
+            color: white !important;
+            display: block !important;
+            margin-bottom: 0.25rem !important;
+        }
+
+        .user-role {
+            color: rgba(255, 255, 255, 0.8) !important;
+            display: block !important;
+            margin: 0 !important;
+        }
+
+        .user-actions {
+            background: transparent !important;
+        }
+
+        .profile-btn {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+            color: white !important;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.8) !important;
+            color: white !important;
+            border: 1px solid rgba(239, 68, 68, 0.9) !important;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 1) !important;
+            color: white !important;
+        }
+
+        /* Override dark mode for navigation user section specifically */
+        .dashboard-nav .user-section {
+            background: transparent !important;
+            border-top: 2px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .dashboard-nav .user-profile {
+            background: transparent !important;
+        }
+
+        .dashboard-nav .user-info h3 {
+            color: white !important;
+            display: block !important;
+            margin-bottom: 0.25rem !important;
+        }
+
+        .dashboard-nav .user-info p {
+            color: rgba(255, 255, 255, 0.8) !important;
+            display: block !important;
+            margin: 0 !important;
+        }
+
+        .dashboard-nav .user-actions {
+            background: transparent !important;
+        }
+
+        .dashboard-nav .profile-btn {
+            background: rgba(255, 255, 255, 0.15) !important;
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .dashboard-nav .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+            color: white !important;
+        }
+
+        .dashboard-nav .logout-btn {
+            background: #dc2626 !important;
+            color: white !important;
+            border: 1px solid #dc2626 !important;
+        }
+
+        .dashboard-nav .logout-btn:hover {
+            background: #b91c1c !important;
+            color: white !important;
+        }
+
+
+
+        /* Welcome Section */
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            color: white;
+        }
+
+        .welcome-text p {
+            font-size: 1.1rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .page-overview {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .overview-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 8px 32px rgba(72, 187, 120, 0.3);
+        }
+
+        .overview-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .overview-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .overview-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .overview-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #48bb78;
+        }
+
+        .overview-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.students { border-left-color: #e74c3c; }
+        .stat-card.psychologists { border-left-color: #f39c12; }
+        .stat-card.admins { border-left-color: #9b59b6; }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        /* Filters Section */
+        .filters-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 2rem;
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filters-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group label::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 1rem 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .filter-group input::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        .btn-secondary {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #718096;
+        }
+
+        /* Table Container */
+        .users-table-container {
+            background: white;
+            border-radius: 1.25rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .users-table-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .table-header {
+            padding: 2rem 2rem 1.5rem 2rem;
+            border-bottom: 2px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+
+        .table-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Table Styles */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .users-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1.25rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+            border: none;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .users-table th:first-child {
+            border-top-left-radius: 0.75rem;
+        }
+
+        .users-table th:last-child {
+            border-top-right-radius: 0.75rem;
+        }
+
+        .users-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            transition: all 0.2s ease;
+            height: 80px;
+        }
+
+        .users-table tr {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .users-table tr:hover {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .users-table tr:hover td {
+            border-color: #e2e8f0;
+        }
+
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .users-table tr:last-child td:first-child {
+            border-bottom-left-radius: 0.75rem;
+        }
+
+        .users-table tr:last-child td:last-child {
+            border-bottom-right-radius: 0.75rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            min-height: 60px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .user-avatar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .user-info:hover .user-avatar::before {
+            left: 100%;
+        }
+
+        .user-info:hover .user-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 48px;
+            flex: 1;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .user-details p {
+            margin: 0.25rem 0 0 0;
+            color: #64748b;
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .role-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 32px;
+        }
+
+        .role-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .role-badge:hover::before {
+            left: 100%;
+        }
+
+        .role-student {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .role-student:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .role-psychologist {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .role-psychologist:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .role-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 32px;
+        }
+
+        .status-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .status-badge:hover::before {
+            left: 100%;
+        }
+
+        .status-verified {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .status-verified:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .status-pending:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: flex-end;
+            min-height: 48px;
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-sm::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-sm:hover::before {
+            left: 100%;
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-warning.btn-sm {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-warning.btn-sm:hover {
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-danger.btn-sm {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger.btn-sm:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .close {
+            color: #a0aec0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .close:hover {
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        /* Loading and Empty States */
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .loading i {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .no-users {
+            text-align: center;
+            padding: 5rem 2rem;
+            color: #64748b;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .no-users i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e0;
+            opacity: 0.7;
+        }
+
+        .no-users h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #374151;
+            margin: 0 0 0.75rem 0;
+        }
+
+        .no-users p {
+            font-size: 1rem;
+            color: #6b7280;
+            margin: 0 0 2rem 0;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .pagination button {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            cursor: pointer;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #374151;
+            min-width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pagination button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .pagination button:hover::before {
+            left: 100%;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #f3f4f6;
+            color: #9ca3af;
+        }
+
+        .pagination .current-page {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+
+        /* Additional Mobile Enhancements */
+        @media (max-width: 768px) {
+            /* Touch-friendly interactions */
+            .btn, .btn-sm {
+                min-height: 44px;
+                touch-action: manipulation;
+            }
+
+            /* Better spacing for touch */
+            .action-buttons .btn-sm {
+                margin-bottom: 0.25rem;
+            }
+
+            /* Improved table scrolling indicators */
+            .users-table-container::after {
+                content: '← Swipe to see Actions →';
+                position: absolute;
+                bottom: 0.5rem;
+                right: 1rem;
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                color: white;
+                padding: 0.5rem 1rem;
+                border-radius: 1.5rem;
+                font-size: 0.75rem;
+                font-weight: 700;
+                z-index: 15;
+                animation: pulse 2s infinite;
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+                border: 2px solid white;
+            }
+
+            /* Add a visual indicator for the actions column */
+            .users-table-container::before {
+                content: '⚡';
+                position: absolute;
+                top: 50%;
+                right: 0.5rem;
+                transform: translateY(-50%);
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                color: white;
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1rem;
+                z-index: 12;
+                animation: bounce 1.5s infinite;
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            }
+
+            @keyframes pulse {
+                0%, 100% { opacity: 0.7; }
+                50% { opacity: 1; }
+            }
+
+            @keyframes bounce {
+                0%, 20%, 50%, 80%, 100% { transform: translateY(-50%); }
+                40% { transform: translateY(-60%); }
+                60% { transform: translateY(-55%); }
+            }
+
+            /* Hide scroll indicators after user interaction */
+            .users-table-container.scrolled::after,
+            .users-table-container.scrolled::before {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Even more compact for very small screens */
+            .welcome-section {
+                margin-bottom: 1rem;
+            }
+
+            .stats-grid {
+                margin-bottom: 1rem;
+            }
+
+            /* Stack action buttons vertically on very small screens */
+            .action-buttons {
+                min-width: 140px;
+            }
+
+            /* Better modal sizing for small screens */
+            .modal-content {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            /* Make actions column more prominent on very small screens */
+            .users-table td:nth-child(6) {
+                background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .user-management-container {
+                padding: 1.5rem;
+            }
+
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+
+            .page-overview {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .overview-circle {
+                width: 80px;
+                height: 80px;
+            }
+
+            .overview-value {
+                font-size: 1.25rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .stat-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.25rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .filters-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+
+            .filters-section {
+                padding: 1.5rem;
+            }
+
+            .table-header {
+                padding: 1.5rem;
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .table-title {
+                font-size: 1.25rem;
+                text-align: center;
+            }
+
+            .table-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .user-management-container {
+                padding: 1rem;
+            }
+
+            .welcome-text h1 {
+                font-size: 2rem;
+            }
+
+            .welcome-text p {
+                font-size: 1rem;
+            }
+
+            .page-overview {
+                padding: 1rem;
+            }
+
+            .overview-circle {
+                width: 70px;
+                height: 70px;
+            }
+
+            .overview-value {
+                font-size: 1rem;
+            }
+
+            .overview-label {
+                font-size: 0.75rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 0.75rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .stat-number {
+                font-size: 1.25rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+            }
+
+            .filters-section {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .filters-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .filter-group input,
+            .filter-group select {
+                padding: 0.75rem;
+                font-size: 1rem;
+                border-radius: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .table-title {
+                font-size: 1.25rem;
+                text-align: center;
+            }
+
+            .table-actions {
+                justify-content: center;
+            }
+
+            .users-table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 0.75rem;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                margin-bottom: 1rem;
+            }
+
+            .users-table-container::-webkit-scrollbar {
+                height: 8px;
+            }
+
+            .users-table-container::-webkit-scrollbar-track {
+                background: #f1f5f9;
+                border-radius: 4px;
+            }
+
+            .users-table-container::-webkit-scrollbar-thumb {
+                background: linear-gradient(90deg, #667eea, #764ba2);
+                border-radius: 4px;
+            }
+
+            .users-table-container::-webkit-scrollbar-thumb:hover {
+                background: linear-gradient(90deg, #5a67d8, #6b46c1);
+            }
+
+            .users-table {
+                font-size: 0.875rem;
+                min-width: 800px;
+            }
+
+            .users-table th,
+            .users-table td {
+                padding: 0.75rem 0.5rem;
+                text-align: left;
+                border-bottom: 1px solid #e5e7eb;
+                white-space: nowrap;
+            }
+
+            .users-table th:nth-child(1),
+            .users-table td:nth-child(1) { 
+                width: 220px; 
+                min-width: 220px;
+            }
+            .users-table th:nth-child(2),
+            .users-table td:nth-child(2) { 
+                width: 120px; 
+                min-width: 120px;
+            }
+            .users-table th:nth-child(3),
+            .users-table td:nth-child(3) { 
+                width: 140px; 
+                min-width: 140px;
+            }
+            .users-table th:nth-child(4),
+            .users-table td:nth-child(4) { 
+                width: 120px; 
+                min-width: 120px;
+            }
+            .users-table th:nth-child(5),
+            .users-table td:nth-child(5) { 
+                width: 100px; 
+                min-width: 100px;
+            }
+            .users-table th:nth-child(6),
+            .users-table td:nth-child(6) { 
+                width: 200px; 
+                min-width: 200px;
+                position: sticky;
+                right: 0;
+                background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+                z-index: 10;
+                box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .users-table th:nth-child(6) {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .user-info {
+                flex-direction: row;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 0.875rem;
+            }
+
+            .user-details h4 {
+                font-size: 0.875rem;
+                font-weight: 700;
+            }
+
+            .user-details p {
+                font-size: 0.75rem;
+            }
+
+            .action-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                min-width: 180px;
+            }
+
+            .btn-sm {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.75rem;
+                min-width: 100%;
+                justify-content: center;
+                border-radius: 0.5rem;
+            }
+
+            .btn-sm i {
+                font-size: 0.75rem;
+            }
+
+            .role-badge,
+            .status-badge {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.7rem;
+                border-radius: 1rem;
+            }
+
+            .modal-content {
+                margin: 5% auto;
+                padding: 1.5rem;
+                width: 95%;
+                max-width: 400px;
+            }
+
+            .modal-header {
+                margin-bottom: 1.5rem;
+                padding-bottom: 1rem;
+            }
+
+            .modal-title {
+                font-size: 1.25rem;
+            }
+
+            .form-group {
+                margin-bottom: 1.5rem;
+            }
+
+            .form-group input {
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .modal-actions .btn {
+                width: 100%;
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .pagination {
+                padding: 1rem;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .pagination button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+                min-width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .user-management-container {
+                padding: 0.5rem;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.75rem;
+            }
+
+            .welcome-text p {
+                font-size: 0.9rem;
+            }
+
+            .page-overview {
+                padding: 0.75rem;
+            }
+
+            .overview-circle {
+                width: 60px;
+                height: 60px;
+            }
+
+            .overview-value {
+                font-size: 0.875rem;
+            }
+
+            .overview-label {
+                font-size: 0.625rem;
+            }
+
+            .stats-grid {
+                gap: 0.5rem;
+            }
+
+            .stat-card {
+                padding: 0.75rem;
+            }
+
+            .stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 0.875rem;
+            }
+
+            .stat-number {
+                font-size: 1.25rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+            }
+
+            .filters-section {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .filter-group input,
+            .filter-group select {
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+
+            .btn {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .table-header {
+                padding: 0.75rem;
+            }
+
+            .table-title {
+                font-size: 1.125rem;
+            }
+
+            .users-table {
+                font-size: 0.8rem;
+                min-width: 700px;
+            }
+
+            .users-table th,
+            .users-table td {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .users-table th:nth-child(1),
+            .users-table td:nth-child(1) { 
+                width: 180px; 
+                min-width: 180px;
+            }
+            .users-table th:nth-child(2),
+            .users-table td:nth-child(2) { 
+                width: 100px; 
+                min-width: 100px;
+            }
+            .users-table th:nth-child(3),
+            .users-table td:nth-child(3) { 
+                width: 120px; 
+                min-width: 120px;
+            }
+            .users-table th:nth-child(4),
+            .users-table td:nth-child(4) { 
+                width: 100px; 
+                min-width: 100px;
+            }
+            .users-table th:nth-child(5),
+            .users-table td:nth-child(5) { 
+                width: 80px; 
+                min-width: 80px;
+            }
+            .users-table th:nth-child(6),
+            .users-table td:nth-child(6) { 
+                width: 160px; 
+                min-width: 160px;
+                position: sticky;
+                right: 0;
+                background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+                z-index: 10;
+                box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .users-table th:nth-child(6) {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .user-info {
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .user-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+
+            .user-details h4 {
+                font-size: 0.8rem;
+                font-weight: 700;
+            }
+
+            .user-details p {
+                font-size: 0.7rem;
+            }
+
+            .action-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 0.375rem;
+                min-width: 150px;
+            }
+
+            .btn-sm {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.7rem;
+                min-width: 100%;
+                justify-content: center;
+                border-radius: 0.375rem;
+            }
+
+            .btn-sm i {
+                font-size: 0.7rem;
+            }
+
+            .role-badge,
+            .status-badge {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.65rem;
+                border-radius: 0.75rem;
+            }
+
+            .modal-content {
+                margin: 2% auto;
+                padding: 1rem;
+                width: 98%;
+                max-width: 350px;
+            }
+
+            .modal-header {
+                margin-bottom: 1rem;
+                padding-bottom: 0.75rem;
+            }
+
+            .modal-title {
+                font-size: 1.125rem;
+            }
+
+            .form-group {
+                margin-bottom: 1rem;
+            }
+
+            .form-group input {
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .modal-actions .btn {
+                width: 100%;
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .pagination {
+                padding: 0.75rem;
+                gap: 0.375rem;
+                flex-wrap: wrap;
+            }
+
+            .pagination button {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.8rem;
+                min-width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Administrator</p>
+                    </div>
+                    <div class="user-actions">
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Administrator</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="user-management-container">
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1>User Management</h1>
+                            <p>Manage all system users and their accounts</p>
+                        </div>
+                        <div class="page-overview" id="pageOverview">
+                            <div class="overview-circle">
+                                <div class="overview-value" id="totalUsersOverview">--</div>
+                                <div class="overview-label">Total Users</div>
+                            </div>
+                            <div class="overview-details">
+                                <div class="overview-trend" id="userTrend">
+                                    <i class="fas fa-users"></i>
+                                    <span>Active</span>
+                                </div>
+                                <div class="overview-description" id="userDescription">Manage user accounts and permissions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-grid">
+                    <div class="stat-card students">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalStudents">-</div>
+                            <div class="stat-label">Students</div>
+                        </div>
+                    </div>
+                    <div class="stat-card psychologists">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalPsychologists">-</div>
+                            <div class="stat-label">Psychologists</div>
+                        </div>
+                    </div>
+                    <div class="stat-card admins">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalAdmins">-</div>
+                            <div class="stat-label">Admins</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalUsers">-</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label for="searchInput">Search Users</label>
+                    <input type="text" id="searchInput" placeholder="Search by name or email...">
+                </div>
+                <div class="filter-group">
+                    <label for="roleFilter">Filter by Role</label>
+                    <select id="roleFilter">
+                        <option value="">All Roles</option>
+                        <option value="student">Students</option>
+                        <option value="psychologist">Psychologists</option>
+                        <option value="admin">Admins</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Filter by Status</label>
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="verified">Verified</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="users-table-container">
+            <div class="table-header">
+                <h2 class="table-title">All Users</h2>
+                <div class="table-actions">
+                    <button class="btn btn-primary" onclick="refreshUsers()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div id="usersTableContainer">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading users...</p>
+                </div>
+            </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Delete User Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Delete User</h2>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+                <div id="deleteUserInfo"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Change Password</h2>
+                <span class="close" onclick="closePasswordModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="passwordUserInfo"></div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm new password" minlength="6">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                <button class="btn btn-warning" onclick="confirmPasswordChange()">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/user-management.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in and is admin
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Set user name in the navbar
+            const fullName = currentUser.firstName && currentUser.lastName ? 
+                `${currentUser.firstName} ${currentUser.lastName}` : 'Administrator';
+            document.getElementById('userName').textContent = fullName;
+            document.getElementById('mobileUserName').textContent = fullName;
+
+            // Logout functionality is handled by auth.js
+
+            // Mobile navigation functionality is handled by mobile-nav.js
+
+            // Mobile table scroll indicator
+            const tableContainer = document.querySelector('.users-table-container');
+            if (tableContainer) {
+                let scrollTimeout;
+                tableContainer.addEventListener('scroll', function() {
+                    this.classList.add('scrolled');
+                    clearTimeout(scrollTimeout);
+                    scrollTimeout = setTimeout(() => {
+                        this.classList.remove('scrolled');
+                    }, 3000);
+                });
+            }
+
+            // Touch-friendly button interactions
+            const buttons = document.querySelectorAll('.btn, .btn-sm');
+            buttons.forEach(button => {
+                button.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+                
+                button.addEventListener('touchend', function() {
+                    this.style.transform = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

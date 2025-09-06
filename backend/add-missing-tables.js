@@ -22,12 +22,8 @@ async function addMissingTables() {
                     questionText TEXT NOT NULL,
                     \`order\` INT NOT NULL,
                     isRequired BOOLEAN DEFAULT TRUE,
-                    scaleMin INT,
-                    scaleMax INT,
                     scaleLabels JSON,
                     options JSON,
-                    riskWeight INT DEFAULT 1,
-                    criticalThreshold INT,
                     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     FOREIGN KEY (assessmentId) REFERENCES assessments(id) ON DELETE CASCADE

@@ -34,6 +34,13 @@
             border-bottom: 1px solid #e2e8f0;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .chat-header-content {
+            flex: 1;
         }
 
         .chat-header h2 {
@@ -48,10 +55,46 @@
             font-size: 0.9rem;
         }
 
+        .mobile-sidebar-close {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .mobile-sidebar-close:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
         .conversations-list {
             flex: 1;
             overflow-y: auto;
             padding: 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+
+        .conversations-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .conversations-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .conversations-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .conversations-list::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
 
         .conversation-item {
@@ -226,15 +269,29 @@
             word-wrap: break-word;
         }
 
+        .message-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.25rem;
+        }
+
         .message-time {
             font-size: 0.7rem;
             color: #94a3b8;
-            margin-top: 0.25rem;
-            text-align: right;
         }
 
         .message.sent .message-time {
             color: rgba(255, 255, 255, 0.8);
+        }
+
+        .message-status {
+            font-size: 0.6rem;
+            margin-left: 0.5rem;
+        }
+
+        .message-status i {
+            color: #94a3b8;
         }
 
         .chat-input-container {
@@ -303,7 +360,41 @@
             padding: 0.5rem 1rem;
             color: #64748b;
             font-size: 0.85rem;
-            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.2rem;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #64748b;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         .no-conversations {
@@ -346,47 +437,331 @@
             .chat-container {
                 grid-template-columns: 1fr;
                 height: calc(100vh - 60px);
+                gap: 0;
             }
 
             .chat-sidebar {
                 display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                z-index: 1000;
+                background: white;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                overflow: hidden;
             }
 
             .chat-sidebar.mobile-open {
                 display: flex;
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 1000;
+                transform: translateX(0);
             }
 
             .mobile-chat-toggle {
-                display: block;
-                position: absolute;
-                top: 1rem;
-                left: 1rem;
+                display: flex !important;
+                position: fixed;
+                top: 4.5rem;
+                right: 1rem;
                 z-index: 1001;
-                background: #667eea;
+                background: linear-gradient(135deg, #667eea, #764ba2);
                 color: white;
                 border: none;
                 border-radius: 50%;
-                width: 40px;
-                height: 40px;
-                display: flex;
+                width: 50px;
+                height: 50px;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+                transition: all 0.3s ease;
+                opacity: 1;
+                visibility: visible;
             }
+
+        .mobile-chat-toggle:hover {
+            transform: scale(1.05);
+        }
+
 
             .chat-main {
                 position: relative;
+                width: 100%;
+            }
+
+            .chat-messages-header {
+                padding: 1rem;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            .chat-messages {
+                padding: 1rem;
+                height: calc(100vh - 200px);
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .chat-input-container {
+                padding: 1rem;
+                position: sticky;
+                bottom: 0;
+                background: white;
+                border-top: 1px solid #e2e8f0;
+            }
+
+            .chat-input-form {
+                gap: 0.75rem;
+            }
+
+            .chat-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+                min-height: 50px;
+            }
+
+            .chat-send-btn {
+                width: 50px;
+                height: 50px;
+            }
+
+            .conversation-item {
+                padding: 1rem;
+            }
+
+            .conversation-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .conversation-name {
+                font-size: 0.95rem;
+            }
+
+            .conversation-last-message {
+                font-size: 0.8rem;
+            }
+
+            .mobile-sidebar-close {
+                display: block;
+            }
+
+            .chat-header {
+                padding: 1rem;
+            }
+
+            .conversations-list {
+                height: calc(100vh - 120px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-container {
+                height: calc(100vh - 50px);
+            }
+
+            .mobile-chat-toggle {
+                width: 45px;
+                height: 45px;
+                top: 4rem;
+                right: 0.75rem;
+            }
+
+            .chat-messages-header {
+                padding: 0.75rem;
+            }
+
+            .chat-messages-header .avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+
+            .chat-messages-header .info h3 {
+                font-size: 1rem;
+            }
+
+            .chat-messages-header .info p {
+                font-size: 0.8rem;
+            }
+
+            .chat-messages {
+                padding: 0.75rem;
+                height: calc(100vh - 180px);
+            }
+
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+
+            .message-content {
+                max-width: 90%;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .chat-input-container {
+                padding: 0.75rem;
+            }
+
+            .chat-input {
+                min-height: 45px;
+                font-size: 16px;
+            }
+
+            .chat-send-btn {
+                width: 45px;
+                height: 45px;
+            }
+
+            .conversation-item {
+                padding: 0.75rem;
+            }
+
+            .conversation-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+
+            .conversations-list {
+                height: calc(100vh - 100px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
             }
         }
 
         .mobile-chat-toggle {
             display: none;
+        }
+
+        /* Force mobile toggle to be visible on mobile */
+        @media (max-width: 768px) {
+            .mobile-chat-toggle {
+                display: flex !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+        }
+
+        /* Connection Status Styles */
+        .connection-status {
+            position: absolute;
+            top: 0.5rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            z-index: 10;
+        }
+
+        .connection-status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .connection-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .connection-status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* Enhanced Message Status Styles */
+        .message-status {
+            font-size: 0.6rem;
+            margin-left: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .message-status i {
+            transition: color 0.2s ease;
+        }
+
+        /* Message Toast Styles */
+        .message-toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .message-toast.show {
+            transform: translateX(0);
+        }
+
+        .message-toast.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .message-toast.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .message-toast.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* Online Status Indicator */
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            margin-left: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .offline-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6b7280;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
         }
     </style>
 </head>
@@ -404,6 +779,7 @@
                     <i class="fas fa-brain"></i>
                     <span>Mental Health Tracker</span>
                 </a>
+
             </div>
             
             <ul class="nav-links">
@@ -415,8 +791,8 @@
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -449,13 +825,25 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="user-section">
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="userName">Loading...</h3>
-                        <p class="user-role" id="userRole">Loading...</p>
+                        <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
                         <div class="notification-bell" id="notificationBell">
@@ -503,15 +891,21 @@
             
             <ul class="mobile-nav-links">
                 <li>
-                    <a href="student-dashboard.html">
+                    <a href="index.html">
                         <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="student-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -544,15 +938,32 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="mobileUserName">Loading...</h3>
-                        <p class="user-role" id="mobileUserRole">Loading...</p>
+                        <p class="user-role" id="userRole">Student</p>
                     </div>
                     <div class="user-actions">
+                        
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -587,8 +998,13 @@
                 <!-- Chat Sidebar -->
                 <div class="chat-sidebar" id="chatSidebar">
                     <div class="chat-header">
-                        <h2><i class="fas fa-comments"></i> Messages</h2>
-                        <p id="chatHeaderSubtitle">Select a conversation to start chatting</p>
+                        <div class="chat-header-content">
+                            <h2><i class="fas fa-comments"></i> Messages</h2>
+                            <p id="chatHeaderSubtitle">Select a conversation to start chatting</p>
+                        </div>
+                        <button class="mobile-sidebar-close" id="mobileSidebarClose">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
                     
                     <div class="conversations-list" id="conversationsList">
@@ -653,6 +1069,7 @@
     <script src="scripts/notifications.js"></script>
     <script src="scripts/chat.js"></script>
     <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/call-notifications.js"></script>
 </body>
 </html>
 

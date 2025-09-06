@@ -2,8 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const socketIo = require('socket.io');
+const { Op } = require('sequelize');
 const sequelize = require('./config/database');
-const { createDefaultAdmin, createDefaultPsychologist } = require('./config/initDb');
 const { setupAssociations } = require('./config/associations');
 
 // Import all models to ensure they are registered with Sequelize
@@ -48,7 +48,8 @@ app.use(cors({
             'http://localhost:5000',
             'http://127.0.0.1:5000',
             'http://localhost:5500',
-            'http://127.0.0.1:5500'
+            'http://127.0.0.1:5500',
+            'null' // Allow file:// protocol
         ];
         
         if (allowedOrigins.indexOf(origin) !== -1) {
@@ -81,7 +82,48 @@ app.use('/api/assessment-reviews', assessmentReviewRoutes);
 // WebSocket connection handling
 const connectedUsers = new Map(); // userId -> socket
 
+// Helper function to update message status in database
+async function updateMessageStatus(messageId, status) {
+    try {
+        const Chat = require('./models/Chat');
+        const updateData = { status };
+        if (status === 'delivered') {
+            updateData.deliveredAt = new Date();
+        }
+        
+        await Chat.update(updateData, {
+            where: { id: messageId }
+        });
+        console.log(`✅ Message ${messageId} status updated to ${status}`);
+    } catch (error) {
+        console.error('Error updating message status:', error);
+    }
+}
+
 io.on('connection', (socket) => {
+    // Test event handler
+    socket.on('testEvent', (data) => {
+        console.log('🧪 Test event received from frontend:', data);
+        console.log('🔍 Current socket user ID:', socket.userId);
+        console.log('🔍 Connected users:', Array.from(connectedUsers.keys()));
+        
+        socket.emit('testResponse', { message: 'Hello from backend', timestamp: new Date() });
+        console.log('✅ Test response sent to frontend');
+        
+        // Test sending a message to all other connected users
+        connectedUsers.forEach((userSocket, userId) => {
+            if (userId !== socket.userId) {
+                console.log('📤 Sending test message to user:', userId);
+                userSocket.emit('testMessage', { 
+                    from: socket.userId, 
+                    message: 'Test message from user ' + socket.userId,
+                    timestamp: new Date()
+                });
+                console.log('✅ Test message sent to user:', userId);
+            }
+        });
+    });
+
     // User joins (student or psychologist)
     socket.on('join', (data) => {
         console.log('User joining:', data);
@@ -169,17 +211,46 @@ io.on('connection', (socket) => {
 
     // Handle chat messages
     socket.on('sendMessage', (data) => {
-        const { receiverId, message, senderId, senderName } = data;
+        const { receiverId, message, senderId, senderName, messageId } = data;
         const receiverSocket = connectedUsers.get(receiverId);
         
+        console.log('📨 Real-time message:', { senderId, receiverId, message: message.substring(0, 50) + '...' });
+        console.log('🔍 Connected users:', Array.from(connectedUsers.keys()));
+        console.log('🔍 Looking for receiver ID:', receiverId, 'Type:', typeof receiverId);
+        console.log('🔍 Receiver socket found:', !!receiverSocket);
+        
         if (receiverSocket) {
+            console.log('📤 Emitting newMessage to receiver socket:', receiverSocket.id);
             receiverSocket.emit('newMessage', {
                 senderId,
                 senderName,
                 message,
+                messageId,
+                timestamp: new Date(),
+                status: 'delivered'
+            });
+            console.log('✅ Message delivered to receiver');
+            
+            // Emit conversation update to receiver
+            receiverSocket.emit('conversationUpdate', {
+                type: 'newMessage',
+                senderId,
+                message,
                 timestamp: new Date()
             });
+            
+            // Update message status to delivered in database
+            updateMessageStatus(messageId, 'delivered');
+        } else {
+            console.log('❌ Receiver not online, message will be delivered when they connect');
         }
+        
+        // Confirm message sent to sender
+        socket.emit('messageSent', {
+            messageId,
+            timestamp: new Date(),
+            status: receiverSocket ? 'delivered' : 'sent'
+        });
     });
 
     // Handle typing indicators
@@ -187,23 +258,74 @@ io.on('connection', (socket) => {
         const { receiverId, senderId, senderName, isTyping } = data;
         const receiverSocket = connectedUsers.get(receiverId);
         
+        console.log('⌨️ Typing indicator:', { senderId, receiverId, isTyping });
+        console.log('🔍 Connected users:', Array.from(connectedUsers.keys()));
+        console.log('🔍 Looking for receiver ID:', receiverId, 'Type:', typeof receiverId);
+        console.log('🔍 Receiver socket found:', !!receiverSocket);
+        
         if (receiverSocket) {
+            console.log('📤 Emitting userTyping to receiver socket:', receiverSocket.id);
             receiverSocket.emit('userTyping', {
                 senderId,
                 senderName,
-                isTyping
+                isTyping,
+                timestamp: new Date()
             });
+            console.log('✅ Typing indicator delivered to receiver');
+        } else {
+            console.log('❌ Receiver not online for typing indicator');
         }
     });
 
     // Handle read receipts
-    socket.on('messageRead', (data) => {
-        const { senderId, receiverId } = data;
+    socket.on('messageRead', async (data) => {
+        const { senderId, receiverId, messageIds } = data;
         const senderSocket = connectedUsers.get(senderId);
+        
+        console.log('📖 Read receipt:', { senderId, receiverId, messageIds });
+        
+        // Update message status to read in database
+        try {
+            const Chat = require('./models/Chat');
+            await Chat.update(
+                { 
+                    status: 'read', 
+                    isRead: true, 
+                    readAt: new Date() 
+                },
+                {
+                    where: {
+                        id: { [Op.in]: messageIds },
+                        senderId: senderId,
+                        receiverId: receiverId
+                    }
+                }
+            );
+            console.log(`✅ Messages ${messageIds} marked as read`);
+        } catch (error) {
+            console.error('Error updating read status:', error);
+        }
         
         if (senderSocket) {
             senderSocket.emit('messageRead', {
                 receiverId,
+                messageIds,
+                timestamp: new Date()
+            });
+        }
+    });
+
+    // Handle message status updates
+    socket.on('messageStatusUpdate', (data) => {
+        const { receiverId, messageId, status } = data;
+        const receiverSocket = connectedUsers.get(receiverId);
+        
+        console.log('📊 Message status update:', { receiverId, messageId, status });
+        
+        if (receiverSocket) {
+            receiverSocket.emit('messageStatusUpdate', {
+                messageId,
+                status,
                 timestamp: new Date()
             });
         }
@@ -247,9 +369,6 @@ async function startServer() {
         await sequelize.sync();
         console.log('Database synced successfully');
 
-        // Create or update default admin and psychologist
-        await createDefaultAdmin();
-        await createDefaultPsychologist();
 
         // Inject WebSocket instance into call routes
         setSocketIO(io);

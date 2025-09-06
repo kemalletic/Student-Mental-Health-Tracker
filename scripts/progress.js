@@ -11,26 +11,23 @@ class EnhancedProgressTracker {
     }
 
     initializeElements() {
-        // Analytics overview elements
-        this.currentScoreElement = document.getElementById('currentScore');
-        this.improvementRateElement = document.getElementById('improvementRate');
-        this.totalAssessmentsElement = document.getElementById('totalAssessments');
-        this.reviewedAssessmentsElement = document.getElementById('reviewedAssessments');
+        // Header elements
+        this.welcomeTitle = document.getElementById('welcomeTitle');
+        this.welcomeSubtitle = document.getElementById('welcomeSubtitle');
         
         // Status card elements
-        this.riskBadge = document.getElementById('riskBadge');
-        this.currentScoreDisplay = document.getElementById('currentScoreDisplay');
+        this.currentScore = document.getElementById('currentScore');
+        this.statusBadge = document.getElementById('statusBadge');
         this.trendIndicator = document.getElementById('trendIndicator');
         
         // Content areas
-        this.riskBars = document.getElementById('riskBars');
-        this.psychologistInsights = document.getElementById('psychologistInsights');
+        this.professorInsights = document.getElementById('professorInsights');
+        this.riskDistribution = document.getElementById('riskDistribution');
         this.recommendationsList = document.getElementById('recommendationsList');
-        this.assessmentHistoryContent = document.getElementById('assessmentHistoryContent');
+        this.assessmentHistory = document.getElementById('assessmentHistory');
         
-        // Welcome elements
-        this.welcomeTitle = document.getElementById('welcomeTitle');
-        this.welcomeSubtitle = document.getElementById('welcomeSubtitle');
+        // Chart element
+        this.chartCanvas = document.getElementById('progressChart');
     }
 
     checkAuthentication() {
@@ -54,12 +51,9 @@ class EnhancedProgressTracker {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`
                 }
             });
-
-            console.log('Response status:', response.status);
-            console.log('Response headers:', response.headers);
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -73,7 +67,6 @@ class EnhancedProgressTracker {
             if (data.success) {
                 this.progressData = data;
                 this.analytics = data.analytics;
-                console.log('Analytics data:', this.analytics);
                 this.updateDashboard();
             } else {
                 console.error('API returned success: false', data);
@@ -82,111 +75,452 @@ class EnhancedProgressTracker {
             
         } catch (error) {
             console.error('Error loading progress data:', error);
-            console.error('Error details:', {
-                message: error.message,
-                stack: error.stack
-            });
             this.showErrorState();
         }
     }
 
     updateDashboard() {
         console.log('Updating dashboard with analytics:', this.analytics);
-        this.updateAnalyticsOverview();
-        this.updateStatusCard();
+        console.log('Progress data:', this.progressData);
+        this.updateCurrentStatus();
+        this.updateProfessorInsights();
         this.createProgressChart();
         this.updateRiskDistribution();
-        this.updatePsychologistInsights();
         this.updateRecommendations();
         this.updateAssessmentHistory();
     }
 
-    updateAnalyticsOverview() {
-        if (!this.analytics) return;
-
-        // Current Score
-        this.currentScoreElement.textContent = this.analytics.overallScore || 0;
+    updateCurrentStatus() {
+        const { overallScore, riskLevel, trend } = this.analytics;
         
-        // Improvement Rate
-        const improvementRate = this.analytics.improvementRate || 0;
-        this.improvementRateElement.textContent = improvementRate > 0 ? `+${improvementRate}%` : `${improvementRate}%`;
         
-        // Total Assessments
-        this.totalAssessmentsElement.textContent = this.analytics.totalAssessments || 0;
+        // Update current score (now calculated as last 3 assessments average)
+        this.currentScore.textContent = overallScore || 0;
         
-        // Reviewed Assessments
-        this.reviewedAssessmentsElement.textContent = this.analytics.reviewedAssessments || 0;
+        // Update status badge with more descriptive text
+        this.statusBadge.textContent = this.getRiskLevelText(riskLevel);
+        this.statusBadge.className = `status-badge ${riskLevel}`;
+        
+        // Update trend indicator with more context
+        const trendIcon = this.getTrendIcon(trend);
+        const trendText = this.getTrendText(trend);
+        this.trendIndicator.innerHTML = `${trendIcon} <span>${trendText}</span>`;
+        this.trendIndicator.className = `trend-indicator ${trend}`;
+        
+        // Add helpful context based on score
+        this.updateStatusContext(overallScore, riskLevel);
     }
-
-    updateStatusCard() {
-        if (!this.analytics) return;
-
-        // Current Score Display
-        this.currentScoreDisplay.textContent = this.analytics.overallScore || 0;
-        
-        // Risk Badge
-        this.updateRiskBadge(this.analytics.riskLevel || 'low');
-        
-        // Trend Indicator
-        this.updateTrendIndicator(this.analytics.trend || 'stable');
-    }
-
-    updateRiskBadge(riskLevel) {
-        this.riskBadge.textContent = riskLevel.toUpperCase();
-        this.riskBadge.className = 'risk-badge';
-        this.riskBadge.classList.add(riskLevel);
-    }
-
-    updateTrendIndicator(trend) {
-        const icon = this.trendIndicator.querySelector('i');
-        const text = this.trendIndicator.querySelector('span');
-        
-        // Remove existing classes
-        this.trendIndicator.className = 'trend-indicator';
-        this.trendIndicator.classList.add(trend);
-        
-        // Update icon and text
-        switch (trend) {
-            case 'improving':
-                icon.className = 'fas fa-arrow-up';
-                text.textContent = 'Improving';
-                break;
-            case 'declining':
-                icon.className = 'fas fa-arrow-down';
-                text.textContent = 'Declining';
-                break;
-            default:
-                icon.className = 'fas fa-minus';
-                text.textContent = 'Stable';
+    
+    updateStatusContext(score, riskLevel) {
+        const statusLabel = document.querySelector('.status-label');
+        if (statusLabel) {
+            let contextText = '';
+            if (score >= 80) {
+                contextText = 'Excellent mental health - Keep up the great work!';
+            } else if (score >= 60) {
+                contextText = 'Good mental health - Continue monitoring your well-being';
+            } else if (score >= 40) {
+                contextText = 'Some concerns detected - Consider reaching out for support';
+            } else {
+                contextText = 'Significant concerns - Please seek professional help';
+            }
+            statusLabel.textContent = `Overall Mental Health Score (Last 3 Assessments Average) - ${contextText}`;
         }
     }
 
-    createProgressChart() {
-        const ctx = document.getElementById('progressChartCanvas').getContext('2d');
+    updateProfessorInsights() {
+        const insights = this.getProfessorInsights();
         
-        if (!this.analytics || !this.analytics.scoreHistory || this.analytics.scoreHistory.length === 0) {
-            this.showEmptyChart(ctx, 'No assessment data available');
+        if (insights.length === 0) {
+            this.professorInsights.innerHTML = `
+                <div class="no-feedback">
+                    <i class="fas fa-user-md"></i>
+                    <h3>No Professor Feedback Yet</h3>
+                    <p>Your professor will provide personalized insights and recommendations after reviewing your assessments. Check back after your next assessment review!</p>
+                </div>
+            `;
             return;
         }
 
-        const labels = this.analytics.scoreHistory.map(item => 
-            new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-        );
-        const scores = this.analytics.scoreHistory.map(item => item.score);
+        this.professorInsights.innerHTML = insights.map((insight, index) => `
+            <div class="insight-item" data-insight-index="${index}">
+                <div class="insight-header">
+                    <div class="insight-title">
+                        <h4>Assessment Review - ${insight.assessmentTitle || 'Recent Assessment'}</h4>
+                        <span class="risk-level-display ${insight.overallRiskLevel}">
+                            <i class="fas fa-shield-alt"></i>
+                            ${this.getRiskLevelText(insight.overallRiskLevel)}
+                        </span>
+                    </div>
+                    <div class="insight-meta">
+                        <span class="insight-date">${this.formatDate(insight.reviewedAt)}</span>
+                        <button class="expand-btn" onclick="progressTracker.toggleInsight(${index})" title="Click to view detailed assessment review">
+                            <i class="fas fa-chevron-down"></i>
+                            <span class="expand-text">View Details</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="insight-content">
+                    ${insight.clinicalNotes ? insight.clinicalNotes : 'No specific clinical notes provided, but your assessment has been reviewed by your professor.'}
+                </div>
+                ${insight.actionRequired !== 'none' ? `
+                    <div class="insight-actions">
+                        <span class="action-tag ${insight.isUrgent ? 'urgent' : ''} ${insight.actionCompleted ? 'completed' : ''}">
+                            <i class="fas fa-${this.getActionIcon(insight.actionRequired)}"></i>
+                            ${this.getActionText(insight.actionRequired)}
+                        </span>
+                        ${insight.actionDeadline ? `
+                            <span class="action-tag ${this.getActionDeadlineClass(insight.actionDeadline, insight.actionCompleted)}">
+                                <i class="fas fa-calendar"></i>
+                                ${this.getActionDeadlineText(insight.actionDeadline, insight.actionCompleted)}
+                            </span>
+                        ` : ''}
+                    </div>
+                ` : ''}
+                
+                <!-- Detailed Review Section -->
+                <div class="detailed-review" id="detailed-review-${index}">
+                    ${this.renderDetailedReview(insight)}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    getProfessorInsights() {
+        if (!this.progressData || !this.progressData.assessments) return [];
+        
+        return this.progressData.assessments
+            .filter(assessment => assessment.review)
+            .map(assessment => ({
+                ...assessment.review,
+                assessmentTitle: assessment.title,
+                completedAt: assessment.completedAt,
+                assessment: assessment, // Include full assessment data for detailed view
+                psychologist: assessment.psychologist
+            }))
+            .sort((a, b) => new Date(b.reviewedAt) - new Date(a.reviewedAt))
+            .slice(0, 5); // Show only the 5 most recent insights
+    }
+
+    toggleInsight(index) {
+        const insightItem = document.querySelector(`[data-insight-index="${index}"]`);
+        const detailedReview = document.getElementById(`detailed-review-${index}`);
+        const expandBtn = insightItem.querySelector('.expand-btn');
+        const expandIcon = expandBtn.querySelector('i');
+        const expandText = expandBtn.querySelector('.expand-text');
+        
+        if (detailedReview.classList.contains('expanded')) {
+            detailedReview.classList.remove('expanded');
+            insightItem.classList.remove('expanded');
+            expandIcon.className = 'fas fa-chevron-down';
+            expandText.textContent = 'View Details';
+        } else {
+            detailedReview.classList.add('expanded');
+            insightItem.classList.add('expanded');
+            expandIcon.className = 'fas fa-chevron-up';
+            expandText.textContent = 'Hide Details';
+        }
+    }
+
+    renderDetailedReview(insight) {
+        const assessment = insight.assessment;
+        const psychologist = insight.psychologist;
+        
+        return `
+            <!-- Professor Information -->
+            <div class="review-section">
+                <h5><i class="fas fa-user-md"></i>Reviewed by Professor</h5>
+                <div class="professor-info">
+                    <div class="professor-avatar">
+                        ${psychologist ? (psychologist.firstName?.[0] || 'P') + (psychologist.lastName?.[0] || '') : 'P'}
+                    </div>
+                    <div class="professor-details">
+                        <h6>${psychologist ? `${psychologist.firstName} ${psychologist.lastName}` : 'Professor'}</h6>
+                        <p>Reviewed on ${this.formatDate(insight.reviewedAt)}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Assessment -->
+            <div class="review-section">
+                <h5><i class="fas fa-shield-alt"></i>Risk Assessment</h5>
+                <div class="risk-level-display ${insight.overallRiskLevel}">
+                    <i class="fas fa-shield-alt"></i>
+                    ${this.getRiskLevelText(insight.overallRiskLevel)}
+                </div>
+                <p style="margin-top: 0.5rem; color: #6b7280; font-size: 0.9rem;">
+                    ${this.getRiskLevelDescription(insight.overallRiskLevel)}
+                </p>
+            </div>
+
+            <!-- Clinical Notes -->
+            ${insight.clinicalNotes ? `
+                <div class="review-section">
+                    <h5><i class="fas fa-stethoscope"></i>Clinical Notes</h5>
+                    <div class="clinical-notes">
+                        ${insight.clinicalNotes}
+                    </div>
+                </div>
+            ` : ''}
+
+            <!-- Action Items -->
+            ${insight.actionRequired !== 'none' ? `
+                <div class="review-section">
+                    <h5><i class="fas fa-tasks"></i>Action Items</h5>
+                    <div class="action-details ${insight.isUrgent ? 'urgent' : ''} ${insight.actionCompleted ? 'completed' : ''}">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-${this.getActionIcon(insight.actionRequired)}"></i>
+                            <strong>${this.getActionText(insight.actionRequired)}</strong>
+                            ${insight.isUrgent ? '<span style="color: #dc2626; font-size: 0.8rem;">URGENT</span>' : ''}
+                        </div>
+                        ${insight.actionNotes ? `<p style="margin: 0.5rem 0;">${insight.actionNotes}</p>` : ''}
+                        ${insight.actionDeadline ? `
+                            <div class="action-deadline ${this.getActionDeadlineClass(insight.actionDeadline, insight.actionCompleted)}">
+                                <i class="fas fa-calendar"></i>
+                                ${this.getActionDeadlineText(insight.actionDeadline, insight.actionCompleted)}
+                            </div>
+                        ` : ''}
+                        ${insight.followUpDate ? `
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #6b7280;">
+                                <i class="fas fa-calendar-check"></i>
+                                Follow-up scheduled: ${this.formatDate(insight.followUpDate)}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            ` : ''}
+
+            <!-- Assessment Answers Review -->
+            ${assessment && assessment.answers ? `
+                <div class="review-section">
+                    <h5><i class="fas fa-clipboard-list"></i>Assessment Questions & Responses</h5>
+                    <div class="questions-summary">
+                        <i class="fas fa-info-circle"></i>
+                        <span>This assessment contains ${assessment.answers.length} question${assessment.answers.length !== 1 ? 's' : ''}. Click to view detailed responses.</span>
+                    </div>
+                    <div class="assessment-answers">
+                        ${this.renderDetailedAssessmentAnswers(assessment.answers)}
+                    </div>
+                </div>
+            ` : ''}
+        `;
+    }
+
+    renderAssessmentAnswers(answers) {
+        if (!answers || answers.length === 0) {
+            return '<p style="color: #6b7280; font-style: italic;">No detailed answers available for this assessment.</p>';
+        }
+
+        return answers.map(answer => {
+            const question = answer.question;
+            const isFlagged = answer.isFlagged;
+            
+            return `
+                <div class="answer-item">
+                    <div class="answer-question">
+                        <h6>${question.questionText}</h6>
+                        <p>Question Type: ${question.type}</p>
+                        ${isFlagged ? `
+                            <div class="answer-flagged">
+                                <i class="fas fa-flag"></i>
+                                Flagged for review: ${answer.flagReason || 'No reason provided'}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="answer-response">
+                        <div class="answer-value">
+                            ${this.formatAnswerValue(answer, question)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderDetailedAssessmentAnswers(answers) {
+        if (!answers || answers.length === 0) {
+            return '<p style="color: #6b7280; font-style: italic;">No detailed answers available for this assessment.</p>';
+        }
+
+        return answers.map((answer, index) => {
+            const question = answer.question;
+            const isFlagged = answer.isFlagged;
+            
+            return `
+                <div class="detailed-answer-item">
+                    <div class="question-header">
+                        <div class="question-number">Q${index + 1}</div>
+                        <div class="question-type-badge ${question.type}">
+                            <i class="fas fa-${this.getQuestionTypeIcon(question.type)}"></i>
+                            ${this.getQuestionTypeLabel(question.type)}
+                        </div>
+                    </div>
+                    
+                    <div class="question-content">
+                        <h6 class="question-text">${question.questionText}</h6>
+                        ${question.scaleMin && question.scaleMax ? `
+                            <div class="scale-info">
+                                <span class="scale-range">Scale: ${question.scaleMin} - ${question.scaleMax}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="answer-content">
+                        <div class="answer-label">Your Response:</div>
+                        <div class="answer-value-detailed">
+                            ${this.formatDetailedAnswerValue(answer, question)}
+                        </div>
+                        ${isFlagged ? `
+                            <div class="answer-flagged-detailed">
+                                <i class="fas fa-flag"></i>
+                                <span>Flagged for review: ${answer.flagReason || 'No reason provided'}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    formatAnswerValue(answer, question) {
+        if (question.type === 'scale') {
+            const scaleValue = answer.scaleValue || answer.answerValue;
+            const maxValue = question.scaleMax || 5;
+            const minValue = question.scaleMin || 1;
+            return `${scaleValue}/${maxValue}`;
+        } else if (question.type === 'text') {
+            const textResponse = answer.textResponse || answer.answerValue;
+            return textResponse.length > 50 ? 
+                textResponse.substring(0, 50) + '...' : 
+                textResponse;
+        } else {
+            return answer.answerValue || 'No response';
+        }
+    }
+
+    formatDetailedAnswerValue(answer, question) {
+        if (question.type === 'scale') {
+            const scaleValue = answer.scaleValue || answer.answerValue;
+            const maxValue = question.scaleMax || 5;
+            const minValue = question.scaleMin || 1;
+            const percentage = ((scaleValue - minValue) / (maxValue - minValue)) * 100;
+            
+            return `
+                <div class="scale-response">
+                    <div class="scale-value">${scaleValue} out of ${maxValue}</div>
+                    <div class="scale-bar">
+                        <div class="scale-fill" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="scale-labels">
+                        <span>${minValue}</span>
+                        <span>${maxValue}</span>
+                    </div>
+                </div>
+            `;
+        } else if (question.type === 'text') {
+            const textResponse = answer.textResponse || answer.answerValue;
+            return `
+                <div class="text-response">
+                    <div class="text-content">${textResponse}</div>
+                </div>
+            `;
+        } else if (question.type === 'multiple_choice') {
+            return `
+                <div class="choice-response">
+                    <div class="selected-choice">${answer.answerValue}</div>
+                </div>
+            `;
+        } else {
+            return `
+                <div class="generic-response">
+                    <div class="response-value">${answer.answerValue || 'No response'}</div>
+                </div>
+            `;
+        }
+    }
+
+    getQuestionTypeIcon(type) {
+        const icons = {
+            'scale': 'sliders-h',
+            'text': 'align-left',
+            'multiple_choice': 'list-ul',
+            'yes_no': 'check-circle',
+            'rating': 'star'
+        };
+        return icons[type] || 'question-circle';
+    }
+
+    getQuestionTypeLabel(type) {
+        const labels = {
+            'scale': 'Scale Question',
+            'text': 'Text Response',
+            'multiple_choice': 'Multiple Choice',
+            'yes_no': 'Yes/No',
+            'rating': 'Rating'
+        };
+        return labels[type] || 'Question';
+    }
+
+    getActionDeadlineClass(deadline, completed) {
+        if (completed) return 'completed';
+        
+        const now = new Date();
+        const deadlineDate = new Date(deadline);
+        const diffTime = deadlineDate - now;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 0) return 'overdue';
+        if (diffDays <= 3) return 'upcoming';
+        return '';
+    }
+
+    getActionDeadlineText(deadline, completed) {
+        if (completed) return 'Completed';
+        
+        const now = new Date();
+        const deadlineDate = new Date(deadline);
+        const diffTime = deadlineDate - now;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 0) return `Overdue by ${Math.abs(diffDays)} day${Math.abs(diffDays) !== 1 ? 's' : ''}`;
+        if (diffDays === 0) return 'Due today';
+        if (diffDays === 1) return 'Due tomorrow';
+        return `Due in ${diffDays} days`;
+    }
+
+    getRiskLevelDescription(riskLevel) {
+        const descriptions = {
+            'no_risk': 'Excellent mental health! Your assessment shows no areas of concern. Keep up the great work!',
+            'low': 'Your assessment shows minimal concerns. Continue with your current wellness practices.',
+            'moderate': 'Some areas of concern were identified. Consider implementing additional self-care strategies.',
+            'high': 'Significant concerns were noted. It\'s important to address these areas with professional support.',
+            'critical': 'Critical concerns require immediate attention. Please seek professional help as soon as possible.'
+        };
+        return descriptions[riskLevel] || 'Risk level assessment completed.';
+    }
+
+    createProgressChart() {
+        const ctx = this.chartCanvas.getContext('2d');
+        
+        if (this.chart) {
+            this.chart.destroy();
+        }
+
+        const chartData = this.getChartData();
 
         this.chart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: labels,
+                labels: chartData.labels,
                 datasets: [{
                     label: 'Mental Health Score',
-                    data: scores,
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    data: chartData.scores,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#3b82f6',
+                    pointBackgroundColor: '#667eea',
                     pointBorderColor: '#ffffff',
                     pointBorderWidth: 2,
                     pointRadius: 6,
@@ -205,13 +539,13 @@ class EnhancedProgressTracker {
                     y: {
                         beginAtZero: true,
                         max: 100,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
                         ticks: {
                             callback: function(value) {
                                 return value + '%';
                             }
-                        },
-                        grid: {
-                            color: 'rgba(0, 0, 0, 0.1)'
                         }
                     },
                     x: {
@@ -222,428 +556,322 @@ class EnhancedProgressTracker {
                 },
                 elements: {
                     point: {
-                        hoverBackgroundColor: '#1e40af'
+                        hoverBackgroundColor: '#667eea'
                     }
                 }
             }
         });
     }
 
-    showEmptyChart(ctx, message) {
-        ctx.font = '16px Poppins';
-        ctx.fillStyle = '#6b7280';
-        ctx.textAlign = 'center';
-        ctx.fillText(message, ctx.canvas.width / 2, ctx.canvas.height / 2);
-    }
-
-    updateRiskDistribution() {
-        if (!this.analytics || !this.analytics.riskDistribution) {
-            this.riskBars.innerHTML = '<div class="empty-state"><i class="fas fa-shield-alt"></i><h3>No Risk Data</h3><p>Complete assessments to see risk distribution.</p></div>';
-            return;
+    getChartData() {
+        if (!this.progressData || !this.progressData.assessments) {
+            return { labels: [], scores: [] };
         }
 
-        const { riskDistribution } = this.analytics;
-        const total = Object.values(riskDistribution).reduce((sum, count) => sum + count, 0);
-        
-        if (total === 0) {
-            this.riskBars.innerHTML = '<div class="empty-state"><i class="fas fa-shield-alt"></i><h3>No Risk Data</h3><p>Complete assessments to see risk distribution.</p></div>';
-            return;
-        }
+        const assessments = this.progressData.assessments
+            .filter(assessment => assessment.review)
+            .sort((a, b) => new Date(a.completedAt) - new Date(b.completedAt));
 
-        const riskLevels = ['low', 'moderate', 'high', 'critical', 'pending'];
-        let riskBarsHTML = '';
-
-        riskLevels.forEach(level => {
-            const count = riskDistribution[level] || 0;
-            const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
-            
-            riskBarsHTML += `
-                <div class="risk-bar">
-                    <div class="risk-bar-label">${level}</div>
-                    <div class="risk-bar-fill">
-                        <div class="risk-bar-progress ${level}" style="width: ${percentage}%"></div>
-                    </div>
-                    <div class="risk-bar-count">${count}</div>
-                </div>
-            `;
-        });
-
-        this.riskBars.innerHTML = riskBarsHTML;
-    }
-
-    updatePsychologistInsights() {
-        if (!this.analytics || !this.analytics.psychologistInsights || this.analytics.psychologistInsights.length === 0) {
-            this.psychologistInsights.innerHTML = `
-                <div class="empty-state">
-                    <i class="fas fa-lightbulb"></i>
-                    <h3>No Insights Yet</h3>
-                    <p>Your psychologist hasn't provided insights yet. Complete assessments and wait for reviews.</p>
-                </div>
-            `;
-            return;
-        }
-
-        let insightsHTML = '';
-        this.analytics.psychologistInsights.forEach(insight => {
-            const date = new Date(insight.reviewedAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-            
-            insightsHTML += `
-                <div class="insight-item">
-                    <div class="insight-title">${insight.assessmentTitle}</div>
-                    <div class="insight-notes">${insight.notes}</div>
-                    <div class="insight-meta">
-                        Reviewed on ${date} • Risk Level: ${insight.riskLevel.toUpperCase()}
-                        ${insight.actionRequired ? ` • Action Required: ${insight.actionRequired}` : ''}
-                    </div>
-                </div>
-            `;
-        });
-
-        this.psychologistInsights.innerHTML = insightsHTML;
-    }
-
-    updateRecommendations() {
-        if (!this.analytics || !this.analytics.recommendations || this.analytics.recommendations.length === 0) {
-            this.recommendationsList.innerHTML = `
-                <div class="empty-state">
-                    <i class="fas fa-star"></i>
-                    <h3>No Recommendations</h3>
-                    <p>Complete more assessments to get personalized recommendations.</p>
-                </div>
-            `;
-            return;
-        }
-
-        let recommendationsHTML = '';
-        this.analytics.recommendations.forEach(rec => {
-            const iconClass = this.getRecommendationIcon(rec.type);
-            
-            recommendationsHTML += `
-                <div class="recommendation-item ${rec.priority}">
-                    <div class="recommendation-icon ${rec.priority}">
-                        <i class="${iconClass}"></i>
-                    </div>
-                    <div class="recommendation-content">
-                        <h4>${rec.title}</h4>
-                        <p>${rec.message}</p>
-                    </div>
-                </div>
-            `;
-        });
-
-        this.recommendationsList.innerHTML = recommendationsHTML;
-    }
-
-    getRecommendationIcon(type) {
-        switch (type) {
-            case 'urgent':
-                return 'fas fa-exclamation-triangle';
-            case 'warning':
-                return 'fas fa-exclamation-circle';
-            case 'action':
-                return 'fas fa-tasks';
-            case 'positive':
-                return 'fas fa-thumbs-up';
-            case 'info':
-                return 'fas fa-info-circle';
-            default:
-                return 'fas fa-star';
-        }
-    }
-
-    updateAssessmentHistory() {
-        // Update statistics
-        this.updateHistoryStats();
-        
-        if (!this.progressData || !this.progressData.assessments || this.progressData.assessments.length === 0) {
-            this.showEmptyState();
-            return;
-        }
-
-        // Get filter and sort preferences
-        const statusFilter = document.getElementById('statusFilter')?.value || 'all';
-        const sortBy = document.getElementById('sortBy')?.value || 'date';
-        
-        // Filter assessments
-        let filteredAssessments = [...this.progressData.assessments];
-        
-        if (statusFilter === 'reviewed') {
-            filteredAssessments = filteredAssessments.filter(a => a.review);
-        } else if (statusFilter === 'pending') {
-            filteredAssessments = filteredAssessments.filter(a => !a.review);
-        }
-        
-        // Sort assessments
-        filteredAssessments.sort((a, b) => {
-            switch (sortBy) {
-                case 'date':
-                    return new Date(b.completedAt) - new Date(a.completedAt);
-                case 'date-oldest':
-                    return new Date(a.completedAt) - new Date(b.completedAt);
-                case 'score':
-                    return this.calculateAssessmentScore(b) - this.calculateAssessmentScore(a);
-                case 'score-low':
-                    return this.calculateAssessmentScore(a) - this.calculateAssessmentScore(b);
-                case 'risk':
-                    const riskOrder = { 'low': 1, 'moderate': 2, 'high': 3, 'critical': 4, 'pending': 0 };
-                    const aRisk = a.riskLevel || 'low';
-                    const bRisk = b.riskLevel || 'low';
-                    return riskOrder[aRisk] - riskOrder[bRisk];
-                default:
-                    return new Date(b.completedAt) - new Date(a.completedAt);
-            }
-        });
-
-        // Hide empty state if we have assessments
-        const emptyState = document.getElementById('emptyState');
-        if (emptyState) {
-            emptyState.style.display = 'none';
-        }
-
-        let timelineHTML = '';
-        filteredAssessments.forEach((assessment, index) => {
-            const date = new Date(assessment.completedAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-            
-            const score = this.calculateAssessmentScore(assessment);
-            const hasReview = assessment.review ? 'Yes' : 'No';
-            const riskLevel = assessment.riskLevel || 'pending';
-            
-            // Create timeline item
-            timelineHTML += `
-                <div class="timeline-item">
-                    <div class="timeline-marker">
-                        <div class="marker-dot ${hasReview === 'Yes' ? 'reviewed' : 'pending'}"></div>
-                        ${index < filteredAssessments.length - 1 ? '<div class="timeline-line"></div>' : ''}
-                    </div>
-                    <div class="timeline-content">
-                        <div class="assessment-card">
-                            <div class="assessment-header">
-                                <div class="assessment-title">
-                                    <h4>${assessment.title || 'Assessment'}</h4>
-                                    <div class="assessment-meta">
-                                        <span class="meta-item">
-                                            <i class="fas fa-calendar-alt"></i>
-                                            ${date}
-                                        </span>
-                                        <span class="meta-item">
-                                            <i class="fas fa-shield-alt"></i>
-                                            ${riskLevel.toUpperCase()}
-                                        </span>
-                                        <span class="meta-item ${hasReview === 'Yes' ? 'reviewed' : 'pending'}">
-                                            <i class="fas fa-user-md"></i>
-                                            ${hasReview === 'Yes' ? 'Reviewed' : 'Pending'}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="assessment-score">
-                                    <div class="score-circle">
-                                        <span class="score-value">${score}%</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            ${this.createReviewSection(assessment)}
-                        </div>
-                    </div>
-                </div>
-            `;
-        });
-
-        this.assessmentHistoryContent.innerHTML = timelineHTML;
-    }
-
-    createReviewSection(assessment) {
-        if (!assessment.review) {
-            return `
-                <div class="review-status pending">
-                    <i class="fas fa-clock"></i>
-                    <span>Awaiting psychologist review</span>
-                </div>
-            `;
-        }
-
-        const reviewDate = new Date(assessment.review.reviewedAt).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-
-        return `
-            <div class="review-section">
-                <div class="review-toggle" onclick="toggleReview(${assessment.id})">
-                    <div class="review-header">
-                        <h5><i class="fas fa-user-md"></i> Psychologist Review</h5>
-                        <div class="review-header-right">
-                            <span class="review-date">Reviewed on ${reviewDate}</span>
-                            <i class="fas fa-chevron-down review-arrow" id="arrow-${assessment.id}"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-content" id="review-${assessment.id}" style="display: none;">
-                    <div class="review-details">
-                        <div class="review-risk">
-                            <span class="risk-label">Risk Assessment:</span>
-                            <span class="risk-value risk-${assessment.review.overallRiskLevel}">${assessment.review.overallRiskLevel.toUpperCase()}</span>
-                        </div>
-                        ${assessment.review.clinicalNotes ? `
-                            <div class="review-notes">
-                                <span class="notes-label">Clinical Notes:</span>
-                                <p class="notes-content">${assessment.review.clinicalNotes}</p>
-                            </div>
-                        ` : ''}
-                        ${assessment.review.actionRequired && assessment.review.actionRequired !== 'none' ? `
-                            <div class="review-action">
-                                <span class="action-label">Action Required:</span>
-                                <span class="action-value">${this.formatActionRequired(assessment.review.actionRequired)}</span>
-                            </div>
-                        ` : ''}
-                        ${assessment.review.actionNotes ? `
-                            <div class="review-action-notes">
-                                <span class="action-notes-label">Action Notes:</span>
-                                <p class="action-notes-content">${assessment.review.actionNotes}</p>
-                            </div>
-                        ` : ''}
-                        ${assessment.review.followUpDate ? `
-                            <div class="review-followup">
-                                <span class="followup-label">Follow-up Date:</span>
-                                <span class="followup-value">${new Date(assessment.review.followUpDate).toLocaleDateString('en-US', {
-                                    year: 'numeric',
-                                    month: 'short',
-                                    day: 'numeric'
-                                })}</span>
-                            </div>
-                        ` : ''}
-                        ${assessment.review.isUrgent ? `
-                            <div class="review-urgent">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                <span>Urgent Review</span>
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    updateHistoryStats() {
-        if (!this.progressData || !this.progressData.assessments) return;
-        
-        const totalAssessments = this.progressData.assessments.length;
-        const completedAssessments = this.progressData.assessments.filter(a => a.status === 'completed').length;
-        const reviewedAssessments = this.progressData.assessments.filter(a => a.review).length;
-        
-        const totalElement = document.getElementById('totalAssessments');
-        const completedElement = document.getElementById('completedAssessments');
-        const reviewedElement = document.getElementById('reviewedAssessments');
-        
-        if (totalElement) totalElement.textContent = totalAssessments;
-        if (completedElement) completedElement.textContent = completedAssessments;
-        if (reviewedElement) reviewedElement.textContent = reviewedAssessments;
-    }
-
-    showEmptyState() {
-        this.assessmentHistoryContent.innerHTML = '';
-        const emptyState = document.getElementById('emptyState');
-        if (emptyState) {
-            emptyState.style.display = 'block';
-        }
-    }
-
-    formatActionRequired(action) {
-        const actionMap = {
-            'emergency_contact': 'Emergency Contact Required',
-            'immediate_intervention': 'Immediate Intervention',
-            'follow_up_session': 'Follow-up Session',
-            'medication_review': 'Medication Review',
-            'counseling_referral': 'Counseling Referral',
-            'none': 'No Action Required'
+        return {
+            labels: assessments.map(assessment => 
+                this.formatDate(assessment.completedAt, 'short')
+            ),
+            scores: assessments.map(assessment => 
+                this.calculateAssessmentScore(assessment)
+            )
         };
-        return actionMap[action] || action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     }
 
     calculateAssessmentScore(assessment) {
-        if (!assessment.answers || assessment.answers.length === 0) {
-            return 0;
+        // Calculate score based on professor's risk assessment
+        const riskLevel = assessment.review?.overallRiskLevel || assessment.riskLevel || 'low';
+        
+        // Convert risk level to a score (higher is better)
+        const riskLevelScores = {
+            'no_risk': 100,   // Excellent mental health
+            'low': 85,        // Good mental health
+            'moderate': 65,   // Some concerns
+            'high': 40,       // Significant concerns
+            'critical': 20    // Serious concerns
+        };
+        
+        return riskLevelScores[riskLevel] || 50;
+    }
+
+    // Calculate overall score based on average of last 3 assessments
+    calculateOverallScore(assessments) {
+        if (assessments.length === 0) return 0;
+        
+        const lastThreeAssessments = assessments.slice(-3);
+        const lastThreeScores = lastThreeAssessments.map(assessment => 
+            this.calculateAssessmentScore(assessment)
+        );
+        
+        return Math.round(
+            lastThreeScores.reduce((sum, score) => sum + score, 0) / lastThreeScores.length
+        );
+    }
+
+    updateRiskDistribution() {
+        const distribution = this.analytics.riskDistribution || { no_risk: 0, low: 0, moderate: 0, high: 0, critical: 0, pending: 0 };
+        
+        // Define the order and labels for risk levels
+        const riskLevels = [
+            { key: 'no_risk', label: 'No Risk' },
+            { key: 'low', label: 'Low Risk' },
+            { key: 'moderate', label: 'Moderate Risk' },
+            { key: 'high', label: 'High Risk' },
+            { key: 'critical', label: 'Critical Risk' },
+            { key: 'pending', label: 'Pending Review' }
+        ];
+        
+        this.riskDistribution.innerHTML = riskLevels.map(({ key, label }) => `
+            <div class="risk-item ${key}">
+                <div class="risk-count">${distribution[key] || 0}</div>
+                <div class="risk-label">${label}</div>
+            </div>
+        `).join('');
+    }
+
+    updateRecommendations() {
+        const recommendations = this.generateRecommendations();
+        
+        if (recommendations.length === 0) {
+            this.recommendationsList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>No Recommendations Yet</h3>
+                    <p>Complete more assessments to receive personalized recommendations.</p>
+                </div>
+            `;
+            return;
         }
 
-        let totalScore = 0;
-        let maxScore = 0;
+        this.recommendationsList.innerHTML = recommendations.map(rec => `
+            <div class="recommendation-item">
+                <div class="recommendation-icon">
+                    <i class="fas ${rec.icon}"></i>
+                    </div>
+                    <div class="recommendation-content">
+                        <h4>${rec.title}</h4>
+                    <p>${rec.description}</p>
+                </div>
+            </div>
+        `).join('');
+    }
 
-        assessment.answers.forEach(answer => {
-            const question = answer.question;
-            if (question && question.type === 'scale') {
-                const scaleValue = answer.scaleValue || parseInt(answer.answerValue) || 0;
-                const scaleMax = question.scaleMax || 5;
-                const scaleMin = question.scaleMin || 1;
-                
-                // Convert to 0-100 scale
-                const normalizedScore = ((scaleValue - scaleMin) / (scaleMax - scaleMin)) * 100;
-                totalScore += normalizedScore;
-                maxScore += 100;
-        } else {
-                // For non-scale questions, use a default score
-                totalScore += 50; // Neutral score
-                maxScore += 100;
-            }
+    generateRecommendations() {
+        const recommendations = [];
+        const insights = this.getProfessorInsights();
+        const { riskLevel, trend, overallScore } = this.analytics;
+
+        // Based on current risk level and score
+        if (riskLevel === 'critical' || overallScore < 30) {
+            recommendations.push({
+                icon: 'fa-phone',
+                title: 'Seek Immediate Support',
+                description: 'Your mental health assessment indicates critical concerns. Please contact your professor or mental health services immediately for support.'
+            });
+        } else if (riskLevel === 'high' || overallScore < 50) {
+            recommendations.push({
+                icon: 'fa-user-md',
+                title: 'Schedule Professional Meeting',
+                description: 'Your professor has identified significant concerns. Schedule a meeting to discuss your mental health and develop a support plan.'
+            });
+        }
+
+        // Based on trend
+        if (trend === 'declining') {
+            recommendations.push({
+                icon: 'fa-chart-line',
+                title: 'Focus on Improvement Areas',
+                description: 'Your recent assessments show a declining trend. Work with your professor to identify specific strategies for improvement.'
+            });
+        } else if (trend === 'improving') {
+            recommendations.push({
+                icon: 'fa-thumbs-up',
+                title: 'Continue Your Progress',
+                description: 'You\'re making excellent progress! Keep up with your current strategies and maintain regular check-ins with your professor.'
+            });
+        }
+
+        // Based on professor feedback
+        const urgentActions = insights.filter(insight => insight.isUrgent);
+        if (urgentActions.length > 0) {
+            recommendations.push({
+                icon: 'fa-exclamation-triangle',
+                title: 'Address Urgent Actions',
+                description: 'Your professor has marked some actions as urgent. Please review and address them promptly to ensure your well-being.'
+            });
+        }
+
+        // Based on assessment frequency
+        const totalAssessments = this.analytics.totalAssessments || 0;
+        if (totalAssessments < 3) {
+            recommendations.push({
+                icon: 'fa-clipboard-check',
+                title: 'Complete More Assessments',
+                description: 'Complete more assessments to get a better understanding of your mental health patterns and receive more personalized recommendations.'
+            });
+        }
+
+        // General wellness recommendations
+        if (recommendations.length === 0) {
+            recommendations.push({
+                icon: 'fa-heart',
+                title: 'Maintain Mental Wellness',
+                description: 'Continue practicing good mental health habits like regular exercise, adequate sleep, and staying connected with supportive people.'
+            });
+        }
+
+        return recommendations.slice(0, 4); // Show max 4 recommendations
+    }
+
+    updateAssessmentHistory() {
+        if (!this.progressData || !this.progressData.assessments) {
+            this.assessmentHistory.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>No Assessments Yet</h3>
+                    <p>Complete your first assessment to start tracking your progress.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const assessments = this.progressData.assessments
+            .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))
+            .slice(0, 5); // Show only the 5 most recent
+
+        this.assessmentHistory.innerHTML = assessments.map(assessment => `
+            <div class="history-item">
+                <div class="history-info">
+                    <h4>${assessment.title}</h4>
+                    <div class="history-meta">
+                        <span>Completed: ${this.formatDate(assessment.completedAt)}</span>
+                        <span>Score: ${this.calculateAssessmentScore(assessment)}%</span>
+                    </div>
+                </div>
+                <div class="history-status">
+                    <div class="status-dot ${this.getStatusClass(assessment)}"></div>
+                    <span>${this.getStatusText(assessment)}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    getStatusClass(assessment) {
+        if (assessment.review?.isUrgent) return 'urgent';
+        if (assessment.review) return 'reviewed';
+        return 'pending';
+    }
+
+    getStatusText(assessment) {
+        if (assessment.review?.isUrgent) return 'Urgent Review';
+        if (assessment.review) return 'Reviewed';
+        return 'Pending Review';
+    }
+
+    // Helper methods
+    getRiskLevelText(riskLevel) {
+        const texts = {
+            'no_risk': 'No Risk',
+            'low': 'Low Risk',
+            'moderate': 'Moderate Risk',
+            'high': 'High Risk',
+            'critical': 'Critical Risk'
+        };
+        return texts[riskLevel] || 'Unknown';
+    }
+
+    getTrendIcon(trend) {
+        const icons = {
+            'improving': '<i class="fas fa-arrow-up"></i>',
+            'stable': '<i class="fas fa-minus"></i>',
+            'declining': '<i class="fas fa-arrow-down"></i>'
+        };
+        return icons[trend] || '<i class="fas fa-minus"></i>';
+    }
+
+    getTrendText(trend) {
+        const texts = {
+            'improving': 'Improving',
+            'stable': 'Stable',
+            'declining': 'Needs Attention'
+        };
+        return texts[trend] || 'Stable';
+    }
+
+    getActionText(action) {
+        const texts = {
+            'none': 'No Action Required',
+            'schedule_meeting': 'Schedule Meeting',
+            'immediate_call': 'Immediate Call',
+            'emergency_contact': 'Emergency Contact',
+            'referral': 'Referral Required'
+        };
+        return texts[action] || action;
+    }
+    
+    getActionIcon(action) {
+        const icons = {
+            'none': 'check',
+            'schedule_meeting': 'calendar-plus',
+            'immediate_call': 'phone',
+            'emergency_contact': 'exclamation-triangle',
+            'referral': 'user-md'
+        };
+        return icons[action] || 'info-circle';
+    }
+
+    formatDate(dateString, format = 'long') {
+        const date = new Date(dateString);
+        if (format === 'short') {
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+        return date.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
         });
-
-        return maxScore > 0 ? Math.round(totalScore / maxScore) : 0;
     }
 
     showErrorState() {
-        this.assessmentHistoryContent.innerHTML = `
+        // Show error state for all sections
+        this.professorInsights.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-exclamation-triangle"></i>
                 <h3>Unable to Load Data</h3>
-                <p>There was an error loading your progress data. Please try refreshing the page.</p>
+                <p>There was an error loading your progress data. Please try again later.</p>
             </div>
         `;
         
-        this.psychologistInsights.innerHTML = `
+        this.riskDistribution.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-exclamation-triangle"></i>
-                <h3>Unable to Load Insights</h3>
-                <p>There was an error loading psychologist insights.</p>
+                <h3>Unable to Load Data</h3>
             </div>
         `;
         
         this.recommendationsList.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-exclamation-triangle"></i>
-                <h3>Unable to Load Recommendations</h3>
-                <p>There was an error loading recommendations.</p>
+                <h3>Unable to Load Data</h3>
+            </div>
+        `;
+        
+        this.assessmentHistory.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Unable to Load Data</h3>
             </div>
         `;
     }
 }
 
-// Global function to toggle review visibility
-function toggleReview(assessmentId) {
-    const reviewContent = document.getElementById(`review-${assessmentId}`);
-    const arrow = document.getElementById(`arrow-${assessmentId}`);
-    
-    if (reviewContent.style.display === 'none') {
-        reviewContent.style.display = 'block';
-        arrow.classList.remove('fa-chevron-down');
-        arrow.classList.add('fa-chevron-up');
-    } else {
-        reviewContent.style.display = 'none';
-        arrow.classList.remove('fa-chevron-up');
-        arrow.classList.add('fa-chevron-down');
-    }
-}
-
-// Initialize when DOM is loaded
+// Initialize the progress tracker when the page loads
 document.addEventListener('DOMContentLoaded', () => {
-    const progressTracker = new EnhancedProgressTracker();
+    window.progressTracker = new EnhancedProgressTracker();
     
     // Add event listeners for filters
     const statusFilter = document.getElementById('statusFilter');
@@ -651,13 +879,13 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (statusFilter) {
         statusFilter.addEventListener('change', () => {
-            progressTracker.updateAssessmentHistory();
+            window.progressTracker.updateAssessmentHistory();
         });
     }
     
     if (sortBy) {
         sortBy.addEventListener('change', () => {
-            progressTracker.updateAssessmentHistory();
+            window.progressTracker.updateAssessmentHistory();
         });
     }
 });

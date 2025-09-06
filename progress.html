@@ -3,22 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Progress - Mental Health Tracker</title>
+    <title>My Progress - Mental Health Tracker</title>
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/dashboard.css">
     <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* Enhanced Progress Dashboard Styles */
-        .progress-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0;
-        }
-        
-        /* Welcome Section */
+        /* Progress Page Specific Styles */
         .progress-welcome {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -33,7 +27,6 @@
             font-size: 2rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .progress-welcome p {
@@ -42,251 +35,789 @@
             margin: 0;
         }
         
-        /* Main Progress Card */
-        .main-progress-card {
+        .progress-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .progress-card {
             background: white;
             border-radius: 1rem;
             padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header i {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-right: 0.75rem;
+        }
+        
+        .card-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .status-display {
             text-align: center;
-            position: relative;
-            overflow: hidden;
+            padding: 2rem;
         }
         
-        .main-progress-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #3b82f6, #667eea);
-        }
-        
-        .current-score {
+        .status-score {
             font-size: 4rem;
             font-weight: 700;
             color: #3b82f6;
             margin-bottom: 0.5rem;
         }
         
-        .score-label {
+        .status-label {
             font-size: 1.2rem;
             color: #6b7280;
             margin-bottom: 1.5rem;
         }
         
-        .progress-status {
+        .status-badge {
             display: inline-block;
-            padding: 0.5rem 1.5rem;
-            border-radius: 2rem;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 1.1rem;
             margin-bottom: 1rem;
         }
         
-        .progress-status.improving {
+        .status-badge.low {
             background: #dcfce7;
             color: #166534;
         }
         
-        .progress-status.stable {
+        .status-badge.moderate {
             background: #fef3c7;
             color: #92400e;
         }
         
-        .progress-status.needs-attention {
-            background: #fee2e2;
+        .status-badge.high {
+            background: #fecaca;
             color: #991b1b;
         }
         
-        .last-assessment {
-            font-size: 0.9rem;
-            color: #6b7280;
+        .status-badge.critical {
+            background: #fecaca;
+            color: #7f1d1d;
         }
         
-        /* Simple Progress Chart */
-        .progress-chart {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .progress-chart::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #10b981, #059669);
-        }
-        
-        .progress-chart h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1rem;
+        .trend-indicator {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .trend-indicator.improving {
+            color: #059669;
+        }
+        
+        .trend-indicator.stable {
+            color: #d97706;
+        }
+        
+        .trend-indicator.declining {
+            color: #dc2626;
         }
         
         .chart-container {
             position: relative;
             height: 300px;
+            margin-top: 1rem;
         }
         
-        /* Assessment History */
-        .assessment-history {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            position: relative;
-            overflow: hidden;
+        .insight-item {
+            background: #f8fafc;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
         }
         
-        .assessment-history::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+        .insight-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
         
-        .assessment-history h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+        .insight-item.expanded {
+            background: #ffffff;
+            border-left-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         
-        .assessment-item {
+        .insight-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1rem;
-            border-radius: 0.75rem;
-            margin-bottom: 1rem;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
+            margin-bottom: 0.75rem;
         }
         
-        .assessment-item:hover {
-            background: #f1f5f9;
-            transform: translateX(4px);
-        }
-        
-        .assessment-item:last-child {
-            margin-bottom: 0;
-        }
-        
-        .assessment-info h4 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.25rem;
-        }
-        
-        .assessment-info p {
-            font-size: 0.9rem;
-            color: #6b7280;
-            margin: 0;
-        }
-        
-        .assessment-score {
-            text-align: right;
-        }
-        
-        .score-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #3b82f6;
-        }
-        
-        .score-label {
-            font-size: 0.8rem;
-            color: #6b7280;
-        }
-        
-        /* Encouraging Message */
-        .encouraging-message {
-            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-            border-radius: 1rem;
-            padding: 2rem;
-            text-align: center;
-            border: 1px solid #f59e0b;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .encouraging-message::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #f59e0b, #d97706);
-        }
-        
-        .encouraging-message h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #92400e;
-            margin-bottom: 0.5rem;
+        .insight-title {
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 0.5rem;
         }
         
-        .encouraging-message p {
-            font-size: 1rem;
-            color: #92400e;
-            line-height: 1.5;
+        .insight-title h4 {
             margin: 0;
+            color: #1f2937;
+            font-size: 1.1rem;
+            font-weight: 600;
         }
         
-        /* Loading States */
-        .loading {
+        .insight-meta {
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 3rem;
+            gap: 1rem;
+            font-size: 0.9rem;
             color: #6b7280;
         }
         
-        .loading i {
-            margin-right: 0.5rem;
-            animation: spin 1s linear infinite;
+        .insight-date {
+            font-size: 0.9rem;
+            color: #6b7280;
         }
         
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
         }
         
-        /* Empty States */
+        .expand-btn:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .expand-text {
+            font-size: 0.85rem;
+        }
+        
+        .insight-content {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+        
+        .insight-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .action-tag {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .action-tag.urgent {
+            background: #fecaca;
+            color: #991b1b;
+        }
+        
+        .action-tag.completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .action-tag.overdue {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        /* Detailed Review Styles */
+        .detailed-review {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .detailed-review.expanded {
+            display: block;
+        }
+        
+        .review-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .review-section h5 {
+            margin: 0 0 0.75rem 0;
+            color: #374151;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .review-section h5 i {
+            color: #667eea;
+        }
+        
+        .risk-level-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .risk-level-display.low {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .risk-level-display.moderate {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .risk-level-display.high {
+            background: #fecaca;
+            color: #991b1b;
+        }
+        
+        .risk-level-display.critical {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        .clinical-notes {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border-left: 3px solid #667eea;
+            font-style: italic;
+            line-height: 1.6;
+        }
+        
+        .action-details {
+            background: #f0f9ff;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #bae6fd;
+        }
+        
+        .action-details.urgent {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        
+        .action-details.completed {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        
+        .action-deadline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .action-deadline.overdue {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        .action-deadline.upcoming {
+            color: #d97706;
+            font-weight: 500;
+        }
+        
+        .action-deadline.completed {
+            color: #059669;
+        }
+        
+        .professor-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .professor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .professor-details h6 {
+            margin: 0 0 0.25rem 0;
+            color: #1f2937;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .professor-details p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        
+        .assessment-answers {
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .questions-summary {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #0c4a6e;
+        }
+        
+        .questions-summary i {
+            color: #0ea5e9;
+        }
+        
+        .answer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .answer-item:last-child {
+            border-bottom: none;
+        }
+        
+        .answer-question {
+            flex: 1;
+            margin-right: 1rem;
+        }
+        
+        .answer-question h6 {
+            margin: 0 0 0.25rem 0;
+            color: #374151;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .answer-question p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        
+        .answer-response {
+            text-align: right;
+            min-width: 100px;
+        }
+        
+        .answer-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .answer-flagged {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+        
+        /* Detailed Assessment Answers Styles */
+        .detailed-answer-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+        
+        .detailed-answer-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .detailed-answer-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .question-number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .question-type-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .question-type-badge.scale {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .question-type-badge.text {
+            background: #f0f9ff;
+            color: #0c4a6e;
+        }
+        
+        .question-type-badge.multiple_choice {
+            background: #f0fdf4;
+            color: #166534;
+        }
+        
+        .question-type-badge.yes_no {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .question-type-badge.rating {
+            background: #fce7f3;
+            color: #be185d;
+        }
+        
+        .question-content {
+            margin-bottom: 1rem;
+        }
+        
+        .question-text {
+            margin: 0 0 0.5rem 0;
+            color: #1f2937;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        
+        .scale-info {
+            margin-top: 0.5rem;
+        }
+        
+        .scale-range {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .answer-content {
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            border-left: 3px solid #667eea;
+        }
+        
+        .answer-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .answer-value-detailed {
+            font-size: 1rem;
+            color: #1f2937;
+        }
+        
+        /* Scale Response Styles */
+        .scale-response {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .scale-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+        }
+        
+        .scale-bar {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .scale-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        /* Text Response Styles */
+        .text-response {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .text-content {
+            line-height: 1.6;
+            color: #374151;
+        }
+        
+        /* Choice Response Styles */
+        .choice-response {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .selected-choice {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        /* Generic Response Styles */
+        .generic-response {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .response-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .answer-flagged-detailed {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-left: 3px solid #dc2626;
+        }
+        
+        .no-feedback {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6b7280;
+        }
+        
+        .no-feedback i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .no-feedback h3 {
+            margin: 0 0 0.5rem 0;
+            color: #374151;
+        }
+        
+        .no-feedback p {
+            margin: 0;
+        }
+        
+        .risk-distribution {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .risk-item {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background: #f8fafc;
+        }
+        
+        .risk-count {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .risk-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            text-transform: capitalize;
+        }
+        
+        .risk-item.no_risk .risk-count { color: #10b981; font-weight: 600; }
+        .risk-item.low .risk-count { color: #059669; }
+        .risk-item.moderate .risk-count { color: #d97706; }
+        .risk-item.high .risk-count { color: #dc2626; }
+        .risk-item.critical .risk-count { color: #991b1b; }
+        .risk-item.pending .risk-count { color: #6b7280; }
+        
+        .recommendation-item {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .recommendation-icon {
+            background: #0ea5e9;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .recommendation-content h4 {
+            margin: 0 0 0.5rem 0;
+            color: #0c4a6e;
+            font-size: 1.1rem;
+        }
+        
+        .recommendation-content p {
+            margin: 0;
+            color: #075985;
+            line-height: 1.5;
+        }
+        
+        .history-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #1f2937;
+            font-size: 1.1rem;
+        }
+        
+        .history-meta {
+            display: flex;
+            gap: 1rem;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .history-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.reviewed { background: #059669; }
+        .status-dot.pending { background: #d97706; }
+        .status-dot.urgent { background: #dc2626; }
+        
         .empty-state {
             text-align: center;
-            padding: 3rem;
+            padding: 3rem 2rem;
             color: #6b7280;
         }
         
@@ -297,1149 +828,161 @@
         }
         
         .empty-state h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
+            margin: 0 0 0.5rem 0;
+            color: #374151;
         }
         
         .empty-state p {
-            font-size: 1rem;
-            line-height: 1.5;
+            margin: 0;
         }
         
-        /* Analytics Overview Cards */
-        .analytics-overview {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .analytics-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .analytics-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-        }
-
-        .card-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
+        .loading {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            color: white;
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-        }
-
-        .card-content h3 {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin: 0;
-        }
-
-        .card-content p {
-            font-size: 0.9rem;
-            color: #6b7280;
-            margin: 0;
-        }
-
-        /* Main Progress Section */
-        .main-progress-section {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .status-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-
-        .status-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .status-header h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .risk-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            font-weight: 600;
-            font-size: 0.875rem;
-            text-transform: uppercase;
-        }
-
-        .risk-badge.low {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .risk-badge.moderate {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .risk-badge.high {
-            background: #fed7aa;
-            color: #c2410c;
-        }
-
-        .risk-badge.critical {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .status-content {
-            text-align: center;
-        }
-
-        .score-circle {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1rem;
-            color: white;
-        }
-
-        .score-circle span {
-            font-size: 2.5rem;
-            font-weight: 700;
-        }
-
-        .score-circle .score-label {
-            font-size: 0.8rem;
-            opacity: 0.9;
-        }
-
-        .trend-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            font-weight: 600;
-        }
-
-        .trend-indicator.improving {
-            color: #059669;
-        }
-
-        .trend-indicator.declining {
-            color: #dc2626;
-        }
-
-        .trend-indicator.stable {
-            color: #6b7280;
-        }
-
-        .progress-chart-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-
-        .progress-chart-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        /* Insights Section */
-        .insights-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .risk-distribution-card,
-        .insights-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-
-        .risk-distribution-card h3,
-        .insights-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .risk-bars {
-            display: flex;
-            flex-direction: column;
             gap: 1rem;
-        }
-
-        .risk-bar {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .risk-bar-label {
-            width: 80px;
-            font-weight: 600;
-            text-transform: capitalize;
-        }
-
-        .risk-bar-fill {
-            flex: 1;
-            height: 8px;
-            border-radius: 4px;
-            position: relative;
-            background: #e5e7eb;
-        }
-
-        .risk-bar-progress {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.3s ease;
-        }
-
-        .risk-bar-progress.low {
-            background: #10b981;
-        }
-
-        .risk-bar-progress.moderate {
-            background: #f59e0b;
-        }
-
-        .risk-bar-progress.high {
-            background: #f97316;
-        }
-
-        .risk-bar-progress.critical {
-            background: #ef4444;
-        }
-
-        .risk-bar-count {
-            font-weight: 600;
-            color: #6b7280;
-        }
-
-        .insight-item {
-            padding: 1rem;
-            background: #f8fafc;
-            border-radius: 0.75rem;
-            margin-bottom: 1rem;
-            border-left: 4px solid #3b82f6;
-        }
-
-        .insight-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .insight-title {
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
-        }
-
-        .insight-notes {
-            color: #6b7280;
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        .insight-meta {
-            font-size: 0.8rem;
-            color: #9ca3af;
-            margin-top: 0.5rem;
-        }
-
-        /* Recommendations */
-        .recommendations-card {
-            background: white;
-            border-radius: 1rem;
             padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-
-        .recommendations-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .recommendation-item {
-            padding: 1rem;
-            border-radius: 0.75rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-
-        .recommendation-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .recommendation-item.urgent {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-        }
-
-        .recommendation-item.high {
-            background: #fffbeb;
-            border: 1px solid #fed7aa;
-        }
-
-        .recommendation-item.medium {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-        }
-
-        .recommendation-item.low {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-        }
-
-        .recommendation-icon {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.875rem;
-            color: white;
-            flex-shrink: 0;
-        }
-
-        .recommendation-icon.urgent {
-            background: #ef4444;
-        }
-
-        .recommendation-icon.high {
-            background: #f59e0b;
-        }
-
-        .recommendation-icon.medium {
-            background: #3b82f6;
-        }
-
-        .recommendation-icon.low {
-            background: #10b981;
-        }
-
-        .recommendation-content h4 {
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
-        }
-
-        .recommendation-content p {
-            color: #6b7280;
-            font-size: 0.9rem;
-            line-height: 1.5;
-            margin: 0;
-        }
-
-        /* Assessment History Card */
-        .assessment-history-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-
-        .assessment-history-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        /* Review Toggle Styles */
-        .review-toggle {
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border-radius: 0.75rem;
-            border-left: 4px solid #3b82f6;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        .review-toggle:hover {
-            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-left-color: #1d4ed8;
-        }
-
-        .review-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .review-header-right {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .review-arrow {
-            transition: transform 0.3s ease;
             color: #6b7280;
         }
-
-        .review-content {
-            margin-top: 0.75rem;
-            padding: 1.5rem;
-            background: white;
-            border-radius: 0.75rem;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .review-header h5 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #374151;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .review-date {
-            font-size: 0.875rem;
-            color: #6b7280;
-        }
-
-        .review-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .review-risk {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .risk-label {
-            font-weight: 600;
-            color: #374151;
-        }
-
-        .risk-value {
-            padding: 0.25rem 0.75rem;
-            border-radius: 1rem;
-            font-size: 0.875rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .risk-value.low {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .risk-value.moderate {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .risk-value.high {
-            background: #fed7aa;
-            color: #c2410c;
-        }
-
-        .risk-value.critical {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .risk-value.pending {
-            background: #fef3c7;
-            color: #d97706;
-        }
-
-        .review-notes, .review-action, .review-action-notes, .review-followup {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        .notes-label, .action-label, .action-notes-label, .followup-label {
-            font-weight: 600;
-            color: #374151;
-            font-size: 0.875rem;
-        }
-
-        .notes-content, .action-notes-content {
-            color: #6b7280;
-            font-size: 0.875rem;
-            line-height: 1.5;
-            margin: 0;
-            padding: 0.5rem;
-            background: white;
-            border-radius: 0.5rem;
-            border: 1px solid #e5e7eb;
-        }
-
-        .action-value, .followup-value {
-            color: #374151;
-            font-weight: 500;
-        }
-
-        .review-urgent {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #dc2626;
-            font-weight: 600;
-            font-size: 0.875rem;
-            padding: 0.5rem;
-            background: #fef2f2;
-            border-radius: 0.5rem;
-            border: 1px solid #fecaca;
-        }
-
-        .review-pending {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: #fef3c7;
-            border-radius: 0.75rem;
-            border-left: 4px solid #f59e0b;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #92400e;
-            font-weight: 500;
-        }
-
-        /* New Assessment History Section */
-        .assessment-history-section {
-            background: white;
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e5e7eb;
-        }
-
-        .history-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 2px solid #f3f4f6;
-        }
-
-        .history-title {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .history-title i {
-            font-size: 1.5rem;
-            color: #3b82f6;
-        }
-
-        .history-title h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin: 0;
-        }
-
-        .history-stats {
-            display: flex;
-            gap: 2rem;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 0.75rem 1rem;
-            background: #f8fafc;
-            border-radius: 0.75rem;
-            border: 1px solid #e2e8f0;
-            min-width: 80px;
-        }
-
-        .stat-number {
-            display: block;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #3b82f6;
-            line-height: 1;
-        }
-
-        .stat-label {
-            display: block;
-            font-size: 0.75rem;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-top: 0.25rem;
-        }
-
-        .history-filters {
-            display: flex;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-            padding: 1rem;
-            background: #f9fafb;
-            border-radius: 0.75rem;
-            border: 1px solid #e5e7eb;
-        }
-
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .filter-group label {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #374151;
-        }
-
-        .filter-select {
-            padding: 0.5rem 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 0.5rem;
-            background: white;
-            font-size: 0.875rem;
-            color: #374151;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .filter-select:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-
-        .assessment-timeline {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        /* Timeline Design */
-        .timeline-item {
-            display: flex;
-            gap: 1.5rem;
-            position: relative;
-        }
-
-        .timeline-marker {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-shrink: 0;
-            width: 24px;
-        }
-
-        .marker-dot {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 3px solid white;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            z-index: 2;
-            position: relative;
-        }
-
-        .marker-dot.reviewed {
-            background: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        .marker-dot.pending {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-        }
-
-        .timeline-line {
-            width: 2px;
-            height: 40px;
-            background: linear-gradient(to bottom, #e5e7eb, #d1d5db);
-            margin-top: 8px;
-        }
-
-        .timeline-content {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .assessment-card {
-            background: white;
-            border-radius: 0.75rem;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .assessment-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        .assessment-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 1.5rem;
-            border-bottom: 1px solid #f3f4f6;
-        }
-
-        .assessment-title h4 {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: #1f2937;
-            margin: 0 0 0.75rem 0;
-        }
-
-        .assessment-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .meta-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #6b7280;
-            padding: 0.25rem 0.75rem;
-            background: #f9fafb;
-            border-radius: 0.5rem;
-            border: 1px solid #e5e7eb;
-        }
-
-        .meta-item i {
-            width: 14px;
-            color: #9ca3af;
-        }
-
-        .meta-item.reviewed {
-            background: #ecfdf5;
-            border-color: #a7f3d0;
-            color: #065f46;
-        }
-
-        .meta-item.pending {
-            background: #fffbeb;
-            border-color: #fde68a;
-            color: #92400e;
-        }
-
-        .score-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 700;
-            font-size: 1rem;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        .review-status {
-            padding: 1rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
-
-        .review-status.pending {
-            background: #fffbeb;
-            color: #92400e;
-            border-top: 1px solid #fde68a;
-        }
-
-        .review-section {
-            border-top: 1px solid #f3f4f6;
-        }
-
-        .history-empty-state {
-            text-align: center;
-            padding: 3rem 2rem;
-            background: #f9fafb;
-            border-radius: 0.75rem;
-            border: 2px dashed #d1d5db;
-        }
-
-        .empty-icon {
-            font-size: 3rem;
-            color: #9ca3af;
-            margin-bottom: 1rem;
-        }
-
-        .history-empty-state h4 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
-        }
-
-        .history-empty-state p {
-            color: #6b7280;
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        /* Enhanced Assessment Item Styles */
-        .assessment-item {
-            display: flex;
-            flex-direction: column;
-            padding: 2rem;
-            border-radius: 1rem;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .assessment-item::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
-        }
-
-        .assessment-item:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-            border-color: #3b82f6;
-        }
-
-        .assessment-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .assessment-item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-            gap: 1rem;
-        }
-
-        .assessment-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .assessment-info h4 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 0.75rem;
-            line-height: 1.3;
-        }
-
-        .assessment-info p {
-            font-size: 0.9rem;
-            color: #6b7280;
-            margin: 0.4rem 0;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .assessment-info p i {
-            width: 16px;
-            color: #9ca3af;
-        }
-
-        .assessment-score {
-            text-align: center;
-            flex-shrink: 0;
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            color: white;
-            padding: 1rem;
-            border-radius: 0.75rem;
-            min-width: 80px;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
-
-        .score-value {
-            font-size: 2.25rem;
-            font-weight: 800;
-            line-height: 1;
-            margin-bottom: 0.25rem;
-        }
-
-        .score-label {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            opacity: 0.9;
-            font-weight: 600;
-        }
-
+        
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
         /* Responsive Design */
-        @media (max-width: 1024px) {
-            .main-progress-section {
-                grid-template-columns: 1fr;
-            }
-            
-            .insights-section {
-                grid-template-columns: 1fr;
-            }
-        }
-
         @media (max-width: 768px) {
-            .progress-container {
-                padding: 0 1rem;
+            .progress-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
             }
             
             .progress-welcome {
                 padding: 1.5rem;
-                margin-bottom: 1.5rem;
             }
             
             .progress-welcome h1 {
-                font-size: 1.5rem;
-            }
-
-            .assessment-item {
-                padding: 1.5rem;
-                margin-bottom: 1rem;
-            }
-
-            .assessment-item-header {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: stretch;
-            }
-
-            .assessment-score {
-                align-self: center;
-                min-width: 100px;
-            }
-
-            .assessment-info h4 {
-                font-size: 1.125rem;
-            }
-
-            .score-value {
-                font-size: 2rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .assessment-item {
-                padding: 1rem;
-            }
-
-            .assessment-info h4 {
-                font-size: 1rem;
-            }
-
-            .assessment-info p {
-                font-size: 0.8rem;
-            }
-
-            .score-value {
                 font-size: 1.75rem;
             }
-
-            .review-toggle {
-                padding: 1rem;
-            }
-
-            .review-content {
-                padding: 1rem;
-            }
-
-            .timeline-item {
-                gap: 1rem;
-            }
-
-            .timeline-marker {
-                width: 20px;
-            }
-
-            .marker-dot {
-                width: 14px;
-                height: 14px;
-            }
-
-            .assessment-header {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: stretch;
-            }
-
-            .assessment-meta {
-                gap: 0.5rem;
-            }
-
-            .meta-item {
-                font-size: 0.8rem;
-                padding: 0.2rem 0.5rem;
-            }
-
-            .score-circle {
-                width: 50px;
-                height: 50px;
-                font-size: 0.875rem;
-                align-self: center;
-            }
-        }
             
-            .analytics-overview {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 1rem;
-            }
-            
-            .analytics-card {
-                padding: 1rem;
-            }
-            
-            .card-content h3 {
-                font-size: 1.5rem;
-            }
-            
-            .status-card,
-            .progress-chart-card,
-            .risk-distribution-card,
-            .insights-card,
-            .recommendations-card,
-            .assessment-history-card {
+            .progress-card {
                 padding: 1.5rem;
             }
             
-            .chart-container {
-                height: 250px;
+            .status-score {
+                font-size: 3rem;
             }
             
-            .assessment-item {
+            .risk-distribution {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .history-item {
                 flex-direction: column;
-                text-align: center;
+                align-items: flex-start;
                 gap: 1rem;
             }
-        
-
-        @media (max-width: 480px) {
-            .analytics-overview {
-                grid-template-columns: 1fr;
+            
+            .history-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            /* Mobile-specific professor insights styles */
+            .insight-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .insight-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .insight-meta {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .professor-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .answer-item {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .answer-response {
+                text-align: left;
+            }
+            
+            .action-details {
+                padding: 0.75rem;
+            }
+            
+            .clinical-notes {
+                padding: 0.75rem;
+                font-size: 0.9rem;
+            }
+            
+            /* Mobile-specific detailed assessment styles */
+            .detailed-answer-item {
+                padding: 1rem;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .question-type-badge {
+                font-size: 0.75rem;
+                padding: 0.2rem 0.5rem;
+            }
+            
+            .question-text {
+                font-size: 0.95rem;
+            }
+            
+            .answer-content {
+                padding: 0.75rem;
+            }
+            
+            .scale-response {
+                gap: 0.75rem;
+            }
+            
+            .scale-value {
+                font-size: 1rem;
+            }
+            
+            .text-content {
+                font-size: 0.9rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Mobile Navigation Toggle for Sidebar -->
-        <button class="dashboard-mobile-nav" aria-label="Toggle sidebar menu">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
             <i class="fas fa-bars"></i>
         </button>
 
         <!-- Navigation -->
         <nav class="dashboard-nav">
             <div class="nav-header">
-                <a href="index.html" class="logo">
+                <a href="student-dashboard.html" class="logo">
                     <i class="fas fa-brain"></i>
                     <span>Mental Health Tracker</span>
                 </a>
@@ -1454,8 +997,8 @@
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -1488,6 +1031,18 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="user-section">
@@ -1497,6 +1052,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -1509,11 +1068,6 @@
                 </div>
             </div>
         </nav>
-
-        <!-- Mobile Navigation Toggle -->
-        <button class="dashboard-mobile-nav" id="mobileNavToggle" aria-label="Open mobile menu">
-            <i class="fas fa-bars"></i>
-        </button>
 
         <!-- Mobile Navigation -->
         <div class="mobile-nav-overlay"></div>
@@ -1537,8 +1091,8 @@
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -1571,6 +1125,18 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -1580,6 +1146,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -1593,114 +1163,102 @@
             </div>
         </div>
 
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel" style="position: fixed !important; top: 80px !important; right: 20px !important; width: 400px !important; max-height: 500px !important; background: white !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important; z-index: 10001 !important; display: none !important; overflow: hidden !important; border: 1px solid #e5e7eb !important;">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="mobileNotificationsList">
+                <!-- Mobile notifications will be loaded here -->
+            </div>
+        </div>
+
         <!-- Main Content -->
         <main class="dashboard-content">
-            <div class="progress-container">
-                <!-- Welcome Section -->
+            <div class="container">
+                <!-- Progress Welcome Section -->
                 <div class="progress-welcome">
-                    <h1 id="welcomeTitle">Your Progress Dashboard</h1>
-                    <p id="welcomeSubtitle">Comprehensive insights into your mental health journey</p>
-                </div>
-                
-                <!-- Analytics Overview Cards -->
-                <div class="analytics-overview" id="analyticsOverview">
-                    <div class="analytics-card">
-                        <div class="card-icon">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="card-content">
-                            <h3 id="currentScore">--</h3>
-                            <p>Current Score</p>
-                        </div>
-                    </div>
-                    <div class="analytics-card">
-                        <div class="card-icon">
-                            <i class="fas fa-trending-up"></i>
-                        </div>
-                        <div class="card-content">
-                            <h3 id="improvementRate">--</h3>
-                            <p>Improvement Rate</p>
-                        </div>
-                    </div>
-                    <div class="analytics-card">
-                        <div class="card-icon">
-                            <i class="fas fa-clipboard-check"></i>
-                        </div>
-                        <div class="card-content">
-                            <h3 id="totalAssessments">--</h3>
-                            <p>Total Assessments</p>
-                        </div>
-                    </div>
-                    <div class="analytics-card">
-                        <div class="card-icon">
-                            <i class="fas fa-user-md"></i>
-                        </div>
-                        <div class="card-content">
-                            <h3 id="reviewedAssessments">--</h3>
-                            <p>Reviewed by Psychologist</p>
-                        </div>
-                    </div>
+                    <h1 id="welcomeTitle">My Progress Dashboard</h1>
+                    <p id="welcomeSubtitle">Track your mental health journey with insights from your psychologist</p>
                 </div>
 
-                <!-- Main Progress Section -->
-                <div class="main-progress-section">
+                <!-- Progress Grid -->
+                <div class="progress-grid">
                     <!-- Current Status Card -->
-                    <div class="status-card" id="statusCard">
-                        <div class="status-header">
-                            <h3><i class="fas fa-heartbeat"></i> Current Status</h3>
-                            <div class="risk-badge" id="riskBadge">Loading...</div>
+                    <div class="progress-card status-display">
+                        <div class="card-header">
+                            <i class="fas fa-heartbeat"></i>
+                            <h3>Current Status</h3>
                         </div>
-                        <div class="status-content">
-                            <div class="current-score-display">
-                                <div class="score-circle">
-                                    <span id="currentScoreDisplay">--</span>
-                                    <div class="score-label">Mental Health Score</div>
-                                </div>
-                            </div>
-                            <div class="trend-indicator" id="trendIndicator">
-                                <i class="fas fa-minus"></i>
+                        <div class="status-score" id="currentScore">--</div>
+                        <div class="status-label" id="statusLabel">Overall Mental Health Score</div>
+                        <div class="status-badge" id="statusBadge">Loading...</div>
+                        <div class="trend-indicator" id="trendIndicator">
+                            <i class="fas fa-minus"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+
+                    <!-- Risk Distribution Card -->
+                    <div class="progress-card">
+                        <div class="card-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Risk Level Distribution</h3>
+                        </div>
+                        <div class="risk-distribution" id="riskDistribution">
+                            <div class="loading">
+                                <i class="fas fa-spinner"></i>
                                 <span>Loading...</span>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Progress Chart -->
-                    <div class="progress-chart-card">
-                        <h3><i class="fas fa-chart-line"></i> Progress Over Time</h3>
-                        <div class="chart-container">
-                            <canvas id="progressChartCanvas"></canvas>
+                <!-- Progress Chart Card -->
+                <div class="progress-card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Progress Over Time</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Professor Insights Card -->
+                <div class="progress-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-md"></i>
+                        <h3>Professor Insights & Feedback</h3>
+                    </div>
+                    <div id="professorInsights">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            <span>Loading insights...</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Risk Distribution and Insights -->
-                <div class="insights-section">
-                    <!-- Risk Distribution -->
-                    <div class="risk-distribution-card">
-                        <h3><i class="fas fa-shield-alt"></i> Risk Level Distribution</h3>
-                        <div class="risk-bars" id="riskBars">
-                            <div class="loading">
-                                <i class="fas fa-spinner"></i>
-                                <span>Loading risk data...</span>
-                            </div>
-                        </div>
+                <!-- Recommendations Card -->
+                <div class="progress-card">
+                    <div class="card-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Personalized Recommendations</h3>
                     </div>
-
-                    <!-- Psychologist Insights -->
-                    <div class="insights-card">
-                        <h3><i class="fas fa-lightbulb"></i> Psychologist Insights</h3>
-                        <div id="psychologistInsights">
-                            <div class="loading">
-                                <i class="fas fa-spinner"></i>
-                                <span>Loading insights...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recommendations -->
-                <div class="recommendations-card">
-                    <h3><i class="fas fa-star"></i> Personalized Recommendations</h3>
                     <div id="recommendationsList">
                         <div class="loading">
                             <i class="fas fa-spinner"></i>
@@ -1709,76 +1267,28 @@
                     </div>
                 </div>
 
-                <!-- Assessment History -->
-                <div class="assessment-history-section">
-                    <div class="history-header">
-                        <div class="history-title">
-                            <i class="fas fa-chart-line"></i>
-                            <h3>Your Assessment Journey</h3>
-                        </div>
-                        <div class="history-stats">
-                            <div class="stat-item">
-                                <span class="stat-number" id="totalAssessments">0</span>
-                                <span class="stat-label">Total</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-number" id="completedAssessments">0</span>
-                                <span class="stat-label">Completed</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-number" id="reviewedAssessments">0</span>
-                                <span class="stat-label">Reviewed</span>
-                            </div>
-                        </div>
+                <!-- Assessment History Card -->
+                <div class="progress-card">
+                    <div class="card-header">
+                        <i class="fas fa-history"></i>
+                        <h3>Recent Assessments</h3>
                     </div>
-                    
-                    <div class="history-filters">
-                        <div class="filter-group">
-                            <label for="statusFilter">Status:</label>
-                            <select id="statusFilter" class="filter-select">
-                                <option value="all">All Assessments</option>
-                                <option value="reviewed">Reviewed Only</option>
-                                <option value="pending">Pending Review</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <label for="sortBy">Sort By:</label>
-                            <select id="sortBy" class="filter-select">
-                                <option value="date">Date (Newest)</option>
-                                <option value="date-oldest">Date (Oldest)</option>
-                                <option value="score">Score (High to Low)</option>
-                                <option value="score-low">Score (Low to High)</option>
-                                <option value="risk">Risk Level</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="assessment-timeline" id="assessmentHistoryContent">
+                    <div id="assessmentHistory">
                         <div class="loading">
                             <i class="fas fa-spinner"></i>
                             <span>Loading assessment history...</span>
                         </div>
-                    </div>
-
-                    <div class="history-empty-state" id="emptyState" style="display: none;">
-                        <div class="empty-icon">
-                            <i class="fas fa-clipboard-list"></i>
-                        </div>
-                        <h4>No Assessments Yet</h4>
-                        <p>Complete your first assessment to start tracking your progress.</p>
-                        <button class="btn-primary" onclick="window.location.href='take-assessment.html'">
-                            <i class="fas fa-plus"></i>
-                            Take Assessment
-                        </button>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/progress.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
 </body>
 </html>

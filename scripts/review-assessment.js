@@ -28,8 +28,13 @@ class AssessmentReviewManager {
         this.completedDate = document.getElementById('completedDate');
         this.questionCount = document.getElementById('questionCount');
         this.dueDate = document.getElementById('dueDate');
-        this.riskScore = document.getElementById('riskScore');
         this.answersContainer = document.getElementById('answersContainer');
+        
+        // Setup real-time validation
+        this.setupRealTimeValidation();
+        
+        // Initialize submit button state
+        this.updateSubmitButtonState(false);
     }
 
     checkAuth() {
@@ -115,42 +120,11 @@ class AssessmentReviewManager {
         this.riskBadge.textContent = riskLevel.toUpperCase();
         this.riskBadge.className = `risk-badge risk-${riskLevel}`;
         
-        // Calculate and display risk score
-        const riskScore = this.calculateRiskScore();
-        this.riskScore.textContent = riskScore;
 
         // Display answers
         this.displayAnswers();
     }
 
-    calculateRiskScore() {
-        if (!this.assessment || !this.assessment.answers || this.assessment.answers.length === 0) {
-            return 0;
-        }
-
-        let totalScore = 0;
-        let maxScore = 0;
-
-        this.assessment.answers.forEach(answer => {
-            const question = answer.question;
-            if (question && question.type === 'scale') {
-                const scaleValue = answer.scaleValue || parseInt(answer.answerValue) || 0;
-                const scaleMax = question.scaleMax || 5;
-                const scaleMin = question.scaleMin || 1;
-                
-                // Convert to 0-100 scale
-                const normalizedScore = ((scaleValue - scaleMin) / (scaleMax - scaleMin)) * 100;
-                totalScore += normalizedScore;
-                maxScore += 100;
-            } else {
-                // For non-scale questions, use a default score
-                totalScore += 50; // Neutral score
-                maxScore += 100;
-            }
-        });
-
-        return maxScore > 0 ? Math.round(totalScore / maxScore) : 0;
-    }
 
     displayAnswers() {
         if (!this.assessment || !this.assessment.answers || this.assessment.answers.length === 0) {
@@ -263,11 +237,152 @@ class AssessmentReviewManager {
         return selected ? selected.dataset.action : null;
     }
 
+    validateReviewForm() {
+        const errors = [];
+        
+        // Clear previous error highlighting
+        this.clearValidationErrors();
+
+        // Check if risk level is selected
+        if (!this.getSelectedRiskLevel()) {
+            errors.push('• Overall Risk Level is required');
+            this.highlightError('risk-level-selector');
+        }
+
+        // Check if clinical notes are provided
+        if (!this.clinicalNotes.value.trim()) {
+            errors.push('• Clinical Notes are required');
+            this.highlightError('clinicalNotes');
+        }
+
+        // Check if action required is selected
+        if (!this.getSelectedAction()) {
+            errors.push('• Action Required is required');
+            this.highlightError('action-required-selector');
+        }
+
+        // If action is not "none", check for additional required fields
+        const selectedAction = this.getSelectedAction();
+        if (selectedAction && selectedAction !== 'none') {
+            // Check if action notes are provided for non-none actions
+            if (!this.actionNotes.value.trim()) {
+                errors.push('• Action Notes are required when action is required');
+                this.highlightError('actionNotes');
+            }
+
+            // Check if action deadline is provided for urgent actions
+            if (selectedAction === 'immediate_call' || selectedAction === 'emergency_contact') {
+                if (!this.actionDeadline.value) {
+                    errors.push('• Action Deadline is required for urgent actions');
+                    this.highlightError('actionDeadline');
+                }
+            }
+
+            // Check if follow-up date is provided for certain actions
+            if (selectedAction === 'schedule_meeting' || selectedAction === 'referral') {
+                if (!this.followUpDate.value) {
+                    errors.push('• Follow-up Date is required for this action type');
+                    this.highlightError('followUpDate');
+                }
+            }
+        }
+
+        return errors;
+    }
+
+    highlightError(elementId) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.style.borderColor = '#dc2626';
+            element.style.backgroundColor = '#fef2f2';
+        }
+    }
+
+    clearValidationErrors() {
+        const elements = [
+            'risk-level-selector',
+            'action-required-selector', 
+            'clinicalNotes',
+            'actionNotes',
+            'actionDeadline',
+            'followUpDate'
+        ];
+        
+        elements.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.style.borderColor = '';
+                element.style.backgroundColor = '';
+            }
+        });
+    }
+
+    updateSubmitButtonState(isValid) {
+        const submitButton = document.querySelector('button[onclick="submitReview()"]');
+        if (submitButton) {
+            if (isValid) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Submit Review';
+                submitButton.style.opacity = '1';
+                submitButton.style.cursor = 'pointer';
+            } else {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Complete Required Fields';
+                submitButton.style.opacity = '0.6';
+                submitButton.style.cursor = 'not-allowed';
+            }
+        }
+    }
+
+    setupRealTimeValidation() {
+        // Add event listeners for real-time validation
+        const elements = [
+            'clinicalNotes',
+            'actionNotes',
+            'actionDeadline',
+            'followUpDate'
+        ];
+
+        elements.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.addEventListener('input', () => {
+                    this.validateAndUpdateButton();
+                });
+            }
+        });
+
+        // Add click listeners for risk level and action selection
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('risk-option') || e.target.classList.contains('action-option')) {
+                setTimeout(() => {
+                    this.validateAndUpdateButton();
+                }, 100);
+            }
+        });
+    }
+
+    validateAndUpdateButton() {
+        const validationErrors = this.validateReviewForm();
+        const isValid = validationErrors.length === 0;
+        this.updateSubmitButtonState(isValid);
+    }
+
     async saveReview() {
         try {
+            // Validate required fields
+            const validationErrors = this.validateReviewForm();
+            if (validationErrors.length > 0) {
+                this.showError(`Please complete all required fields:\n${validationErrors.join('\n')}`);
+                this.updateSubmitButtonState(false);
+                return;
+            }
+            
+            // Enable submit button if validation passes
+            this.updateSubmitButtonState(true);
+
             const reviewData = {
                 overallRiskLevel: this.getSelectedRiskLevel(),
-                riskScore: this.calculateRiskScore(),
                 clinicalNotes: this.clinicalNotes.value,
                 actionRequired: this.getSelectedAction(),
                 actionDeadline: this.actionDeadline.value || null,

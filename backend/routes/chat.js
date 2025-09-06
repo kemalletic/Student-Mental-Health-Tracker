@@ -323,7 +323,9 @@ router.post('/send', authenticateToken, async (req, res) => {
             message,
             messageType,
             attachmentUrl,
-            isRead: false
+            isRead: false,
+            status: 'sent',
+            deliveredAt: new Date()
         });
 
         // Get the created message with sender info
@@ -436,6 +438,93 @@ router.get('/unread-count', authenticateToken, async (req, res) => {
     } catch (error) {
         console.error('Error fetching unread count:', error);
         res.status(500).json({ message: 'Error fetching unread count', error: error.message });
+    }
+});
+
+// Update message status (delivered/read)
+router.put('/message-status/:messageId', authenticateToken, async (req, res) => {
+    try {
+        const { messageId } = req.params;
+        const { status } = req.body;
+        const userId = req.user.id;
+
+        // Find the message
+        const message = await Chat.findByPk(messageId);
+        if (!message) {
+            return res.status(404).json({ message: 'Message not found' });
+        }
+
+        // Verify the user has permission to update this message
+        if (message.receiverId !== userId) {
+            return res.status(403).json({ message: 'Not authorized to update this message' });
+        }
+
+        // Update message status
+        const updateData = { status };
+        if (status === 'read') {
+            updateData.isRead = true;
+            updateData.readAt = new Date();
+        } else if (status === 'delivered') {
+            updateData.deliveredAt = new Date();
+        }
+
+        await message.update(updateData);
+
+        res.json({ message: 'Message status updated successfully' });
+    } catch (error) {
+        console.error('Error updating message status:', error);
+        res.status(500).json({ message: 'Error updating message status', error: error.message });
+    }
+});
+
+// Mark multiple messages as read
+router.put('/mark-read-bulk', authenticateToken, async (req, res) => {
+    try {
+        const { messageIds, senderId } = req.body;
+        const userId = req.user.id;
+
+        // Verify relationship exists
+        let relationship;
+        if (req.user.role === 'student') {
+            relationship = await PsychologistPatient.findOne({
+                where: { 
+                    studentId: userId, 
+                    psychologistId: senderId 
+                }
+            });
+        } else if (req.user.role === 'psychologist') {
+            relationship = await PsychologistPatient.findOne({
+                where: { 
+                    psychologistId: userId, 
+                    studentId: senderId 
+                }
+            });
+        }
+
+        if (!relationship) {
+            return res.status(403).json({ message: 'No relationship found with this user' });
+        }
+
+        // Update messages
+        await Chat.update(
+            { 
+                isRead: true, 
+                status: 'read',
+                readAt: new Date()
+            },
+            {
+                where: {
+                    id: { [Op.in]: messageIds },
+                    senderId: senderId,
+                    receiverId: userId
+                }
+            }
+        );
+
+        res.json({ message: 'Messages marked as read' });
+    } catch (error) {
+        console.error('Error marking messages as read:', error);
+        res.status(500).json({ message: 'Error marking messages as read', error: error.message });
     }
 });
 

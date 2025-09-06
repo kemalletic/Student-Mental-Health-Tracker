@@ -61,11 +61,6 @@ const Answer = sequelize.define('Answer', {
         allowNull: true,
         comment: 'Reason for flagging the answer'
     },
-    riskScore: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        comment: 'Calculated risk score for this answer'
-    }
 }, {
     tableName: 'assessment_answers',
     timestamps: true,

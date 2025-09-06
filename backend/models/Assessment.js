@@ -48,7 +48,7 @@ const Assessment = sequelize.define('Assessment', {
         defaultValue: false
     },
     riskLevel: {
-        type: DataTypes.ENUM('low', 'moderate', 'high', 'critical'),
+        type: DataTypes.ENUM('no_risk', 'low', 'moderate', 'high', 'critical'),
         defaultValue: 'low'
     }
 }, {

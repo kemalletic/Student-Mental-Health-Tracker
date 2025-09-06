@@ -3,64 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>User Profile - Mental Health Tracker</title>
-    <link rel="stylesheet" href="styles/main.css">
-    <link rel="stylesheet" href="styles/dashboard.css">
-    <link rel="stylesheet" href="styles/mobile-nav.css">
-    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="styles/main.css?v=2">
+    <link rel="stylesheet" href="styles/dashboard.css?v=2">
+    <link rel="stylesheet" href="styles/mobile-nav.css?v=2">
+    <link rel="stylesheet" href="styles/notifications.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* User Profile Page Specific Styles */
         .profile-container {
-            padding: 2rem;
             max-width: 1400px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
         
-        .profile-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 24px;
-            padding: 3rem 2rem;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .profile-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            opacity: 0.3;
-        }
-        
-        .profile-header h1 {
-            margin: 0 0 1rem 0;
-            font-size: 2.8rem;
-            font-weight: 700;
-            position: relative;
-            z-index: 1;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        
-        .profile-header p {
-            margin: 0;
-            font-size: 1.3rem;
-            line-height: 1.6;
-            opacity: 0.95;
-            position: relative;
-            z-index: 1;
-            font-weight: 300;
-        }
         
         .profile-content {
             display: block;
@@ -195,7 +155,6 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            text-transform: uppercase;
             letter-spacing: 0.8px;
             position: relative;
             overflow: hidden;
@@ -412,18 +371,6 @@
                 padding: 1rem;
             }
             
-            .profile-header {
-                padding: 2rem 1.5rem;
-                border-radius: 20px;
-            }
-            
-            .profile-header h1 {
-                font-size: 2.2rem;
-            }
-            
-            .profile-header p {
-                font-size: 1.1rem;
-            }
             
             .profile-info,
             .student-quick-actions {
@@ -466,13 +413,6 @@
                 padding: 0.5rem;
             }
             
-            .profile-header {
-                padding: 1.5rem 1rem;
-            }
-            
-            .profile-header h1 {
-                font-size: 1.8rem;
-            }
             
             .profile-info,
             .student-quick-actions {
@@ -498,7 +438,8 @@
                 </a>
             </div>
             
-            <ul class="nav-links">
+            <!-- Student Navigation -->
+            <ul class="nav-links" id="studentNav">
                 <li>
                     <a href="student-dashboard.html">
                         <i class="fas fa-home"></i>
@@ -507,8 +448,8 @@
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -535,10 +476,108 @@
                         <span>Progress</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
                 <li class="active">
                     <a href="user-profile.html">
                         <i class="fas fa-user"></i>
                         <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Psychologist Navigation -->
+            <ul class="nav-links" id="psychologistNav" style="display: none;">
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Admin Navigation -->
+            <ul class="nav-links" id="adminNav" style="display: none;">
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
                     </a>
                 </li>
             </ul>
@@ -547,14 +586,14 @@
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="userName">Loading...</h3>
-                        <p class="user-role">Student</p>
+                        <p class="user-role" id="userRole">Student</p>
                     </div>
                     <div class="user-actions">
                         <div class="notification-bell" id="notificationBell">
                             <i class="fas fa-bell"></i>
                             <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
                         </div>
-                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'" id="desktopProfileBtn">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
                         </button>
@@ -580,17 +619,24 @@
                 </button>
             </div>
             
-            <ul class="mobile-nav-links">
+            <!-- Student Mobile Navigation -->
+            <ul class="mobile-nav-links" id="studentMobileNav">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
                 <li>
                     <a href="student-dashboard.html">
-                        <i class="fas fa-home"></i>
+                        <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -617,10 +663,120 @@
                         <span>Progress</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
                 <li class="active">
                     <a href="user-profile.html">
                         <i class="fas fa-user"></i>
                         <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Psychologist Mobile Navigation -->
+            <ul class="mobile-nav-links" id="psychologistMobileNav" style="display: none;">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Admin Mobile Navigation -->
+            <ul class="mobile-nav-links" id="adminMobileNav" style="display: none;">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
                     </a>
                 </li>
             </ul>
@@ -629,10 +785,15 @@
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="mobileUserName">Loading...</h3>
-                        <p class="user-role">Student</p>
+                        <p class="user-role" id="userRole">Student</p>
                     </div>
                     <div class="user-actions">
-                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                        
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'" id="mobileProfileBtn">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
                         </button>
@@ -646,7 +807,7 @@
         </div>
 
         <!-- Desktop Notifications Panel -->
-        <div class="notifications-panel" id="notificationsPanel">
+        <div class="notifications-panel" id="notificationsPanel" style="position: fixed !important; top: 80px !important; right: 20px !important; width: 400px !important; max-height: 500px !important; background: white !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important; z-index: 10001 !important; display: none !important; overflow: hidden !important; border: 1px solid #e5e7eb !important;">
             <div class="notifications-header">
                 <h3>Notifications</h3>
                 <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
@@ -673,16 +834,19 @@
         <main class="dashboard-content">
             <div class="profile-container">
                 <!-- Profile Header -->
-                <div class="profile-header">
-                    <h1><i class="fas fa-user-circle"></i> User Profile</h1>
-                    <p>Manage your personal information and account settings</p>
+                <div class="welcome-section">
+                    <h1 id="profileTitle">User Profile</h1>
+                    <p id="profileSubtitle">Manage your personal information and account settings</p>
                 </div>
 
                 <!-- Student Quick Actions (Student Only) -->
                 <div class="student-quick-actions" id="studentQuickActions" style="display: none;">
                     <h3><i class="fas fa-lightning-bolt"></i> Quick Actions</h3>
                     <div class="quick-actions-grid">
-                        
+                        <button class="quick-action-btn" onclick="window.location.href='take-assessment.html'">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Take Assessment</span>
+                        </button>
                         <button class="quick-action-btn" onclick="window.location.href='appointments.html'">
                             <i class="fas fa-calendar-alt"></i>
                             <span>View Appointments</span>
@@ -694,6 +858,60 @@
                         <button class="quick-action-btn" onclick="window.location.href='chat.html'">
                             <i class="fas fa-comments"></i>
                             <span>Contact Psychologist</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Psychologist Quick Actions (Psychologist Only) -->
+                <div class="psychologist-quick-actions" id="psychologistQuickActions" style="display: none;">
+                    <h3><i class="fas fa-lightning-bolt"></i> Quick Actions</h3>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn" onclick="window.location.href='patients.html'">
+                            <i class="fas fa-users"></i>
+                            <span>View Patients</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='add-patient.html'">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Add Patient</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='create-assessment.html'">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Create Assessment</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='review-assessments.html'">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Review Assessments</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='psychologist-appointments.html'">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>View Appointments</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='chat.html'">
+                            <i class="fas fa-comments"></i>
+                            <span>Chat with Students</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin Quick Actions (Admin Only) -->
+                <div class="admin-quick-actions" id="adminQuickActions" style="display: none;">
+                    <h3><i class="fas fa-lightning-bolt"></i> Quick Actions</h3>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn" onclick="window.location.href='user-management.html'">
+                            <i class="fas fa-users-cog"></i>
+                            <span>User Management</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='create-psychologist.html'">
+                            <i class="fas fa-user-md"></i>
+                            <span>Create Psychologist</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='analytics.html'">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>View Analytics</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="window.location.href='admin-dashboard.html'">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Admin Dashboard</span>
                         </button>
                     </div>
                 </div>
@@ -719,116 +937,51 @@
                                     <input type="email" class="form-input" id="email" name="email" required>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Phone Number</label>
-                                    <input type="tel" class="form-input" id="phone" name="phone">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Date of Birth</label>
-                                    <input type="date" class="form-input" id="dateOfBirth" name="dateOfBirth">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Gender</label>
-                                    <select class="form-select" id="gender" name="gender">
-                                        <option value="">Select Gender</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                        <option value="other">Other</option>
-                                        <option value="prefer-not-to-say">Prefer not to say</option>
-                                    </select>
+                                    <label class="form-label">Institution</label>
+                                    <input type="text" class="form-input" id="institution" name="institution">
                                 </div>
                             </form>
                         </div>
 
-                        <!-- Academic Information -->
-                        <div class="profile-section">
+                        <!-- Academic Information (Student Only) -->
+                        <div class="profile-section" id="academicInfoSection">
                             <h3><i class="fas fa-graduation-cap"></i> Academic Information</h3>
                             <form id="academicInfoForm" class="profile-form">
-                                <div class="form-group">
-                                    <label class="form-label">Institution</label>
-                                    <input type="text" class="form-input" id="institution" name="institution">
-                                </div>
                                 <div class="form-group">
                                     <label class="form-label">Student ID</label>
                                     <input type="text" class="form-input" id="studentId" name="studentId">
                                 </div>
+                            </form>
+                        </div>
+
+                        <!-- Professional Information (Psychologist Only) -->
+                        <div class="profile-section" id="professionalInfoSection" style="display: none;">
+                            <h3><i class="fas fa-user-md"></i> Professional Information</h3>
+                            <form id="professionalInfoForm" class="profile-form">
                                 <div class="form-group">
-                                    <label class="form-label">Field of Study</label>
-                                    <input type="text" class="form-input" id="fieldOfStudy" name="fieldOfStudy">
+                                    <label class="form-label">License Number</label>
+                                    <input type="text" class="form-input" id="license" name="license">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Year Level</label>
-                                    <select class="form-select" id="yearLevel" name="yearLevel">
-                                        <option value="">Select Year</option>
-                                        <option value="1">1st Year</option>
-                                        <option value="2">2nd Year</option>
-                                        <option value="3">3rd Year</option>
-                                        <option value="4">4th Year</option>
-                                        <option value="5">5th Year</option>
-                                        <option value="graduate">Graduate</option>
-                                    </select>
+                                    <label class="form-label">Specialization</label>
+                                    <input type="text" class="form-input" id="specialization" name="specialization" placeholder="e.g., Clinical Psychology, Counseling Psychology">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Years of Experience</label>
+                                    <input type="number" class="form-input" id="experience" name="experience" min="0" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Verification Status</label>
+                                    <div class="verification-status">
+                                        <span id="verificationStatus" class="status-badge">Not Verified</span>
+                                        <small class="verification-note">Contact admin for verification</small>
+                                    </div>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- Emergency Contact -->
-                        <div class="profile-section">
-                            <h3><i class="fas fa-phone-alt"></i> Emergency Contact</h3>
-                            <form id="emergencyContactForm" class="profile-form">
-                                <div class="form-group">
-                                    <label class="form-label">Emergency Contact Name</label>
-                                    <input type="text" class="form-input" id="emergencyContactName" name="emergencyContactName">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Emergency Contact Phone</label>
-                                    <input type="tel" class="form-input" id="emergencyContactPhone" name="emergencyContactPhone">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Relationship</label>
-                                    <input type="text" class="form-input" id="emergencyContactRelationship" name="emergencyContactRelationship">
-                                </div>
-                            </form>
-                        </div>
 
-                        <!-- Mental Health Preferences (Student Only) -->
-                        <div class="profile-section" id="mentalHealthSection" style="display: none;">
-                            <h3><i class="fas fa-brain"></i> Mental Health Preferences</h3>
-                            <form id="mentalHealthForm" class="profile-form">
-                                <div class="form-group">
-                                    <label class="form-label">Preferred Communication Style</label>
-                                    <select class="form-select" id="communicationStyle" name="communicationStyle">
-                                        <option value="">Select Preference</option>
-                                        <option value="direct">Direct and straightforward</option>
-                                        <option value="gentle">Gentle and supportive</option>
-                                        <option value="professional">Professional and clinical</option>
-                                        <option value="casual">Casual and friendly</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Session Frequency Preference</label>
-                                    <select class="form-select" id="sessionFrequency" name="sessionFrequency">
-                                        <option value="">Select Frequency</option>
-                                        <option value="weekly">Weekly</option>
-                                        <option value="biweekly">Every 2 weeks</option>
-                                        <option value="monthly">Monthly</option>
-                                        <option value="as-needed">As needed</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Preferred Session Time</label>
-                                    <select class="form-select" id="preferredTime" name="preferredTime">
-                                        <option value="">Select Time</option>
-                                        <option value="morning">Morning (8 AM - 12 PM)</option>
-                                        <option value="afternoon">Afternoon (12 PM - 5 PM)</option>
-                                        <option value="evening">Evening (5 PM - 9 PM)</option>
-                                        <option value="flexible">Flexible</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Special Accommodations</label>
-                                    <textarea class="form-textarea" id="specialAccommodations" name="specialAccommodations" rows="3"></textarea>
-                                </div>
-                            </form>
-                        </div>
+
 
                         <!-- Profile Actions -->
                         <div class="profile-actions">
@@ -853,10 +1006,11 @@
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
-    <script src="scripts/auth.js"></script>
-    <script src="scripts/config.js"></script>
-    <script src="scripts/user-profile.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
-    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/auth.js?v=2"></script>
+    <script src="scripts/config.js?v=2"></script>
+    <script src="scripts/user-profile.js?v=2"></script>
+    <script src="scripts/notifications.js?v=2"></script>
+    <script src="scripts/mobile-nav.js?v=2"></script>
+    <script src="scripts/call-notifications.js?v=2"></script>
 </body>
 </html>

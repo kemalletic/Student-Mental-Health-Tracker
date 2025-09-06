@@ -15,9 +15,7 @@
         .review-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
         
         .assessment-summary {
@@ -88,6 +86,11 @@
             box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
         }
         
+        .risk-no_risk { 
+            background: linear-gradient(135deg, #68d391, #48bb78); 
+            color: white; 
+            font-weight: 600;
+        }
         .risk-low { 
             background: linear-gradient(135deg, #48bb78, #38a169); 
             color: white; 
@@ -347,6 +350,18 @@
             color: #333;
         }
         
+        .required {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        
         .form-control {
             width: 100%;
             padding: 12px;
@@ -381,6 +396,10 @@
             transition: all 0.3s;
             text-align: center;
             min-width: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
         }
         
         .risk-option:hover {
@@ -755,10 +774,6 @@
                             </div>
                         </div>
                         
-                        <div class="risk-score-display">
-                            <div class="risk-score-value" id="riskScore">0</div>
-                            <div class="risk-score-label">Risk Score (0-100)</div>
-                        </div>
                     </div>
 
                     <!-- Student Answers -->
@@ -781,8 +796,9 @@
                         
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Overall Risk Level:</label>
-                                <div class="risk-level-selector">
+                                <label>Overall Risk Level: <span class="required">*</span></label>
+                                <div id="risk-level-selector" class="risk-level-selector">
+                                    <div class="risk-option" data-risk="no_risk" onclick="selectRiskLevel(this, 'no_risk')">No Risk</div>
                                     <div class="risk-option" data-risk="low" onclick="selectRiskLevel(this, 'low')">Low</div>
                                     <div class="risk-option" data-risk="moderate" onclick="selectRiskLevel(this, 'moderate')">Moderate</div>
                                     <div class="risk-option" data-risk="high" onclick="selectRiskLevel(this, 'high')">High</div>
@@ -791,8 +807,8 @@
                             </div>
                             
                             <div class="form-group">
-                                <label>Action Required:</label>
-                                <div class="action-required-selector">
+                                <label>Action Required: <span class="required">*</span></label>
+                                <div id="action-required-selector" class="action-required-selector">
                                     <div class="action-option" data-action="none" onclick="selectAction(this, 'none')">None</div>
                                     <div class="action-option" data-action="schedule_meeting" onclick="selectAction(this, 'schedule_meeting')">Schedule Meeting</div>
                                     <div class="action-option" data-action="immediate_call" onclick="selectAction(this, 'immediate_call')">Immediate Call</div>
@@ -809,7 +825,7 @@
                         </div>
                         
                         <div class="form-group">
-                            <label>Clinical Notes:</label>
+                            <label>Clinical Notes: <span class="required">*</span></label>
                             <textarea id="clinicalNotes" class="form-control" rows="4" placeholder="Enter your clinical observations and recommendations..."></textarea>
                         </div>
                         
@@ -850,7 +866,6 @@
     <script src="scripts/auth.js"></script>
     <script src="scripts/notifications.js"></script>
     <script src="scripts/review-assessment.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
     <script src="scripts/mobile-nav.js"></script>
     
     <script>
@@ -1060,6 +1075,7 @@
         }
     }
     </script>
+    <script src="scripts/call-notifications.js"></script>
 </body>
 </html>
 

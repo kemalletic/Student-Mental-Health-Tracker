@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/dashboard.css">
     <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -25,6 +26,7 @@
             padding: 2rem !important;
             border-radius: 1rem !important;
             margin-bottom: 2rem !important;
+            animation: slideInFromTop 0.8s ease-out !important;
         }
         .dashboard-card {
             background: white !important;
@@ -95,14 +97,653 @@
             padding: 1rem;
             font-style: italic;
         }
+
+        /* New Dashboard Styles */
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .welcome-text p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .mental-health-score {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-circle {
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .score-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .score-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .score-trend i {
+            color: #10b981;
+        }
+
+        .score-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            grid-auto-rows: minmax(120px, auto);
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Card Grid Positioning - Reorganized Layout */
+        .progress-chart {
+            grid-column: 1 / 8;
+            grid-row: 1 / 2;
+        }
+
+        .risk-distribution {
+            grid-column: 8 / 13;
+            grid-row: 1 / 2;
+        }
+
+        .recent-assessments {
+            grid-column: 1 / 7;
+            grid-row: 2 / 3;
+            height: 100%;
+        }
+
+        .upcoming-appointments {
+            grid-column: 7 / 13;
+            grid-row: 2 / 3;
+            height: 100%;
+        }
+
+        .psychologist-info {
+            grid-column: 1 / 7;
+            grid-row: 3 / 4;
+            height: 100%;
+        }
+
+        .resources {
+            grid-column: 7 / 13;
+            grid-row: 3 / 4;
+        }
+
+        .card-header {
+            padding: 0.75rem 1rem 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f7fafc;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4a5568;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: #edf2f7;
+            color: #2d3748;
+        }
+
+        .progress-chart-container {
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .chart-placeholder {
+            text-align: center;
+            color: #718096;
+        }
+
+        .chart-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .risk-distribution-content {
+            padding: 1rem;
+        }
+
+        .risk-levels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .risk-item {
+            text-align: center;
+            padding: 1rem 0.5rem;
+            border-radius: 0.75rem;
+            background: #f7fafc;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .risk-item.no-risk { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .risk-item.low { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        .risk-item.moderate { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .risk-item.high { background: linear-gradient(135deg, #fed7d7, #feb2b2); }
+        .risk-item.critical { background: linear-gradient(135deg, #fecaca, #fca5a5); }
+
+        .risk-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            line-height: 1;
+        }
+
+        .risk-label {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .assessment-list {
+            padding: 0.75rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .assessment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+            min-height: 60px;
+        }
+
+        .assessment-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .assessment-info {
+            flex: 1;
+        }
+
+        .assessment-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .assessment-psychologist {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .assessment-due {
+            font-size: 0.875rem;
+            color: #e53e3e;
+            font-weight: 600;
+        }
+
+        .assessment-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .assessment-status.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .assessment-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .completed-badge {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .psychologist-content {
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .psychologist-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .psychologist-details h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .psychologist-details p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .psychologist-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-small.primary {
+            background: #667eea;
+            color: white;
+            border: none;
+        }
+
+        .btn-small.secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-1px);
+        }
+
+        .appointments-list {
+            padding: 1rem;
+        }
+
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: #f8f9fa;
+        }
+
+        .appointment-info h4 {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .appointment-date {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .appointment-location {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+
+        .appointment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .appointment-status.scheduled {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .appointment-status.confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .appointment-status.completed {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .appointment-status.cancelled {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .appointment-status.no_show {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .no-appointments {
+            text-align: center;
+            color: #718096;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .resource-links {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 0.75rem;
+            text-decoration: none;
+            color: #2d3748;
+            transition: all 0.2s ease;
+        }
+
+        .resource-link:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .resource-link i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .resource-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .resource-desc {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .loading {
+            text-align: center;
+            color: #718096;
+            padding: 2rem;
+        }
+
+        .error {
+            text-align: center;
+            color: #e53e3e;
+            padding: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .progress-chart {
+                grid-column: 1 / 13;
+                grid-row: 1 / 2;
+            }
+
+            .risk-distribution {
+                grid-column: 1 / 7;
+                grid-row: 2 / 3;
+            }
+
+            .recent-assessments {
+                grid-column: 7 / 13;
+                grid-row: 2 / 3;
+            }
+
+            .upcoming-appointments {
+                grid-column: 1 / 7;
+                grid-row: 3 / 4;
+            }
+
+            .psychologist-info {
+                grid-column: 7 / 13;
+                grid-row: 3 / 4;
+            }
+
+            .resources {
+                grid-column: 1 / 13;
+                grid-row: 4 / 5;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .mental-health-score {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .progress-chart,
+            .risk-distribution,
+            .recent-assessments,
+            .psychologist-info,
+            .upcoming-appointments,
+            .resources {
+                grid-column: 1 / 13;
+                grid-row: auto;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Mobile Navigation Toggle for Sidebar -->
-        <button class="dashboard-mobile-nav" aria-label="Toggle sidebar menu">
-            <i class="fas fa-bars"></i>
-        </button>
 
         <!-- Navigation -->
         <nav class="dashboard-nav">
@@ -122,24 +763,9 @@
                     </a>
                 </li>
                 <li>
-                    
-                </li>
-                <li>
-                    <a href="appointments.html">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Appointments</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="resources.html">
-                        <i class="fas fa-book"></i>
-                        <span>Resources</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="progress.html">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Progress</span>
+                    <a href="take-assessment.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -155,9 +781,33 @@
                     </a>
                 </li>
                 <li>
+                    <a href="appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="progress.html">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Progress</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
                     </a>
                 </li>
             </ul>
@@ -169,6 +819,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -214,30 +868,9 @@
                     </a>
                 </li>
                 <li>
-                    
-                </li>
-                <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="appointments.html">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Appointments</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="resources.html">
-                        <i class="fas fa-book"></i>
-                        <span>Resources</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="progress.html">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Progress</span>
+                    <a href="take-assessment.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -253,9 +886,33 @@
                     </a>
                 </li>
                 <li>
+                    <a href="appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="progress.html">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Progress</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
                     </a>
                 </li>
             </ul>
@@ -267,6 +924,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -280,105 +941,271 @@
             </div>
         </div>
 
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <div class="no-notifications">Loading notifications...</div>
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">&times;</button>
+            </div>
+            <div id="mobileNotificationsList">
+                <div class="no-notifications">Loading notifications...</div>
+            </div>
+        </div>
+
         <!-- Main Content -->
         <main class="dashboard-content">
+            <!-- Welcome Section with Mental Health Score -->
             <div class="welcome-section">
-                <h1>Welcome back, <span id="welcomeName">Student</span>!</h1>
-                <p>How are you feeling today?</p>
+                <div class="welcome-content">
+                    <div class="welcome-text">
+                        <h1>Welcome back, <span id="welcomeName">Student</span>!</h1>
+                        <p id="welcomeMessage">How are you feeling today?</p>
+                    </div>
+                    <div class="mental-health-score" id="mentalHealthScore">
+                        <div class="score-circle">
+                            <div class="score-value" id="overallScore">--</div>
+                            <div class="score-label">Mental Health Score</div>
+                        </div>
+                        <div class="score-details">
+                            <div class="score-trend" id="scoreTrend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Improving</span>
+                            </div>
+                            <div class="score-description" id="scoreDescription">Based on your recent assessments</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Quick Stats Overview -->
+            <div class="stats-overview" id="statsOverview">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalAssessments">0</div>
+                        <div class="stat-label">Assessments Completed</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="reviewedAssessments">0</div>
+                        <div class="stat-label">Reviewed by Psychologist</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="upcomingAppointments">0</div>
+                        <div class="stat-label">Upcoming Appointments</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="improvementRate">0%</div>
+                        <div class="stat-label">Improvement Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
             <div class="quick-actions">
-                <button class="action-btn" id="viewAssessmentsBtn">
+                <button class="action-btn primary" id="viewAssessmentsBtn">
                     <i class="fas fa-clipboard-list"></i>
-                    View Assessments
+                    Take Assessment
                 </button>
-                <button class="action-btn">
+                <button class="action-btn secondary" onclick="window.location.href='appointments.html'">
                     <i class="fas fa-calendar-check"></i>
-                    Schedule Session
+                    See Booked Sessions
+                </button>
+                <button class="action-btn secondary" onclick="window.location.href='chat.html'">
+                    <i class="fas fa-comments"></i>
+                    Chat with Psychologist
+                </button>
+                <button class="action-btn secondary" onclick="window.location.href='progress.html'">
+                    <i class="fas fa-chart-line"></i>
+                    View Progress
                 </button>
             </div>
 
+            <!-- Main Dashboard Grid -->
             <div class="dashboard-grid">
-                <div class="dashboard-card mood-tracker">
-                    <h2>Mood Tracker</h2>
-                    <div class="mood-chart">
-                        <!-- Mood chart will be implemented with JavaScript -->
-                        <p>Track your daily mood and emotional state</p>
+                <!-- Mental Health Progress Chart -->
+                <div class="dashboard-card progress-chart">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Mental Health Progress</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='progress.html'" title="View Full Progress">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="progress-chart-container" id="progressChart">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-line"></i>
+                            <p>Loading your progress data...</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="dashboard-card recent-activities">
-                    <h2>Recent Activities</h2>
-                    <ul class="activity-list">
-                        <li>
-                            <i class="fas fa-check-circle"></i>
-                            Completed daily check-in
-                        </li>
-                        <li>
-                            <i class="fas fa-book"></i>
-                            Read mental health resources
-                        </li>
-                        <li>
-                            <i class="fas fa-comment"></i>
-                            Messaged your counselor
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="dashboard-card resources">
-                    <h2>Quick Resources</h2>
-                    <div class="resource-links" style="display: flex; flex-direction: row; overflow-x: auto; gap: 1.2rem; padding-bottom: 0.5rem;">
-                        <a href="https://www.mind.org.uk/information-support/types-of-mental-health-problems/" target="_blank" class="resource-link" style="min-width:220px; max-width:260px; background:#f7fafd; border-radius:10px; padding:1.2rem; box-shadow:0 2px 8px rgba(58,134,255,0.04); text-decoration:none; color:#2a3b4c; display: flex; align-items: center; gap: 1rem;">
-                            <i class="fas fa-book-open fa-2x" style="color:#3a86ff;"></i>
-                            <div>
-                                <div style="font-weight:600;">Self-Help Guides</div>
-                                <div style="font-size:0.97rem; color:#555;">Tips for managing stress, anxiety, and more</div>
+                <!-- Risk Level Distribution -->
+                <div class="dashboard-card risk-distribution">
+                    <div class="card-header">
+                        <h2><i class="fas fa-shield-alt"></i> Risk Level Overview</h2>
+                    </div>
+                    <div class="risk-distribution-content" id="riskDistribution">
+                        <div class="risk-levels">
+                            <div class="risk-item no-risk">
+                                <div class="risk-count" id="noRiskCount">0</div>
+                                <div class="risk-label">No Risk</div>
                             </div>
-                        </a>
-                        <a href="https://www.opencounseling.com/hotlines/ba" target="_blank" class="resource-link" style="min-width:220px; max-width:260px; background:#f7fafd; border-radius:10px; padding:1.2rem; box-shadow:0 2px 8px rgba(58,134,255,0.04); text-decoration:none; color:#2a3b4c; display: flex; align-items: center; gap: 1rem;">
-                            <i class="fas fa-phone-alt fa-2x" style="color:#e67e22;"></i>
-                            <div>
-                                <div style="font-weight:600;">Emergency Contacts</div>
-                                <div style="font-size:0.97rem; color:#555;">Get help in a crisis or emergency</div>
+                            <div class="risk-item low">
+                                <div class="risk-count" id="lowRiskCount">0</div>
+                                <div class="risk-label">Low Risk</div>
                             </div>
-                        </a>
-                        <a href="https://www.youtube.com/watch?v=inpok4MKVLM" target="_blank" class="resource-link" style="min-width:220px; max-width:260px; background:#f7fafd; border-radius:10px; padding:1.2rem; box-shadow:0 2px 8px rgba(58,134,255,0.04); text-decoration:none; color:#2a3b4c; display: flex; align-items: center; gap: 1rem;">
-                            <i class="fas fa-headphones-alt fa-2x" style="color:#27ae60;"></i>
-                            <div>
-                                <div style="font-weight:600;">Guided Meditation</div>
-                                <div style="font-size:0.97rem; color:#555;">Relax with a 10-minute meditation</div>
+                            <div class="risk-item moderate">
+                                <div class="risk-count" id="moderateRiskCount">0</div>
+                                <div class="risk-label">Moderate</div>
                             </div>
-                        </a>
-                        <a href="https://www.moodtools.org/downloads/Mood%20Chart.pdf" target="_blank" class="resource-link" style="min-width:220px; max-width:260px; background:#f7fafd; border-radius:10px; padding:1.2rem; box-shadow:0 2px 8px rgba(58,134,255,0.04); text-decoration:none; color:#2a3b4c; display: flex; align-items: center; gap: 1rem;">
-                            <i class="fas fa-file-download fa-2x" style="color:#3a86ff;"></i>
-                            <div>
-                                <div style="font-weight:600;">Mood Tracker PDF</div>
-                                <div style="font-size:0.97rem; color:#555;">Download and track your mood</div>
+                            <div class="risk-item high">
+                                <div class="risk-count" id="highRiskCount">0</div>
+                                <div class="risk-label">High Risk</div>
                             </div>
-                        </a>
+                            <div class="risk-item critical">
+                                <div class="risk-count" id="criticalRiskCount">0</div>
+                                <div class="risk-label">Critical</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="dashboard-card assessments">
-                    <h2>Pending Assessments</h2>
-                    <div class="assessment-list" id="assessmentList">
+
+                <!-- Recent Assessments -->
+                <div class="dashboard-card recent-assessments">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Recent Assessments</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='take-assessment.html'" title="Take New Assessment">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="assessment-list" id="recentAssessmentList">
                         <div class="loading">Loading assessments...</div>
                     </div>
-                    <div class="assessment-actions">
-                        <button class="action-btn small" onclick="window.open('student-dashboard.html', '_self')">
-                            <i class="fas fa-eye"></i>
-                            View All
-                        </button>
+                </div>
+
+                <!-- Psychologist Information -->
+                <div class="dashboard-card psychologist-info">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user-md"></i> Your Psychologist</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='my-psychologist.html'" title="View Full Profile">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="psychologist-content" id="psychologistContent">
+                        <div class="psychologist-avatar">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="psychologist-details">
+                            <h3 id="psychologistName">Loading...</h3>
+                            <p id="psychologistSpecialty">Mental Health Professional</p>
+                            <div class="psychologist-actions">
+                                <button class="btn-small primary" onclick="window.location.href='chat.html'">
+                                    <i class="fas fa-comment"></i>
+                                    Chat
+                                </button>
+                                <button class="btn-small secondary" onclick="window.location.href='appointments.html'">
+                                    <i class="fas fa-calendar"></i>
+                                    See Booked Sessions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div class="dashboard-card upcoming-appointments">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='appointments.html'" title="View All Appointments">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="appointments-list" id="upcomingAppointmentsList">
+                        <div class="loading">Loading appointments...</div>
+                    </div>
+                </div>
+
+                <!-- Quick Resources -->
+                <div class="dashboard-card resources">
+                    <div class="card-header">
+                        <h2><i class="fas fa-book"></i> Quick Resources</h2>
+                    </div>
+                    <div class="resource-links">
+                        <a href="https://www.mind.org.uk/information-support/types-of-mental-health-problems/" target="_blank" class="resource-link">
+                            <i class="fas fa-book-open"></i>
+                            <div>
+                                <div class="resource-title">Self-Help Guides</div>
+                                <div class="resource-desc">Tips for managing stress and anxiety</div>
+                            </div>
+                        </a>
+                        <a href="https://www.opencounseling.com/hotlines/ba" target="_blank" class="resource-link">
+                            <i class="fas fa-phone-alt"></i>
+                            <div>
+                                <div class="resource-title">Emergency Contacts</div>
+                                <div class="resource-desc">Get help in a crisis</div>
+                            </div>
+                        </a>
+                        <a href="https://www.youtube.com/watch?v=inpok4MKVLM" target="_blank" class="resource-link">
+                            <i class="fas fa-headphones-alt"></i>
+                            <div>
+                                <div class="resource-title">Guided Meditation</div>
+                                <div class="resource-desc">10-minute relaxation session</div>
+                            </div>
+                        </a>
+                        <a href="https://www.moodtools.org/downloads/Mood%20Chart.pdf" target="_blank" class="resource-link">
+                            <i class="fas fa-file-download"></i>
+                            <div>
+                                <div class="resource-title">Mood Tracker</div>
+                                <div class="resource-desc">Download mood tracking PDF</div>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/student-dashboard.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
     <script>
         console.log('Student dashboard HTML loaded');
         console.log('Dashboard content element:', document.querySelector('.dashboard-content'));

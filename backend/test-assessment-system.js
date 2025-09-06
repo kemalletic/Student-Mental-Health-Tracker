@@ -36,9 +36,6 @@ async function testAssessmentSystem() {
             type: 'scale',
             questionText: 'Test question?',
             order: 1,
-            scaleMin: 1,
-            scaleMax: 5,
-            riskWeight: 2
         });
         console.log('✓ Question model working');
         

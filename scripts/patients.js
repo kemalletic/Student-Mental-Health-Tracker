@@ -41,32 +41,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Mobile navigation functionality
-    const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
-    const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
-    const mobileNavMenu = document.querySelector('.mobile-nav-menu');
-    const mobileNavClose = document.querySelector('.mobile-nav-close');
+    // Mobile navigation functionality - handled by mobile-nav.js
     
-    if (mobileNavToggle) {
-        mobileNavToggle.addEventListener('click', function() {
-            mobileNavOverlay.classList.add('active');
-            mobileNavMenu.classList.add('active');
-        });
-    }
+    // Mobile navigation close functionality - handled by mobile-nav.js
     
-    if (mobileNavClose) {
-        mobileNavClose.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('active');
-            mobileNavMenu.classList.remove('active');
-        });
-    }
-    
-    if (mobileNavOverlay) {
-        mobileNavOverlay.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('active');
-            mobileNavMenu.classList.remove('active');
-        });
-    }
+    // Mobile navigation overlay functionality - handled by mobile-nav.js
     
     // Load notifications
     loadNotifications();

@@ -13,60 +13,11 @@
     <style>
         /* Create Assessment Page Specific Styles */
         .create-assessment-container {
-            padding: 2rem;
             max-width: 1400px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
         
-        .create-assessment-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 24px;
-            padding: 3rem 2rem;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .create-assessment-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            opacity: 0.3;
-        }
-        
-        .create-assessment-header h1 {
-            margin: 0 0 1rem 0;
-            font-size: 2.8rem;
-            font-weight: 700;
-            position: relative;
-            z-index: 1;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-        }
-        
-        .create-assessment-header p {
-            margin: 0;
-            font-size: 1.3rem;
-            line-height: 1.6;
-            opacity: 0.95;
-            position: relative;
-            z-index: 1;
-            font-weight: 300;
-            max-width: 600px;
-            margin: 0 auto;
-        }
         
         .assessment-form {
             background: white;
@@ -342,6 +293,76 @@
             color: #6c757d;
             font-weight: 600;
             text-align: center;
+        }
+
+        /* Multiple Choice Options Styling */
+        .multiple-choice-fields {
+            margin-top: 1rem;
+        }
+
+        .option-help {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .option-item {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .option-item .form-control {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .remove-option {
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+        }
+
+        .remove-option:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            transform: scale(1.05);
+        }
+
+        .add-option-btn {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .add-option-btn:hover {
+            background: linear-gradient(135deg, #5a6268, #495057);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
         }
         
         .risk-settings {
@@ -1021,12 +1042,60 @@
                 </a>
             </div>
             <ul class="nav-links">
-                <li><a href="psychologist-dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
-                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
-                <li class="active"><a href="#create-assessment"><i class="fas fa-clipboard-list"></i><span>Create Assessment</span></a></li>
-                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
-                <li><a href="chat.html"><i class="fas fa-comments"></i><span>Chat</span></a></li>
-                <li><a href="user-profile.html"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
             </ul>
             <div class="user-section">
                 <div class="user-profile">
@@ -1079,13 +1148,66 @@
             </div>
             
             <ul class="mobile-nav-links">
-                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
-                <li><a href="psychologist-dashboard.html"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
-                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
-                <li class="active"><a href="#"><i class="fas fa-clipboard-list"></i><span>Create Assessment</span></a></li>
-                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
-                <li><a href="chat.html"><i class="fas fa-comments"></i><span>Chat</span></a></li>
-                <li><a href="external-video-call.html"><i class="fas fa-video"></i><span>Video Calls</span></a></li>
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -1126,10 +1248,10 @@
         </div>
 
         <!-- Main Content -->
-        <main class="main-content">
+        <main class="dashboard-content">
             <div class="create-assessment-container">
-                <div class="create-assessment-header">
-                    <h1><i class="fas fa-clipboard-list"></i> Create Assessment</h1>
+                <div class="welcome-section">
+                    <h1>Create Assessment</h1>
                     <p>Design comprehensive mental health assessments for your patients</p>
                 </div>
 
@@ -1203,8 +1325,8 @@
     <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
     <script src="scripts/notifications.js"></script>
     <script src="scripts/create-assessment.js"></script>
+    <script src="scripts/call-notifications.js"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/dashboard.css">
     <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -903,10 +904,6 @@
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- Mobile Navigation Toggle for Sidebar -->
-        <button class="dashboard-mobile-nav" aria-label="Toggle sidebar menu">
-            <i class="fas fa-bars"></i>
-        </button>
 
         <!-- Navigation -->
         <nav class="dashboard-nav">
@@ -926,8 +923,8 @@
                 </li>
                 <li class="active">
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -960,6 +957,18 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="user-section">
@@ -969,6 +978,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -1009,8 +1022,8 @@
                 </li>
                 <li class="active">
                     <a href="take-assessment.html">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Assessments</span>
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Take Assessment</span>
                     </a>
                 </li>
                 <li>
@@ -1043,6 +1056,18 @@
                         <span>Profile</span>
                     </a>
                 </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Call</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="resources.html">
+                        <i class="fas fa-book"></i>
+                        <span>Resources</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -1052,6 +1077,10 @@
                         <p class="user-role">Student</p>
                     </div>
                     <div class="user-actions">
+                        <div class="notification-bell" id="mobileNotificationBell">
+                            <i class="fas fa-bell"></i>
+                            <div class="notification-badge" id="mobileNotificationBadge" style="display: none;">0</div>
+                        </div>
                         <button class="profile-btn" onclick="window.location.href='user-profile.html'">
                             <i class="fas fa-user"></i>
                             <span>Profile</span>
@@ -1062,6 +1091,28 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <div class="no-notifications">Loading notifications...</div>
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">&times;</button>
+            </div>
+            <div id="mobileNotificationsList">
+                <div class="no-notifications">Loading notifications...</div>
             </div>
         </div>
 
@@ -1128,9 +1179,11 @@
         </main>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/take-assessment.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
 </body>
 </html>

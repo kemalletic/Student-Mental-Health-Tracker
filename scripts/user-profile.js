@@ -36,10 +36,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Set up event listeners
     setupEventListeners();
     
-    // Load user info and notifications for navbar
+    // Load user info for navbar
     loadUserInfo();
-    loadNotifications();
-    setupNotificationListeners();
+    // Notification system is handled by scripts/notifications.js
 });
 
 // Initialize DOM elements
@@ -53,11 +52,8 @@ function initializeDOMElements() {
     // Initialize form elements
     personalInfoForm = document.getElementById('personalInfoForm');
     academicInfoForm = document.getElementById('academicInfoForm');
-    emergencyContactForm = document.getElementById('emergencyContactForm');
-    mentalHealthForm = document.getElementById('mentalHealthForm');
     
     // Initialize student-specific elements
-    mentalHealthSection = document.getElementById('mentalHealthSection');
     studentQuickActions = document.getElementById('studentQuickActions');
     
     console.log('DOM elements initialized:', {
@@ -65,15 +61,12 @@ function initializeDOMElements() {
         saveProfileBtn: !!saveProfileBtn,
         cancelEditBtn: !!cancelEditBtn,
         messageDiv: !!messageDiv,
-        mentalHealthSection: !!mentalHealthSection,
         studentQuickActions: !!studentQuickActions
     });
     
     // Check if all required elements exist
     const requiredElements = [
-        'firstName', 'lastName', 'email', 'phone', 'dateOfBirth', 'gender',
-        'institution', 'studentId', 'fieldOfStudy', 'yearLevel',
-        'emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelationship'
+        'firstName', 'lastName', 'email', 'institution', 'studentId'
     ];
     
     const missingElements = requiredElements.filter(id => !document.getElementById(id));
@@ -99,6 +92,12 @@ function checkAuthentication() {
         currentUser = JSON.parse(storedUser);
         console.log('Current user parsed:', currentUser);
         console.log('User role:', currentUser.role);
+        
+        // Show/hide Review Assessments button based on user role
+        toggleReviewAssessmentsButton();
+        
+        // Update user role display
+        updateUserRoleDisplay();
     } catch (error) {
         console.error('Error parsing user data:', error);
         showMessage('Error loading user data', 'error');
@@ -106,6 +105,199 @@ function checkAuthentication() {
             window.location.href = 'login.html';
         }, 2000);
     }
+}
+
+// Toggle navigation and profile content based on user role
+function toggleReviewAssessmentsButton() {
+    const studentNav = document.getElementById('studentNav');
+    const psychologistNav = document.getElementById('psychologistNav');
+    const adminNav = document.getElementById('adminNav');
+    const studentMobileNav = document.getElementById('studentMobileNav');
+    const psychologistMobileNav = document.getElementById('psychologistMobileNav');
+    const adminMobileNav = document.getElementById('adminMobileNav');
+    
+    if (currentUser && currentUser.role === 'psychologist') {
+        // Show psychologist navigation
+        if (studentNav) studentNav.style.display = 'none';
+        if (psychologistNav) psychologistNav.style.display = 'block';
+        if (adminNav) adminNav.style.display = 'none';
+        if (studentMobileNav) studentMobileNav.style.display = 'none';
+        if (psychologistMobileNav) psychologistMobileNav.style.display = 'block';
+        if (adminMobileNav) adminMobileNav.style.display = 'none';
+        console.log('Psychologist navigation shown');
+        
+        // Show psychologist profile content
+        showPsychologistProfile();
+    } else if (currentUser && currentUser.role === 'admin') {
+        // Show admin navigation
+        if (studentNav) studentNav.style.display = 'none';
+        if (psychologistNav) psychologistNav.style.display = 'none';
+        if (adminNav) adminNav.style.display = 'block';
+        if (studentMobileNav) studentMobileNav.style.display = 'none';
+        if (psychologistMobileNav) psychologistMobileNav.style.display = 'none';
+        if (adminMobileNav) adminMobileNav.style.display = 'block';
+        console.log('Admin navigation shown - User role:', currentUser.role);
+        
+        // Show admin profile content
+        showAdminProfile();
+    } else {
+        // Show student navigation
+        if (studentNav) studentNav.style.display = 'block';
+        if (psychologistNav) psychologistNav.style.display = 'none';
+        if (adminNav) adminNav.style.display = 'none';
+        if (studentMobileNav) studentMobileNav.style.display = 'block';
+        if (psychologistMobileNav) psychologistMobileNav.style.display = 'none';
+        if (adminMobileNav) adminMobileNav.style.display = 'none';
+        console.log('Student navigation shown');
+        
+        // Show student profile content
+        showStudentProfile();
+    }
+}
+
+// Update user role display based on actual user role
+function updateUserRoleDisplay() {
+    const userRoleElement = document.getElementById('userRole');
+    if (userRoleElement && currentUser) {
+        let roleText = 'Student';
+        if (currentUser.role === 'psychologist') {
+            roleText = 'Psychologist';
+        } else if (currentUser.role === 'admin') {
+            roleText = 'Administrator';
+        }
+        userRoleElement.textContent = roleText;
+        console.log('User role display updated to:', roleText);
+    }
+}
+
+// Show psychologist-specific profile content
+function showPsychologistProfile() {
+    // Update page title and subtitle
+    const profileTitle = document.getElementById('profileTitle');
+    const profileSubtitle = document.getElementById('profileSubtitle');
+    if (profileTitle) profileTitle.textContent = 'Psychologist Profile';
+    if (profileSubtitle) profileSubtitle.textContent = 'Manage your professional information and practice settings';
+    
+    // Show psychologist quick actions
+    const psychologistQuickActions = document.getElementById('psychologistQuickActions');
+    const studentQuickActions = document.getElementById('studentQuickActions');
+    const adminQuickActions = document.getElementById('adminQuickActions');
+    if (psychologistQuickActions) psychologistQuickActions.style.display = 'block';
+    if (studentQuickActions) studentQuickActions.style.display = 'none';
+    if (adminQuickActions) adminQuickActions.style.display = 'none';
+    
+    // Show psychologist-specific sections
+    const professionalInfoSection = document.getElementById('professionalInfoSection');
+    const practicePreferencesSection = document.getElementById('practicePreferencesSection');
+    const academicInfoSection = document.getElementById('academicInfoSection');
+    const mentalHealthSection = document.getElementById('mentalHealthSection');
+    
+    if (professionalInfoSection) professionalInfoSection.style.display = 'block';
+    if (practicePreferencesSection) practicePreferencesSection.style.display = 'block';
+    if (academicInfoSection) academicInfoSection.style.display = 'none';
+    if (mentalHealthSection) mentalHealthSection.style.display = 'none';
+    
+    // Show bell button and profile button above name for psychologist users
+    const notificationBell = document.getElementById('notificationBell');
+    const mobileNotificationBell = document.getElementById('mobileNotificationBell');
+    const profileBtnAbove = document.getElementById('desktopProfileBtn');
+    const mobileProfileBtnAbove = document.getElementById('mobileProfileBtn');
+    
+    if (notificationBell) notificationBell.style.display = 'block';
+    if (mobileNotificationBell) mobileNotificationBell.style.display = 'block';
+    if (profileBtnAbove) profileBtnAbove.style.display = 'block';
+    if (mobileProfileBtnAbove) mobileProfileBtnAbove.style.display = 'block';
+    
+    console.log('Psychologist profile content shown');
+}
+
+// Show student-specific profile content
+function showStudentProfile() {
+    // Update page title and subtitle
+    const profileTitle = document.getElementById('profileTitle');
+    const profileSubtitle = document.getElementById('profileSubtitle');
+    if (profileTitle) profileTitle.textContent = 'Student Profile';
+    if (profileSubtitle) profileSubtitle.textContent = 'Manage your personal information and academic settings';
+    
+    // Show student quick actions
+    const studentQuickActions = document.getElementById('studentQuickActions');
+    const psychologistQuickActions = document.getElementById('psychologistQuickActions');
+    const adminQuickActions = document.getElementById('adminQuickActions');
+    if (studentQuickActions) studentQuickActions.style.display = 'block';
+    if (psychologistQuickActions) psychologistQuickActions.style.display = 'none';
+    if (adminQuickActions) adminQuickActions.style.display = 'none';
+    
+    // Show student-specific sections
+    const academicInfoSection = document.getElementById('academicInfoSection');
+    const mentalHealthSection = document.getElementById('mentalHealthSection');
+    const professionalInfoSection = document.getElementById('professionalInfoSection');
+    const practicePreferencesSection = document.getElementById('practicePreferencesSection');
+    
+    if (academicInfoSection) academicInfoSection.style.display = 'block';
+    if (mentalHealthSection) mentalHealthSection.style.display = 'block';
+    if (professionalInfoSection) professionalInfoSection.style.display = 'none';
+    if (practicePreferencesSection) practicePreferencesSection.style.display = 'none';
+    
+    // Show bell button and profile button above name for student users
+    const notificationBell = document.getElementById('notificationBell');
+    const mobileNotificationBell = document.getElementById('mobileNotificationBell');
+    const profileBtnAbove = document.getElementById('desktopProfileBtn');
+    const mobileProfileBtnAbove = document.getElementById('mobileProfileBtn');
+    
+    if (notificationBell) notificationBell.style.display = 'block';
+    if (mobileNotificationBell) mobileNotificationBell.style.display = 'block';
+    if (profileBtnAbove) profileBtnAbove.style.display = 'block';
+    if (mobileProfileBtnAbove) mobileProfileBtnAbove.style.display = 'block';
+    
+    console.log('Student profile content shown');
+}
+
+// Show admin-specific profile content
+function showAdminProfile() {
+    // Update page title and subtitle
+    const profileTitle = document.getElementById('profileTitle');
+    const profileSubtitle = document.getElementById('profileSubtitle');
+    if (profileTitle) profileTitle.textContent = 'Admin Profile';
+    if (profileSubtitle) profileSubtitle.textContent = 'Manage your administrative account and system settings';
+    
+    // Show admin quick actions
+    const studentQuickActions = document.getElementById('studentQuickActions');
+    const psychologistQuickActions = document.getElementById('psychologistQuickActions');
+    const adminQuickActions = document.getElementById('adminQuickActions');
+    if (studentQuickActions) studentQuickActions.style.display = 'none';
+    if (psychologistQuickActions) psychologistQuickActions.style.display = 'none';
+    if (adminQuickActions) adminQuickActions.style.display = 'block';
+    
+    // Hide all role-specific sections for admin (admin doesn't need academic or professional info)
+    const academicInfoSection = document.getElementById('academicInfoSection');
+    const mentalHealthSection = document.getElementById('mentalHealthSection');
+    const professionalInfoSection = document.getElementById('professionalInfoSection');
+    const practicePreferencesSection = document.getElementById('practicePreferencesSection');
+    
+    if (academicInfoSection) academicInfoSection.style.display = 'none';
+    if (mentalHealthSection) mentalHealthSection.style.display = 'none';
+    if (professionalInfoSection) professionalInfoSection.style.display = 'none';
+    if (practicePreferencesSection) practicePreferencesSection.style.display = 'none';
+    
+    // Hide bell button but show profile button for admin users
+    const notificationBell = document.getElementById('notificationBell');
+    const mobileNotificationBell = document.getElementById('mobileNotificationBell');
+    const profileBtnAbove = document.getElementById('desktopProfileBtn');
+    const mobileProfileBtnAbove = document.getElementById('mobileProfileBtn');
+    
+    console.log('Admin profile - Hiding notification elements, showing profile button:', {
+        notificationBell: !!notificationBell,
+        mobileNotificationBell: !!mobileNotificationBell,
+        profileBtnAbove: !!profileBtnAbove,
+        mobileProfileBtnAbove: !!mobileProfileBtnAbove
+    });
+    
+    if (notificationBell) notificationBell.style.display = 'none';
+    if (mobileNotificationBell) mobileNotificationBell.style.display = 'none';
+    if (profileBtnAbove) profileBtnAbove.style.display = 'block';
+    if (mobileProfileBtnAbove) mobileProfileBtnAbove.style.display = 'block';
+    
+    console.log('Admin profile content shown');
 }
 
 // Load user profile data
@@ -215,61 +407,40 @@ function displayProfileData(profileData) {
     document.getElementById('firstName').value = profileData.firstName || '';
     document.getElementById('lastName').value = profileData.lastName || '';
     document.getElementById('email').value = profileData.email || '';
-    document.getElementById('phone').value = profileData.phone || '';
-    document.getElementById('dateOfBirth').value = profileData.dateOfBirth || '';
-    document.getElementById('gender').value = profileData.gender || '';
-    
-    // Academic Information
     document.getElementById('institution').value = profileData.institution || '';
+    
+    // Academic Information (Student Only)
     document.getElementById('studentId').value = profileData.studentId || '';
-    document.getElementById('fieldOfStudy').value = profileData.fieldOfStudy || '';
-    document.getElementById('yearLevel').value = profileData.yearLevel || '';
     
-    // Emergency Contact
-    document.getElementById('emergencyContactName').value = profileData.emergencyContactName || '';
-    document.getElementById('emergencyContactPhone').value = profileData.emergencyContactPhone || '';
-    document.getElementById('emergencyContactRelationship').value = profileData.emergencyContactRelationship || '';
+    // Professional Information (Psychologist Only)
+    document.getElementById('license').value = profileData.license || '';
+    document.getElementById('specialization').value = profileData.specialization || '';
+    document.getElementById('experience').value = profileData.experience || '';
     
-    // Student-specific fields
-    const communicationStyleEl = document.getElementById('communicationStyle');
-    const sessionFrequencyEl = document.getElementById('sessionFrequency');
-    const preferredTimeEl = document.getElementById('preferredTime');
-    const specialAccommodationsEl = document.getElementById('specialAccommodations');
-    
-    if (communicationStyleEl) {
-        communicationStyleEl.value = profileData.communicationStyle || '';
-    }
-    if (sessionFrequencyEl) {
-        sessionFrequencyEl.value = profileData.sessionFrequency || '';
-    }
-    if (preferredTimeEl) {
-        preferredTimeEl.value = profileData.preferredTime || '';
-    }
-    if (specialAccommodationsEl) {
-        specialAccommodationsEl.value = profileData.specialAccommodations || '';
+    // Update verification status
+    const verificationStatus = document.getElementById('verificationStatus');
+    if (verificationStatus) {
+        if (profileData.isVerified) {
+            verificationStatus.textContent = 'Verified';
+            verificationStatus.className = 'status-badge verified';
+        } else {
+            verificationStatus.textContent = 'Not Verified';
+            verificationStatus.className = 'status-badge not-verified';
+        }
     }
     
     
     // Update stats
     updateProfileStats(profileData);
     
-    // Show/hide student-specific sections
-    console.log('About to show student sections for role:', profileData.role);
-    showStudentSpecificSections(profileData.role);
+    // Show/hide role-specific sections
+    console.log('About to show sections for role:', profileData.role);
+    showRoleSpecificSections(profileData.role);
     
     // Set form fields to read-only initially
     setFormReadOnly(true);
 }
 
-// Update profile avatar
-function updateAvatar(firstName, lastName) {
-    if (firstName && lastName) {
-        const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-        profileAvatar.innerHTML = `<span style="font-size: 2.5rem;">${initials}</span>`;
-    } else {
-        profileAvatar.innerHTML = '<i class="fas fa-user"></i>';
-    }
-}
 
 // Update profile statistics
 function updateProfileStats(profileData) {
@@ -277,25 +448,56 @@ function updateProfileStats(profileData) {
     // Currently no stats to display
 }
 
-// Show/hide student-specific sections based on user role
-function showStudentSpecificSections(userRole) {
-    console.log('Showing student sections for role:', userRole);
+// Show/hide role-specific sections based on user role
+function showRoleSpecificSections(userRole) {
+    console.log('Showing sections for role:', userRole);
+    
+    // Get section elements
+    const studentQuickActions = document.getElementById('studentQuickActions');
+    const psychologistQuickActions = document.getElementById('psychologistQuickActions');
+    const adminQuickActions = document.getElementById('adminQuickActions');
     
     if (userRole === 'student') {
-        if (mentalHealthSection) {
-            mentalHealthSection.style.display = 'block';
-            console.log('Mental health section shown');
-        }
+        // Show student-specific sections
         if (studentQuickActions) {
             studentQuickActions.style.display = 'block';
-            console.log('Quick actions shown');
+            console.log('Student quick actions shown');
         }
-    } else {
-        if (mentalHealthSection) {
-            mentalHealthSection.style.display = 'none';
+        if (psychologistQuickActions) {
+            psychologistQuickActions.style.display = 'none';
+            console.log('Psychologist quick actions hidden');
         }
+        if (adminQuickActions) {
+            adminQuickActions.style.display = 'none';
+            console.log('Admin quick actions hidden');
+        }
+    } else if (userRole === 'psychologist') {
+        // Show psychologist-specific sections
         if (studentQuickActions) {
             studentQuickActions.style.display = 'none';
+            console.log('Student quick actions hidden');
+        }
+        if (psychologistQuickActions) {
+            psychologistQuickActions.style.display = 'block';
+            console.log('Psychologist quick actions shown');
+        }
+        if (adminQuickActions) {
+            adminQuickActions.style.display = 'none';
+            console.log('Admin quick actions hidden');
+        }
+    } else if (userRole === 'admin') {
+        // Show admin-specific sections
+        if (studentQuickActions) {
+            studentQuickActions.style.display = 'none';
+            console.log('Student quick actions hidden');
+        }
+        if (psychologistQuickActions) {
+            psychologistQuickActions.style.display = 'none';
+            console.log('Psychologist quick actions hidden');
+        }
+        if (adminQuickActions) {
+            adminQuickActions.style.display = 'block';
+            console.log('Admin quick actions shown');
         }
     }
 }
@@ -405,18 +607,29 @@ async function saveProfileChanges() {
                 isEditMode = false;
                 setFormReadOnly(true);
                 
-                showMessage('Profile updated successfully!', 'success');
+                showMessage('Profile saved to database successfully!', 'success');
                 
-                // Update avatar and stats
-                updateAvatar(updatedProfile.firstName, updatedProfile.lastName);
+                // Update stats
                 updateProfileStats(updatedProfile);
                 
                 return;
             } else {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                const errorData = await response.json().catch(() => ({}));
+                console.error('Backend response error:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    errorData: errorData
+                });
+                throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
             }
         } catch (backendError) {
-            console.log('Backend save failed, saving to localStorage:', backendError.message);
+            console.error('Backend save failed, falling back to localStorage:', backendError);
+            console.error('Error details:', {
+                message: backendError.message,
+                profileData: profileData,
+                userId: currentUser.id,
+                apiUrl: `${API_CONFIG.BASE_URL}/api/auth/profile/${currentUser.id}`
+            });
             // Fall back to localStorage only
             saveProfileToLocalStorage(profileData);
         }
@@ -444,7 +657,7 @@ function saveProfileToLocalStorage(profileData) {
         isEditMode = false;
         setFormReadOnly(true);
         
-        showMessage('Profile saved to local storage successfully!', 'success');
+        showMessage('Profile saved locally (database unavailable)', 'warning');
     } catch (error) {
         console.error('Error saving to localStorage:', error);
         showMessage('Error saving profile changes', 'error');
@@ -458,40 +671,15 @@ function collectFormData() {
         firstName: document.getElementById('firstName').value.trim(),
         lastName: document.getElementById('lastName').value.trim(),
         email: document.getElementById('email').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        dateOfBirth: document.getElementById('dateOfBirth').value,
-        gender: document.getElementById('gender').value,
         institution: document.getElementById('institution').value.trim(),
         studentId: document.getElementById('studentId').value.trim(),
-        fieldOfStudy: document.getElementById('fieldOfStudy').value.trim(),
-        yearLevel: document.getElementById('yearLevel').value,
-        emergencyContactName: document.getElementById('emergencyContactName').value.trim(),
-        emergencyContactPhone: document.getElementById('emergencyContactPhone').value.trim(),
-        emergencyContactRelationship: document.getElementById('emergencyContactRelationship').value.trim(),
+        license: document.getElementById('license').value.trim(),
+        specialization: document.getElementById('specialization').value.trim(),
+        experience: parseInt(document.getElementById('experience').value) || 0,
         role: currentUser.role,
         updatedAt: new Date().toISOString()
     };
     
-    // Add student-specific fields if user is a student
-    if (currentUser.role === 'student') {
-        const communicationStyleEl = document.getElementById('communicationStyle');
-        const sessionFrequencyEl = document.getElementById('sessionFrequency');
-        const preferredTimeEl = document.getElementById('preferredTime');
-        const specialAccommodationsEl = document.getElementById('specialAccommodations');
-        
-        if (communicationStyleEl) {
-            formData.communicationStyle = communicationStyleEl.value;
-        }
-        if (sessionFrequencyEl) {
-            formData.sessionFrequency = sessionFrequencyEl.value;
-        }
-        if (preferredTimeEl) {
-            formData.preferredTime = preferredTimeEl.value;
-        }
-        if (specialAccommodationsEl) {
-            formData.specialAccommodations = specialAccommodationsEl.value.trim();
-        }
-    }
     
     return formData;
 }
@@ -501,6 +689,8 @@ function collectFormData() {
 function goToDashboard() {
     if (currentUser && currentUser.role === 'psychologist') {
         window.location.href = 'psychologist-dashboard.html';
+    } else if (currentUser && currentUser.role === 'admin') {
+        window.location.href = 'admin-dashboard.html';
     } else {
         window.location.href = 'student-dashboard.html';
     }
@@ -607,168 +797,4 @@ function loadUserInfo() {
     }
 }
 
-// Load notifications
-async function loadNotifications() {
-    try {
-        const token = localStorage.getItem('authToken');
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        
-        if (!currentUser || !currentUser.id) {
-            console.log('No current user found for notifications');
-            return;
-        }
-        
-        const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/notifications/${currentUser.id}`, {
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const notifications = await response.json();
-        console.log('Loaded notifications:', notifications);
-        
-        // Count only unread notifications
-        const unreadCount = notifications.filter(n => !n.isRead).length;
-        updateNotificationBadge(unreadCount);
-        displayNotifications(notifications);
-        
-    } catch (error) {
-        console.error('Error loading notifications:', error);
-    }
-}
-
-// Update notification badge
-function updateNotificationBadge(count) {
-    const badge = document.getElementById('notificationBadge');
-    const mobileBadge = document.getElementById('mobileNotificationBadge');
-    
-    if (badge) {
-        if (count > 0) {
-            badge.textContent = count;
-            badge.style.display = 'block';
-        } else {
-            badge.style.display = 'none';
-        }
-    }
-    
-    if (mobileBadge) {
-        if (count > 0) {
-            mobileBadge.textContent = count;
-            mobileBadge.style.display = 'block';
-        } else {
-            mobileBadge.style.display = 'none';
-        }
-    }
-}
-
-// Display notifications
-function displayNotifications(notifications) {
-    const notificationsList = document.getElementById('notificationsList');
-    const mobileNotificationsList = document.getElementById('mobileNotificationsList');
-    
-    if (!notifications || notifications.length === 0) {
-        const noNotifications = '<div class="no-notifications">No notifications</div>';
-        if (notificationsList) notificationsList.innerHTML = noNotifications;
-        if (mobileNotificationsList) mobileNotificationsList.innerHTML = noNotifications;
-        return;
-    }
-
-    const notificationsHTML = notifications.map(notification => {
-        // Parse the data field if it's a string
-        let notificationData = notification.data;
-        if (typeof notificationData === 'string') {
-            try {
-                notificationData = JSON.parse(notificationData);
-            } catch (e) {
-                console.error('Error parsing notification data:', e);
-                notificationData = null;
-            }
-        }
-        
-        const isAssessmentNotification = notification.type === 'assessment_completed' || notification.type === 'high_risk_assessment';
-        
-        return `
-            <div class="notification-item ${notification.isRead ? 'read' : 'unread'}" data-id="${notification.id}" onclick="handleNotificationClick('${notification.type}', ${notificationData?.assessmentId || 'null'})">
-                <div class="notification-content">
-                    <h4>${notification.title}</h4>
-                    <p>${notification.message}</p>
-                    <small>${new Date(notification.createdAt).toLocaleString()}</small>
-                    ${isAssessmentNotification ? '<div class="notification-hint">Click to view assessment</div>' : ''}
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    if (notificationsList) notificationsList.innerHTML = notificationsHTML;
-    if (mobileNotificationsList) mobileNotificationsList.innerHTML = notificationsHTML;
-}
-
-// Setup notification event listeners
-function setupNotificationListeners() {
-    // Desktop notification bell
-    const notificationBell = document.getElementById('notificationBell');
-    const notificationsPanel = document.getElementById('notificationsPanel');
-    const closeNotifications = document.getElementById('closeNotifications');
-    
-    if (notificationBell && notificationsPanel) {
-        console.log('Setting up user profile notification bell click handler');
-        notificationBell.addEventListener('click', function() {
-            console.log('User profile notification bell clicked');
-            console.log('Notifications panel:', notificationsPanel);
-            console.log('Current classes:', notificationsPanel.className);
-            notificationsPanel.classList.toggle('show');
-            console.log('After toggle - classes:', notificationsPanel.className);
-        });
-    } else {
-        console.log('User profile notification bell or panel not found:', {
-            notificationBell: !!notificationBell,
-            notificationsPanel: !!notificationsPanel
-        });
-    }
-    
-    if (closeNotifications && notificationsPanel) {
-        closeNotifications.addEventListener('click', function() {
-            notificationsPanel.classList.remove('show');
-        });
-    }
-    
-    // Mobile notification bell
-    const mobileNotificationBell = document.getElementById('mobileNotificationBell');
-    const mobileNotificationsPanel = document.getElementById('mobileNotificationsPanel');
-    const closeMobileNotifications = document.getElementById('closeMobileNotifications');
-    
-    if (mobileNotificationBell && mobileNotificationsPanel) {
-        console.log('Setting up user profile mobile notification bell click handler');
-        mobileNotificationBell.addEventListener('click', function() {
-            console.log('User profile mobile notification bell clicked');
-            mobileNotificationsPanel.classList.toggle('show');
-        });
-    } else {
-        console.log('User profile mobile notification bell or panel not found:', {
-            mobileNotificationBell: !!mobileNotificationBell,
-            mobileNotificationsPanel: !!mobileNotificationsPanel
-        });
-    }
-    
-    if (closeMobileNotifications && mobileNotificationsPanel) {
-        closeMobileNotifications.addEventListener('click', function() {
-            mobileNotificationsPanel.classList.remove('show');
-        });
-    }
-}
-
-// Handle notification clicks
-function handleNotificationClick(type, assessmentId) {
-    if (type === 'assessment_completed' || type === 'high_risk_assessment') {
-        if (assessmentId && assessmentId !== 'null') {
-            window.location.href = `review-assessment.html?id=${assessmentId}`;
-        } else {
-            alert('Assessment ID not found');
-        }
-    }
-}
+// Notification functions are handled by scripts/notifications.js

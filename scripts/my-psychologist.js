@@ -6,6 +6,7 @@ class MyPsychologist {
         this.statusCheckInterval = null;
         this.currentCall = null;
         this.callTimeout = null;
+        this.isLoadingPsychologist = false; // Prevent multiple simultaneous requests
         
         this.initializeElements();
         this.checkAuthentication();
@@ -51,6 +52,14 @@ class MyPsychologist {
     }
 
     async loadPsychologistInfo() {
+        // Prevent multiple simultaneous requests
+        if (this.isLoadingPsychologist) {
+            console.log('Psychologist info request already in progress, skipping...');
+            return;
+        }
+        
+        this.isLoadingPsychologist = true;
+        
         try {
             console.log('Loading psychologist info for student:', this.currentUser.id);
             
@@ -77,6 +86,8 @@ class MyPsychologist {
             } else {
                 console.log('No psychologist assigned to this student');
                 this.showNoPsychologistState();
+                // Stop any status checking since there's no psychologist
+                this.stopStatusChecking();
             }
         } catch (error) {
             console.error('Error loading psychologist info:', error);
@@ -87,6 +98,10 @@ class MyPsychologist {
                 this.showNotification('Failed to load psychologist information', 'error');
             }
             this.showNoPsychologistState();
+            // Stop any status checking on error
+            this.stopStatusChecking();
+        } finally {
+            this.isLoadingPsychologist = false;
         }
     }
 
@@ -202,7 +217,11 @@ class MyPsychologist {
     }
 
     async checkPsychologistStatus() {
-        if (!this.psychologistInfo) return;
+        if (!this.psychologistInfo) {
+            console.log('No psychologist info available, stopping status checking');
+            this.stopStatusChecking();
+            return;
+        }
         
         try {
             const response = await fetch(`http://localhost:5000/api/auth/psychologist/status/${this.psychologistInfo.id}`);
@@ -218,6 +237,12 @@ class MyPsychologist {
     }
 
     startStatusChecking() {
+        // Only start status checking if there's a psychologist assigned
+        if (!this.psychologistInfo) {
+            console.log('No psychologist assigned, skipping status checking');
+            return;
+        }
+        
         // Check status immediately
         this.checkPsychologistStatus();
         
@@ -434,12 +459,12 @@ class MyPsychologist {
     showCallAccepted(psychologistName) {
         this.responseIcon.className = 'fas fa-check-circle';
         this.responseTitle.textContent = 'Call Accepted!';
-        this.responseMessage.textContent = `${psychologistName} has accepted your call. Opening Google Meet...`;
+        this.responseMessage.textContent = `${psychologistName} has accepted your call. Create a meeting and share the link.`;
         this.joinMeetingBtn.style.display = 'none';
         this.callResponseModal.style.display = 'flex';
         
-        // Automatically open Google Meet and create meeting interface
-        this.autoOpenGoogleMeetAndCreateInterface(psychologistName);
+        // Show meeting link creation interface
+        this.showMeetingLinkInterface(psychologistName);
     }
 
     // Show call declined response
@@ -461,31 +486,172 @@ class MyPsychologist {
         this.callResponseModal.style.display = 'flex';
     }
 
+    // Show meeting link interface for student to send link
+    showMeetingLinkInterface(psychologistName) {
+        try {
+            console.log('🔍 Debug - Showing meeting link interface for:', psychologistName);
+            
+            // Create meeting link interface
+            const linkContainer = document.createElement('div');
+            linkContainer.className = 'meeting-link-interface';
+            linkContainer.innerHTML = `
+                <div class="meeting-link-section">
+                    <h4>Share Your Meeting Link</h4>
+                    <p>Enter your Google Meet link to share with ${psychologistName}</p>
+                    
+                    <div class="meeting-link-input-section">
+                        <div class="input-group">
+                            <input type="text" id="meetingLinkInput" placeholder="https://meet.google.com/your-meeting-id" class="meeting-link-input">
+                        </div>
+                        <p class="input-help">Paste your Google Meet link above</p>
+                        <div class="meeting-actions">
+                            <button id="openGoogleMeetBtn" class="btn-action open">
+                                <i class="fas fa-video"></i> Open Google Meet
+                            </button>
+                            <button id="sendLinkBtn" class="btn-action send">
+                                <i class="fas fa-paper-plane"></i> Send Link to Psychologist
+                            </button>
+                            <button id="copyLinkBtn" class="btn-action copy">
+                                <i class="fas fa-copy"></i> Copy Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add the interface to the modal
+            const modalContent = this.callResponseModal.querySelector('.call-response-content');
+            if (modalContent) {
+                // Remove any existing meeting link interface
+                const existingInterface = modalContent.querySelector('.meeting-link-interface');
+                if (existingInterface) {
+                    existingInterface.remove();
+                }
+                
+                // Hide the original response actions
+                const existingActions = modalContent.querySelector('.response-actions');
+                if (existingActions) {
+                    existingActions.style.display = 'none';
+                }
+                
+                // Add the new interface
+                modalContent.appendChild(linkContainer);
+                
+                // Add event listeners
+                this.addMeetingLinkInterfaceEventListeners(psychologistName);
+                
+                console.log('🔍 Debug - Meeting link interface created successfully');
+            } else {
+                console.error('❌ Modal content not found!');
+            }
+            
+        } catch (error) {
+            console.error('❌ Error creating meeting link interface:', error);
+            this.showNotification('Error creating meeting interface. Please try again.', 'error');
+        }
+    }
+
+    // Add event listeners for the meeting link interface
+    addMeetingLinkInterfaceEventListeners(psychologistName) {
+        console.log('🔍 Debug - Adding event listeners for meeting link interface');
+        
+        const openMeetBtn = document.getElementById('openGoogleMeetBtn');
+        const sendBtn = document.getElementById('sendLinkBtn');
+        const copyBtn = document.getElementById('copyLinkBtn');
+        const input = document.getElementById('meetingLinkInput');
+        
+        // Enable/disable buttons based on input
+        if (input) {
+            input.addEventListener('input', () => {
+                const hasLink = input.value.trim().length > 0;
+                sendBtn.disabled = !hasLink;
+                copyBtn.disabled = !hasLink;
+            });
+        }
+        
+        // Open Google Meet
+        if (openMeetBtn) {
+            openMeetBtn.addEventListener('click', () => {
+                const meetingLink = input.value || 'https://meet.google.com/new';
+                const newWindow = window.open(meetingLink, '_blank');
+                if (newWindow) {
+                    newWindow.focus();
+                    this.showNotification('Google Meet opened!', 'success');
+                } else {
+                    this.showNotification('Please allow popups to open Google Meet', 'warning');
+                }
+            });
+        }
+        
+        // Send link to psychologist
+        if (sendBtn) {
+            sendBtn.addEventListener('click', async () => {
+                const meetingLink = input.value.trim();
+                if (!meetingLink) {
+                    this.showNotification('Please enter a meeting link first!', 'warning');
+                    return;
+                }
+                
+                // Basic validation for Google Meet link
+                if (!meetingLink.includes('meet.google.com')) {
+                    this.showNotification('Please enter a valid Google Meet link!', 'warning');
+                    return;
+                }
+                
+                const meetingId = meetingLink.split('/').pop();
+                console.log('🔍 Debug - Sending meeting link:', meetingLink);
+                
+                try {
+                    await this.sendMeetingLinkToPsychologist(meetingLink, meetingId);
+                    this.showNotification('Meeting link sent to psychologist!', 'success');
+                } catch (error) {
+                    console.error('❌ Error sending meeting link:', error);
+                    this.showNotification('Failed to send meeting link. Please try again.', 'error');
+                }
+            });
+        }
+        
+        // Copy link
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const meetingLink = input.value;
+                if (meetingLink) {
+                    this.copyToClipboard(meetingLink);
+                } else {
+                    this.showNotification('No meeting link to copy!', 'warning');
+                }
+            });
+        }
+    }
+
     // Automatically open Google Meet and create interface
     async autoOpenGoogleMeetAndCreateInterface(psychologistName) {
         try {
             console.log('🔍 Debug - Auto opening Google Meet for:', psychologistName);
             
-            // Use Google Meet's instant meeting creation
-            const meetingLink = 'https://meet.google.com/new';
-            const meetingId = 'instant-meeting';
+            // Generate a valid meeting link immediately
+            const meetingId = this.generateMeetingId();
+            const validMeetingLink = `https://meet.google.com/${meetingId}`;
             
-            console.log('🔍 Debug - Opening Google Meet:', meetingLink);
+            console.log('🔍 Debug - Generated valid meeting link:', validMeetingLink);
             
             // Automatically open Google Meet in new tab
-            const newWindow = window.open(meetingLink, '_blank');
+            const newWindow = window.open(validMeetingLink, '_blank');
             if (newWindow) {
                 newWindow.focus();
                 console.log('🔍 Debug - Google Meet opened successfully');
                 
-                // Update UI message
-                this.responseMessage.textContent = `Google Meet opened! Copy the meeting link and paste it below to share with ${psychologistName}.`;
+                // Automatically send the meeting link to psychologist
+                await this.sendMeetingLinkToPsychologist(validMeetingLink, meetingId);
                 
-                // Create the meeting interface
-                this.createMeetingInterface(meetingLink, meetingId, psychologistName);
+                // Update UI message
+                this.responseMessage.textContent = `Google Meet opened and meeting link sent to ${psychologistName}! You can both join now.`;
+                
+                // Create the meeting interface with the valid link
+                this.createMeetingInterface(validMeetingLink, meetingId, psychologistName);
                 
                 // Show success notification
-                this.showNotification('Google Meet opened! Copy the meeting link and paste it in the field below.', 'success');
+                this.showNotification('Google Meet opened and link sent to psychologist!', 'success');
             } else {
                 console.error('❌ Failed to open Google Meet - popup blocked?');
                 this.responseMessage.textContent = `Failed to open Google Meet. Please allow popups and try again.`;
@@ -865,6 +1031,12 @@ class MyPsychologist {
             console.log('🔍 Debug - Meeting link:', meetingLink);
             console.log('🔍 Debug - Meeting ID:', meetingId);
             console.log('🔍 Debug - Current user:', this.currentUser);
+            
+            if (!this.currentUser) {
+                console.error('❌ Current user is null!');
+                this.showNotification('User not logged in', 'error');
+                return;
+            }
             
             const token = btoa(JSON.stringify(this.currentUser));
             console.log('🔍 Debug - Token created:', token);

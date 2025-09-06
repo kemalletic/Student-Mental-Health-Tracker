@@ -21,12 +21,7 @@ class PsychologistDashboard {
         this.welcomeName = document.getElementById('welcomeName');
         
         // Call popup elements
-        this.incomingCallPopup = document.getElementById('incomingCallPopup');
-        this.incomingCallStudentName = document.getElementById('incomingCallStudentName');
-        this.incomingCallMessage = document.getElementById('incomingCallMessage');
-        this.acceptCallBtn = document.getElementById('acceptCallBtn');
-        this.declineCallBtn = document.getElementById('declineCallBtn');
-        this.callTimer = document.getElementById('callTimer');
+        // Call functionality is now handled by call-notifications.js
     }
 
     checkAuthentication() {
@@ -38,10 +33,10 @@ class PsychologistDashboard {
 
         // Set user name in navbar
         const fullName = this.currentUser.firstName && this.currentUser.lastName ? 
-            `${this.currentUser.firstName} ${this.currentUser.lastName}` : 'Psychologist';
+            `Dr. ${this.currentUser.firstName} ${this.currentUser.lastName}` : 'Dr. Psychologist';
         this.userName.textContent = fullName;
         this.mobileUserName.textContent = fullName;
-        this.welcomeName.textContent = this.currentUser.firstName || 'Psychologist';
+        this.welcomeName.textContent = this.currentUser.firstName || 'Dr. Psychologist';
     }
 
     connectToWebSocket() {
@@ -49,7 +44,6 @@ class PsychologistDashboard {
         
         this.socket.on('connect', () => {
             console.log('Psychologist WebSocket connected');
-            console.log('🔍 Debug - Current user:', this.currentUser);
             
             // Join as psychologist
             const joinData = {
@@ -57,12 +51,14 @@ class PsychologistDashboard {
                 userType: 'psychologist',
                 name: `${this.currentUser.firstName} ${this.currentUser.lastName}`
             };
-            console.log('🔍 Debug - Joining with data:', joinData);
+            console.log('🔍 Debug - Psychologist joining with data:', joinData);
             this.socket.emit('join', joinData);
         });
         
         this.socket.on('joined', (data) => {
             console.log('Psychologist joined WebSocket:', data);
+            console.log('🔍 Debug - Psychologist user ID:', this.currentUser.id);
+            console.log('🔍 Debug - Expected rooms: psychologist, psychologist_' + this.currentUser.id);
         });
         
         this.socket.on('disconnect', () => {
@@ -73,330 +69,598 @@ class PsychologistDashboard {
             console.error('WebSocket connection error:', error);
         });
 
-        // Handle incoming call notifications
-        this.socket.on('incomingCall', (data) => {
-            console.log('🔍 Debug - Received incoming call:', data);
-            this.handleIncomingCall(data);
-        });
-
-        // Handle call cancellation notifications
-        this.socket.on('callCancelled', (data) => {
-            this.handleCallCancelled(data);
-        });
-
-        // Handle meeting link received notifications
-        this.socket.on('meetingLinkReceived', (data) => {
-            this.handleMeetingLinkReceived(data);
-        });
+        // Call notifications are now handled by call-notifications.js
     }
 
     setupEventListeners() {
         this.logoutBtn.addEventListener('click', () => this.logout());
         this.mobileLogoutBtn.addEventListener('click', () => this.logout());
         
-        // Call functionality
-        this.acceptCallBtn.addEventListener('click', () => this.acceptCall());
-        this.declineCallBtn.addEventListener('click', () => this.declineCall());
-        
-        // Clean up when page is unloaded
-        window.addEventListener('beforeunload', () => {
-            if (this.currentCall) {
-                this.declineCall();
-            }
-        });
+        // Call functionality is now handled by call-notifications.js
     }
 
     async loadDashboardData() {
         try {
-            // Load recent patients, upcoming sessions, etc.
-            console.log('Loading dashboard data...');
-            // Implementation would go here
+            console.log('Loading psychologist dashboard data...');
+            // Load all data from the single dashboard stats endpoint
+            await this.loadStatsOverview();
         } catch (error) {
             console.error('Error loading dashboard data:', error);
         }
     }
 
-    // Handle incoming call
-    handleIncomingCall(data) {
-        console.log('🔍 Debug - handleIncomingCall called with:', data);
-        const { callData } = data;
-        this.currentCall = callData;
-        
-        console.log('🔍 Debug - callData:', callData);
-        console.log('🔍 Debug - incomingCallStudentName element:', this.incomingCallStudentName);
-        console.log('🔍 Debug - incomingCallMessage element:', this.incomingCallMessage);
-        console.log('🔍 Debug - incomingCallPopup element:', this.incomingCallPopup);
-        
-        // Update popup content
-        if (this.incomingCallStudentName) {
-            this.incomingCallStudentName.textContent = callData.studentName;
-        }
-        if (this.incomingCallMessage) {
-            this.incomingCallMessage.textContent = 'Incoming Call';
-        }
-        
-        // Show popup
-        this.showIncomingCallPopup();
-        
-        // Start timer (30 seconds)
-        this.startCallTimer();
-    }
-
-    // Show incoming call popup
-    showIncomingCallPopup() {
-        console.log('🔍 Debug - showIncomingCallPopup called');
-        console.log('🔍 Debug - incomingCallPopup element:', this.incomingCallPopup);
-        if (this.incomingCallPopup) {
-            this.incomingCallPopup.style.display = 'flex';
-            console.log('🔍 Debug - Popup display set to flex');
-        } else {
-            console.error('❌ incomingCallPopup element not found!');
-        }
-        
-        // Play notification sound (if supported)
-        this.playNotificationSound();
-    }
-
-    // Hide incoming call popup
-    hideIncomingCallPopup() {
-        this.incomingCallPopup.style.display = 'none';
-        this.stopCallTimer();
-    }
-
-    // Start call timer
-    startCallTimer() {
-        let timeLeft = 30;
-        this.callTimer.textContent = timeLeft;
-        
-        this.callTimeout = setInterval(() => {
-            timeLeft--;
-            this.callTimer.textContent = timeLeft;
-            
-            if (timeLeft <= 0) {
-                this.handleCallTimeout();
-            }
-        }, 1000);
-    }
-
-    // Stop call timer
-    stopCallTimer() {
-        if (this.callTimeout) {
-            clearInterval(this.callTimeout);
-            this.callTimeout = null;
-        }
-    }
-
-    // Handle call timeout
-    handleCallTimeout() {
-        this.hideIncomingCallPopup();
-        this.currentCall = null;
-        this.showNotification('Call request timed out', 'info');
-    }
-
-    // Accept call
-    async acceptCall() {
-        if (!this.currentCall) return;
-
+    async loadStatsOverview() {
         try {
-            console.log('🔍 Debug - Accepting call:', this.currentCall.callId);
-            const response = await fetch('http://localhost:5000/api/calls/respond', {
-                method: 'POST',
+            const response = await fetch('http://localhost:5000/api/assessments/psychologist/dashboard-stats', {
                 headers: {
-                    'Content-Type': 'application/json',
                     'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
-                },
-                body: JSON.stringify({
-                    callId: this.currentCall.callId,
-                    response: 'accepted'
-                })
+                }
             });
 
-            console.log('🔍 Debug - Accept response status:', response.status);
-            const data = await response.json();
-            console.log('🔍 Debug - Accept response data:', data);
-            
-            if (data.success) {
-                this.hideIncomingCallPopup();
-                this.showNotification('Call accepted. Waiting for meeting link from student...', 'success');
-                this.currentCall = null;
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    this.updateStatsOverview(data.stats);
+                    this.updatePatientCareScore(data.patientCareScore);
+                    this.updateRecentPatients(data.recentPatients);
+                    this.updateUpcomingAppointments(data.upcomingAppointmentsList);
+                    this.updateAssessmentsToReview(data.assessmentsToReview);
+                    this.updateRiskDistribution(data.riskDistribution);
+                } else {
+                    console.error('Failed to load stats overview:', data.error);
+                    this.setDefaultValues();
+                }
             } else {
-                this.showNotification(data.message || 'Failed to accept call', 'error');
+                console.error('Failed to load stats overview');
+                this.setDefaultValues();
             }
         } catch (error) {
-            console.error('Error accepting call:', error);
-            this.showNotification('Failed to accept call', 'error');
+            console.error('Error loading stats overview:', error);
+            this.setDefaultValues();
         }
     }
 
-    // Decline call
-    async declineCall() {
-        if (!this.currentCall) return;
+    updateStatsOverview(data) {
+        // Update welcome section stats
+        const totalPatientsEl = document.getElementById('totalPatients');
+        const pendingReviewsEl = document.getElementById('pendingReviews');
+        
+        if (totalPatientsEl) totalPatientsEl.textContent = data.totalPatients || 0;
+        if (pendingReviewsEl) pendingReviewsEl.textContent = data.pendingAssessments || 0;
 
+        // Update stats overview cards
+        const statsTotalPatientsEl = document.getElementById('statsTotalPatients');
+        const statsUpcomingAppointmentsEl = document.getElementById('statsUpcomingAppointments');
+        const statsPendingAssessmentsEl = document.getElementById('statsPendingAssessments');
+        const statsCompletedReviewsEl = document.getElementById('statsCompletedReviews');
+        
+        if (statsTotalPatientsEl) statsTotalPatientsEl.textContent = data.totalPatients || 0;
+        if (statsUpcomingAppointmentsEl) statsUpcomingAppointmentsEl.textContent = data.upcomingAppointments || 0;
+        if (statsPendingAssessmentsEl) statsPendingAssessmentsEl.textContent = data.pendingAssessments || 0;
+        if (statsCompletedReviewsEl) statsCompletedReviewsEl.textContent = data.completedReviews || 0;
+    }
+
+    updatePatientCareScore(scoreData) {
+        const scoreElement = document.getElementById('overallScore');
+        const trendElement = document.getElementById('scoreTrend');
+        const descriptionElement = document.getElementById('scoreDescription');
+        
+        if (scoreElement) {
+            scoreElement.textContent = scoreData.score || '--';
+        }
+        
+        if (trendElement) {
+            const trendIcon = trendElement.querySelector('i');
+            const trendText = trendElement.querySelector('span');
+            
+            if (trendIcon && trendText) {
+                if (scoreData.trend === 'improving') {
+                    trendIcon.className = 'fas fa-arrow-up';
+                    trendText.textContent = 'Active';
+                } else if (scoreData.trend === 'declining') {
+                    trendIcon.className = 'fas fa-arrow-down';
+                    trendText.textContent = 'Needs Attention';
+                } else {
+                    trendIcon.className = 'fas fa-minus';
+                    trendText.textContent = 'Stable';
+                }
+            }
+        }
+        
+        if (descriptionElement) {
+            descriptionElement.textContent = scoreData.description || 'Based on your patient management';
+        }
+    }
+
+    updateRiskDistribution(riskData) {
+        // Update risk distribution in progress analytics
+        const noRiskCount = document.getElementById('noRiskCount');
+        const lowRiskCount = document.getElementById('lowRiskCount');
+        const moderateRiskCount = document.getElementById('moderateRiskCount');
+        const highRiskCount = document.getElementById('highRiskCount');
+        const criticalRiskCount = document.getElementById('criticalRiskCount');
+        
+        if (noRiskCount) noRiskCount.textContent = riskData.no_risk || 0;
+        if (lowRiskCount) lowRiskCount.textContent = riskData.low || 0;
+        if (moderateRiskCount) moderateRiskCount.textContent = riskData.moderate || 0;
+        if (highRiskCount) highRiskCount.textContent = riskData.high || 0;
+        if (criticalRiskCount) criticalRiskCount.textContent = riskData.critical || 0;
+    }
+
+    setDefaultValues() {
+        this.updateStatsOverview({
+            totalPatients: 0,
+            upcomingAppointments: 0,
+            pendingAssessments: 0,
+            completedReviews: 0
+        });
+        
+        this.updatePatientCareScore({
+            score: 0,
+            trend: 'stable',
+            description: 'No data available'
+        });
+        
+        this.updateRecentPatients([]);
+        this.updateUpcomingAppointments([]);
+        this.updateAssessmentsToReview([]);
+        this.updateRiskDistribution({
+            no_risk: 0,
+            low: 0,
+            moderate: 0,
+            high: 0,
+            critical: 0
+        });
+    }
+
+    async loadRecentPatients() {
         try {
-            console.log('🔍 Debug - Declining call:', this.currentCall.callId);
-            const response = await fetch('http://localhost:5000/api/calls/respond', {
-                method: 'POST',
+            const response = await fetch('http://localhost:5000/api/psychologist/patients', {
                 headers: {
-                    'Content-Type': 'application/json',
                     'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
-                },
-                body: JSON.stringify({
-                    callId: this.currentCall.callId,
-                    response: 'declined'
-                })
+                }
             });
 
-            console.log('🔍 Debug - Decline response status:', response.status);
-            const data = await response.json();
-            console.log('🔍 Debug - Decline response data:', data);
-            
-            if (data.success) {
-                this.hideIncomingCallPopup();
-                this.showNotification('Call declined', 'info');
-                this.currentCall = null;
+            if (response.ok) {
+                const data = await response.json();
+                this.updateRecentPatients(data.patients || []);
             } else {
-                this.showNotification(data.message || 'Failed to decline call', 'error');
+                console.error('Failed to load recent patients');
+                this.updateRecentPatients([]);
             }
         } catch (error) {
-            console.error('Error declining call:', error);
-            this.showNotification('Failed to decline call', 'error');
+            console.error('Error loading recent patients:', error);
+            this.updateRecentPatients([]);
         }
     }
 
-    // Handle call cancelled by student
-    handleCallCancelled(data) {
-        if (this.currentCall && this.currentCall.callId === data.callData.callId) {
-            this.hideIncomingCallPopup();
-            this.currentCall = null;
-            this.showNotification(`${data.callData.studentName} cancelled the call`, 'info');
+    updateRecentPatients(patients) {
+        const container = document.getElementById('recentPatientsList');
+        
+        if (!container) return;
+        
+        if (!patients || patients.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-users"></i>
+                    <h3>No patients yet</h3>
+                    <p>Start by adding your first patient</p>
+                </div>
+            `;
+            return;
         }
-    }
 
-    // Handle meeting link received
-    handleMeetingLinkReceived(data) {
-        console.log('🔍 Debug - Received meeting link:', data);
-        const { meetingData } = data;
+        // Show only recent 5 patients
+        const recentPatients = patients.slice(0, 5);
         
-        // Show meeting link popup
-        this.showMeetingLinkPopup(meetingData);
-    }
-
-    // Show meeting link popup
-    showMeetingLinkPopup(meetingData) {
-        const { meetingLink, studentName } = meetingData;
-        
-        // Create meeting link popup
-        const popup = document.createElement('div');
-        popup.className = 'meeting-link-popup';
-        popup.innerHTML = `
-            <div class="meeting-link-popup-content">
-                <div class="meeting-link-popup-header">
-                    <div class="meeting-link-popup-icon">
-                        <i class="fas fa-video fa-2x"></i>
+        container.innerHTML = recentPatients.map(patient => `
+            <div class="patient-item">
+                <div class="patient-info">
+                    <div class="patient-avatar">
+                        ${patient.firstName ? patient.firstName.charAt(0).toUpperCase() : 'U'}
                     </div>
-                    <div class="meeting-link-popup-info">
-                        <h3>Meeting Link Received</h3>
-                        <p>${studentName} has shared a meeting link with you</p>
+                    <div class="patient-details">
+                        <h4>${patient.firstName} ${patient.lastName}</h4>
+                        <p>Last session: ${this.formatDate(patient.lastSessionDate)}</p>
                     </div>
                 </div>
-                <div class="meeting-link-popup-actions">
-                    <button id="joinMeetingFromLink" class="meeting-link-btn join">
-                        <i class="fas fa-video"></i>
-                        Join Meeting
-                    </button>
-                    <button id="copyMeetingLink" class="meeting-link-btn copy">
-                        <i class="fas fa-copy"></i>
-                        Copy Link
-                    </button>
-                    <button id="closeMeetingLinkPopup" class="meeting-link-btn close">
-                        <i class="fas fa-times"></i>
-                        Close
-                    </button>
+                <div class="patient-actions">
+                    <button class="btn-small btn-primary" onclick="window.location.href='patients.html'">View</button>
                 </div>
             </div>
-        `;
-        
-        // Add to page
-        document.body.appendChild(popup);
-        
-        // Add event listeners
-        document.getElementById('joinMeetingFromLink').addEventListener('click', () => {
-            console.log('🔍 Debug - Psychologist join meeting clicked, opening:', meetingLink);
-            // Open Google Meet (will create new meeting if it's the /new link)
-            const newWindow = window.open(meetingLink, '_blank');
-            if (newWindow) {
-                newWindow.focus();
-                console.log('🔍 Debug - Google Meet window opened successfully');
-                this.showNotification('Google Meet opened! You can now join the meeting.', 'success');
-                this.closeMeetingLinkPopup(popup);
-            } else {
-                console.error('❌ Failed to open meeting window - popup blocked?');
-                this.showNotification('Please allow popups to join the meeting', 'warning');
-            }
-        });
-        
-        document.getElementById('copyMeetingLink').addEventListener('click', () => {
-            this.copyToClipboard(meetingLink);
-        });
-        
-        document.getElementById('closeMeetingLinkPopup').addEventListener('click', () => {
-            this.closeMeetingLinkPopup(popup);
-        });
-        
-        // Auto-close after 30 seconds
-        setTimeout(() => {
-            if (popup.parentNode) {
-                this.closeMeetingLinkPopup(popup);
-            }
-        }, 30000);
+        `).join('');
     }
 
-    // Close meeting link popup
-    closeMeetingLinkPopup(popup) {
-        if (popup && popup.parentNode) {
-            popup.parentNode.removeChild(popup);
-        }
-    }
-
-    // Copy to clipboard
-    copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(() => {
-            this.showNotification('Link copied to clipboard!', 'success');
-        }).catch(() => {
-            // Fallback for older browsers
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            this.showNotification('Link copied to clipboard!', 'success');
-        });
-    }
-
-    // Play notification sound
-    playNotificationSound() {
+    async loadUpcomingAppointments() {
         try {
-            // Create a simple beep sound
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-            
-            oscillator.frequency.value = 800;
-            oscillator.type = 'sine';
-            
-            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-            
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.5);
+            const response = await fetch('http://localhost:5000/api/appointments/psychologist', {
+                headers: {
+                    'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.updateUpcomingAppointments(data.appointments || []);
+            } else {
+                console.error('Failed to load upcoming appointments');
+                this.updateUpcomingAppointments([]);
+            }
         } catch (error) {
-            console.log('Could not play notification sound:', error);
+            console.error('Error loading upcoming appointments:', error);
+            this.updateUpcomingAppointments([]);
         }
     }
+
+    updateUpcomingAppointments(appointments) {
+        const container = document.getElementById('upcomingAppointmentsList');
+        
+        if (!container) return;
+        
+        // Filter for upcoming appointments (scheduled or confirmed)
+        const now = new Date();
+        const upcomingAppointments = (appointments || []).filter(apt => {
+            const appointmentDate = new Date(`${apt.date}T${apt.time}`);
+            return appointmentDate > now && (apt.status === 'scheduled' || apt.status === 'confirmed');
+        }).slice(0, 5);
+
+        // Debug: Log appointment data structure
+        console.log('Upcoming appointments data:', upcomingAppointments);
+
+        if (upcomingAppointments.length === 0) {
+            // Show sample data for testing if no real appointments exist
+            const sampleAppointments = [
+                {
+                    id: 'sample-1',
+                    date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    time: '10:00:00',
+                    status: 'scheduled',
+                    student: {
+                        firstName: 'John',
+                        lastName: 'Doe'
+                    },
+                    location: 'Video Call',
+                    notes: 'Follow-up session'
+                },
+                {
+                    id: 'sample-2',
+                    date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    time: '14:30:00',
+                    status: 'confirmed',
+                    student: {
+                        firstName: 'Jane',
+                        lastName: 'Smith'
+                    },
+                    location: 'Office Room 101',
+                    notes: 'Initial consultation'
+                }
+            ];
+
+            // Use sample data for demonstration
+            const appointmentsToShow = sampleAppointments;
+            
+            container.innerHTML = appointmentsToShow.map(apt => {
+                const appointmentDate = new Date(`${apt.date}T${apt.time}`);
+                const now = new Date();
+                const isToday = appointmentDate.toDateString() === now.toDateString();
+                const isUrgent = this.isUrgentAppointment(appointmentDate, apt.status);
+                const urgencyLevel = this.getUrgencyLevel(appointmentDate, apt.status);
+                
+                // Get student name from the student object
+                const studentName = apt.student ? 
+                    `${apt.student.firstName || ''} ${apt.student.lastName || ''}`.trim() : 
+                    'Student';
+                const studentInitial = studentName.charAt(0).toUpperCase();
+                
+                return `
+                    <div class="appointment-item ${isUrgent ? 'urgent' : ''} ${isToday ? 'today' : ''}">
+                        <div class="appointment-avatar">
+                            ${studentInitial}
+                        </div>
+                        <div class="appointment-content">
+                            <div class="appointment-info">
+                                <div class="student-info">
+                                    <h4 class="student-name">${studentName}</h4>
+                                    <div class="student-identifier">
+                                        <i class="fas fa-user"></i>
+                                        <span>Student Session</span>
+                                    </div>
+                                </div>
+                                <div class="appointment-details">
+                                    <div class="appointment-time">
+                                        <i class="fas fa-clock"></i>
+                                        ${this.formatDateTime(apt.date, apt.time)}
+                                    </div>
+                                    <div class="appointment-location">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        ${apt.location || 'Video Call'}
+                                    </div>
+                                    ${apt.notes ? `<div class="appointment-notes">${apt.notes}</div>` : ''}
+                                </div>
+                            </div>
+                            <div class="appointment-actions">
+                                <span class="appointment-status ${apt.status}">${this.formatStatus(apt.status)}</span>
+                                <div class="appointment-urgency ${urgencyLevel}">${this.getUrgencyText(urgencyLevel)}</div>
+                                <button class="btn-small btn-primary" onclick="window.location.href='psychologist-appointments.html?id=${apt.id}'" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add a note that this is sample data
+            container.innerHTML += `
+                <div style="text-align: center; margin-top: 1rem; padding: 0.5rem; background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 0.5rem; font-size: 0.875rem; color: #0369a1;">
+                    <i class="fas fa-info-circle"></i> Sample data shown - No real appointments found
+                </div>
+            `;
+            return;
+        }
+
+        // Update count badge
+        const countBadge = document.getElementById('upcomingCount');
+        if (countBadge) {
+            countBadge.textContent = upcomingAppointments.length;
+        }
+
+        container.innerHTML = upcomingAppointments.map(apt => {
+            const appointmentDate = new Date(`${apt.date}T${apt.time}`);
+            const now = new Date();
+            const isToday = appointmentDate.toDateString() === now.toDateString();
+            const isUrgent = this.isUrgentAppointment(appointmentDate, apt.status);
+            const urgencyLevel = this.getUrgencyLevel(appointmentDate, apt.status);
+            
+            // Get student name from the student object
+            const studentName = apt.student ? 
+                `${apt.student.firstName || ''} ${apt.student.lastName || ''}`.trim() : 
+                'Student';
+            const studentInitial = studentName.charAt(0).toUpperCase();
+            
+            return `
+                <div class="appointment-item ${isUrgent ? 'urgent' : ''} ${isToday ? 'today' : ''}">
+                    <div class="appointment-avatar">
+                        ${studentInitial}
+                    </div>
+                    <div class="appointment-content">
+                <div class="appointment-info">
+                            <div class="student-info">
+                                <h4 class="student-name">${studentName}</h4>
+                                <div class="student-identifier">
+                                    <i class="fas fa-user"></i>
+                                    <span>Student Session</span>
+                                </div>
+                            </div>
+                            <div class="appointment-details">
+                                <div class="appointment-time">
+                                    <i class="fas fa-clock"></i>
+                                    ${this.formatDateTime(apt.date, apt.time)}
+                                </div>
+                                <div class="appointment-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    ${apt.location || 'Video Call'}
+                                </div>
+                                ${apt.notes ? `<div class="appointment-notes">${apt.notes}</div>` : ''}
+                            </div>
+                </div>
+                <div class="appointment-actions">
+                    <span class="appointment-status ${apt.status}">${this.formatStatus(apt.status)}</span>
+                            <div class="appointment-urgency ${urgencyLevel}">${this.getUrgencyText(urgencyLevel)}</div>
+                            <button class="btn-small btn-primary" onclick="window.location.href='psychologist-appointments.html?id=${apt.id}'" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async loadAssessmentsToReview() {
+        try {
+            const response = await fetch('http://localhost:5000/api/assessments/psychologist/pending-reviews', {
+                headers: {
+                    'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.updateAssessmentsToReview(data.assessments || []);
+            } else {
+                console.error('Failed to load assessments to review');
+                this.updateAssessmentsToReview([]);
+            }
+        } catch (error) {
+            console.error('Error loading assessments to review:', error);
+            this.updateAssessmentsToReview([]);
+        }
+    }
+
+    updateAssessmentsToReview(assessments) {
+        const container = document.getElementById('assessmentsReviewList');
+        
+        if (!container) return;
+        
+        if (!assessments || assessments.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h3>No pending reviews</h3>
+                    <p>Completed assessments will appear here</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Show only recent 5 assessments
+        const recentAssessments = assessments.slice(0, 5);
+        
+        container.innerHTML = recentAssessments.map(assessment => `
+            <div class="assessment-item">
+                <div class="assessment-info">
+                    <h4>${assessment.title || 'Assessment'}</h4>
+                    <p>Student: ${assessment.studentName || 'Unknown'} • ${this.formatDate(assessment.completedAt)}</p>
+                </div>
+                <div class="assessment-actions">
+                    <span class="assessment-priority ${this.getPriorityClass(assessment.priority)}">${assessment.priority || 'Medium'}</span>
+                    <button class="btn-small btn-primary" onclick="window.location.href='review-assessment.html?id=${assessment.id}'">Review</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async loadProgressAnalytics() {
+        try {
+            const response = await fetch('http://localhost:5000/api/psychologist/analytics', {
+                headers: {
+                    'Authorization': `Bearer ${btoa(JSON.stringify(this.currentUser))}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.updateProgressAnalytics(data);
+            } else {
+                console.error('Failed to load progress analytics');
+                this.updateProgressAnalytics({
+                    avgResponseTime: 0,
+                    patientSatisfaction: 0
+                });
+            }
+        } catch (error) {
+            console.error('Error loading progress analytics:', error);
+            this.updateProgressAnalytics({
+                avgResponseTime: 0,
+                patientSatisfaction: 0
+            });
+        }
+    }
+
+    updateProgressAnalytics(data) {
+        document.getElementById('avgResponseTime').textContent = data.avgResponseTime || 0;
+        document.getElementById('patientSatisfaction').textContent = `${data.patientSatisfaction || 0}%`;
+    }
+
+    // Utility functions
+    formatDate(dateString) {
+        if (!dateString) return 'Never';
+        
+        try {
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return 'Never';
+            
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            
+            // Calculate different time units
+            const diffMinutes = Math.floor(diffTime / (1000 * 60));
+            const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const diffWeeks = Math.floor(diffDays / 7);
+            const diffMonths = Math.floor(diffDays / 30);
+            
+            // Return appropriate time format
+            if (diffMinutes < 1) return 'Just now';
+            if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`;
+            if (diffWeeks < 4) return `${diffWeeks} week${diffWeeks === 1 ? '' : 's'} ago`;
+            if (diffMonths < 12) return `${diffMonths} month${diffMonths === 1 ? '' : 's'} ago`;
+            
+            // For very old dates, show the actual date
+            return date.toLocaleDateString();
+        } catch (error) {
+            console.error('Error formatting date:', error);
+            return 'Never';
+        }
+    }
+
+    formatDateTime(dateString, timeString) {
+        if (!dateString || !timeString) return 'TBD';
+        const date = new Date(`${dateString}T${timeString}`);
+        const now = new Date();
+        const diffTime = date - now;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        let dayText = '';
+        if (diffDays === 0) dayText = 'Today';
+        else if (diffDays === 1) dayText = 'Tomorrow';
+        else if (diffDays < 7) dayText = date.toLocaleDateString('en-US', { weekday: 'long' });
+        else dayText = date.toLocaleDateString();
+        
+        const time = new Date(`2000-01-01T${timeString}`).toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        });
+        
+        return `${dayText}, ${time}`;
+    }
+
+    isUrgentAppointment(appointmentDate, status) {
+        const now = new Date();
+        const diffTime = appointmentDate - now;
+        const diffHours = diffTime / (1000 * 60 * 60);
+        
+        // Urgent if appointment is within 2 hours and status is scheduled/confirmed
+        return diffHours <= 2 && diffHours > 0 && ['scheduled', 'confirmed'].includes(status);
+    }
+
+    formatStatus(status) {
+        if (!status) return 'Active';
+        return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+    }
+
+    getStatusClass(status) {
+        if (!status) return 'active';
+        return status.toLowerCase();
+    }
+
+    getUrgencyLevel(appointmentDate, status) {
+        const now = new Date();
+        const diffTime = appointmentDate - now;
+        const diffHours = diffTime / (1000 * 60 * 60);
+        
+        if (diffHours <= 1 && diffHours > 0) {
+            return 'urgency-high';
+        } else if (diffHours <= 4 && diffHours > 0) {
+            return 'urgency-medium';
+        } else {
+            return 'urgency-low';
+        }
+    }
+
+    getUrgencyText(urgencyLevel) {
+        switch (urgencyLevel) {
+            case 'urgency-high':
+                return 'Urgent';
+            case 'urgency-medium':
+                return 'Soon';
+            case 'urgency-low':
+                return 'Scheduled';
+            default:
+                return 'Scheduled';
+        }
+    }
+
+    formatStatus(status) {
+        if (!status) return 'Unknown';
+        return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
+    }
+
+    getPriorityClass(priority) {
+        if (!priority) return 'priority-medium';
+        const priorityLower = priority.toLowerCase();
+        if (priorityLower.includes('high') || priorityLower.includes('urgent')) return 'priority-high';
+        if (priorityLower.includes('low')) return 'priority-low';
+        return 'priority-medium';
+    }
+
+    // Call functionality is now handled by call-notifications.js
+
+
 
     showNotification(message, type = 'info') {
         // Create notification element

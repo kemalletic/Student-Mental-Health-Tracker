@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Meeting Link</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Debug Meeting Link Flow</h1>
+    <div id="status">Connecting...</div>
+    <div id="logs"></div>
+    
+    <script>
+        const status = document.getElementById('status');
+        const logs = document.getElementById('logs');
+        
+        function log(message) {
+            console.log(message);
+            logs.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+        }
+        
+        // Test as psychologist
+        const socket = io('http://localhost:5000');
+        
+        socket.on('connect', () => {
+            log('WebSocket connected');
+            status.textContent = 'Connected';
+            
+            // Join as psychologist
+            const joinData = {
+                userId: 1, // Assuming psychologist ID is 1
+                userType: 'psychologist',
+                name: 'Dr. Test Psychologist'
+            };
+            
+            log('Joining as psychologist: ' + JSON.stringify(joinData));
+            socket.emit('join', joinData);
+        });
+        
+        socket.on('joined', (data) => {
+            log('Joined WebSocket: ' + JSON.stringify(data));
+        });
+        
+        socket.on('incomingCall', (data) => {
+            log('Received incoming call: ' + JSON.stringify(data));
+        });
+        
+        socket.on('meetingLinkReceived', (data) => {
+            log('Received meeting link: ' + JSON.stringify(data));
+            alert('Meeting link received: ' + data.meetingData.meetingLink);
+        });
+        
+        socket.on('disconnect', () => {
+            log('WebSocket disconnected');
+            status.textContent = 'Disconnected';
+        });
+        
+        socket.on('connect_error', (error) => {
+            log('WebSocket error: ' + error);
+            status.textContent = 'Error: ' + error;
+        });
+        
+        // Test sending meeting link
+        function testSendMeetingLink() {
+            fetch('http://localhost:5000/api/calls/send-meeting-link', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + btoa(JSON.stringify({id: 2, role: 'student', firstName: 'Test', lastName: 'Student'}))
+                },
+                body: JSON.stringify({
+                    meetingLink: 'https://meet.google.com/test-meeting-123',
+                    meetingId: 'test-meeting-123'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                log('Send meeting link response: ' + JSON.stringify(data));
+            })
+            .catch(error => {
+                log('Error sending meeting link: ' + error);
+            });
+        }
+        
+        // Add test button
+        const button = document.createElement('button');
+        button.textContent = 'Test Send Meeting Link';
+        button.onclick = testSendMeetingLink;
+        document.body.appendChild(button);
+    </script>
+</body>
+</html>

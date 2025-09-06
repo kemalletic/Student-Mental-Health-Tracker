@@ -141,8 +141,8 @@
 }
 
 .nav-links span {
-    font-weight: 500;
-    font-size: 0.95rem;
+    font-weight: 700;
+    font-size: 1.05rem;
     letter-spacing: 0.5px;
 }
 
@@ -194,8 +194,8 @@
     padding: 0.75rem 1rem;
     border: none;
     border-radius: var(--radius-lg);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.3s ease;
     text-decoration: none;
@@ -210,10 +210,10 @@
 
 .profile-btn:hover {
     background: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.5);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    color: white;
 }
+
+
 
 .logout-btn {
     background: #dc2626;
@@ -622,9 +622,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.dashboard-mobile-nav:hover i {
-    /* Removed rotation to prevent spinning effect */
-}
 
 .dashboard-mobile-nav:focus {
     outline: 2px solid var(--primary-color);
@@ -654,16 +651,19 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.6);
     z-index: 998;
     opacity: 0;
-    transition: opacity 0.3s ease;
-    backdrop-filter: blur(2px);
+    visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
 .mobile-nav-overlay.show {
     display: block;
     opacity: 1;
+    visibility: visible;
     z-index: 999;
 }
 
@@ -673,31 +673,54 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 280px;
+    width: 320px;
     height: 100%;
     background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
     z-index: 1000;
     transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     overflow-y: auto;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
     border-right: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    visibility: hidden;
 }
 
 .mobile-nav-menu.dashboard-mobile-nav.show {
     display: block;
     transform: translateX(0);
-    animation: slideIn 0.3s ease-out;
+    opacity: 1;
+    visibility: visible;
     z-index: 1000;
+    animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
-@keyframes slideIn {
-    from {
-        transform: translateX(-100%);
+.mobile-nav-menu.dashboard-mobile-nav.closing {
+    animation: slideOutBounce 0.3s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+@keyframes slideOutBounce {
+    0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-100%) scale(0.8);
         opacity: 0;
     }
-    to {
-        transform: translateX(0);
+}
+
+@keyframes slideInBounce {
+    0% {
+        transform: translateX(-100%) scale(0.8);
+        opacity: 0;
+    }
+    50% {
+        transform: translateX(-10%) scale(1.02);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateX(0) scale(1);
         opacity: 1;
     }
 }
@@ -708,6 +731,16 @@
     justify-content: space-between;
     padding: 1.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    animation: slideInFromTop 0.5s ease-out 0.1s forwards;
+    opacity: 0;
+    transform: translateY(-20px);
+}
+
+@keyframes slideInFromTop {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .mobile-nav-menu.dashboard-mobile-nav .logo {
@@ -751,6 +784,28 @@
     margin-top: 1rem;
 }
 
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li {
+    animation: slideInFromLeft 0.6s ease-out forwards;
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(1) { animation-delay: 0.1s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(2) { animation-delay: 0.15s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(3) { animation-delay: 0.2s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(4) { animation-delay: 0.25s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(5) { animation-delay: 0.3s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(6) { animation-delay: 0.35s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(7) { animation-delay: 0.4s; }
+.mobile-nav-menu.dashboard-mobile-nav.show .mobile-nav-links li:nth-child(8) { animation-delay: 0.45s; }
+
+@keyframes slideInFromLeft {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 .mobile-nav-menu.dashboard-mobile-nav .mobile-nav-links li {
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -787,6 +842,108 @@
     border-top: 1px solid rgba(255, 255, 255, 0.2);
     margin-top: auto;
     background: rgba(255, 255, 255, 0.05);
+    animation: fadeInUp 0.8s ease-out 0.5s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Landing Page Mobile Navigation */
+.mobile-nav-menu.landing-mobile-nav {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 320px;
+    height: 100%;
+    background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow-y: auto;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.mobile-nav-menu.landing-mobile-nav.show {
+    display: block;
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    z-index: 1000;
+    animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.mobile-nav-menu.landing-mobile-nav.closing {
+    animation: slideOutBounce 0.3s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+/* Auth Pages Mobile Navigation */
+.mobile-nav-menu:not(.dashboard-mobile-nav):not(.landing-mobile-nav) {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 320px;
+    height: 100%;
+    background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow-y: auto;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.mobile-nav-menu:not(.dashboard-mobile-nav):not(.landing-mobile-nav).show {
+    display: block;
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    z-index: 1000;
+    animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.mobile-nav-menu:not(.dashboard-mobile-nav):not(.landing-mobile-nav).closing {
+    animation: slideOutBounce 0.3s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+/* Apply animations to all mobile navigation types */
+.mobile-nav-menu.show .mobile-nav-header {
+    animation: slideInFromTop 0.5s ease-out 0.1s forwards;
+    opacity: 0;
+    transform: translateY(-20px);
+}
+
+.mobile-nav-menu.show .mobile-nav-links li {
+    animation: slideInFromLeft 0.6s ease-out forwards;
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(1) { animation-delay: 0.1s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(2) { animation-delay: 0.15s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(3) { animation-delay: 0.2s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(4) { animation-delay: 0.25s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(5) { animation-delay: 0.3s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(6) { animation-delay: 0.35s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(7) { animation-delay: 0.4s; }
+.mobile-nav-menu.show .mobile-nav-links li:nth-child(8) { animation-delay: 0.45s; }
+
+.mobile-nav-menu.show .mobile-nav-user-section {
+    animation: fadeInUp 0.8s ease-out 0.5s forwards;
+    opacity: 0;
+    transform: translateY(20px);
 }
 
 .mobile-nav-menu.dashboard-mobile-nav .mobile-nav-user-section .user-name {
@@ -849,8 +1006,8 @@
     padding: 0.75rem 1rem;
     border: none;
     border-radius: var(--radius-lg);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.3s ease;
     text-decoration: none;
@@ -865,7 +1022,10 @@
 
 .mobile-nav-menu.dashboard-mobile-nav .mobile-nav-profile-btn:hover {
     background: rgba(255, 255, 255, 0.25);
+    color: white;
 }
+
+
 
 .mobile-nav-menu.dashboard-mobile-nav .mobile-nav-logout-btn {
     background: rgba(239, 68, 68, 0.8);

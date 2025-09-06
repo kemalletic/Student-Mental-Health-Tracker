@@ -107,7 +107,7 @@ function displayAvailableAssessments(assessments) {
                     </div>
                 </div>
                 <div class="assessment-actions">
-                    <button class="btn btn-primary" onclick="startAssessment(${assessment.id})">
+                    <button class="btn btn-primary" onclick="startAssessment('${assessment.id}')">
                         <i class="fas fa-play"></i> Start Assessment
                     </button>
                 </div>
@@ -120,14 +120,34 @@ function displayAvailableAssessments(assessments) {
 
 // Start a specific assessment
 function startAssessment(assessmentId) {
-    window.location.href = `take-assessment.html?id=${assessmentId}`;
+    // Validate assessment ID
+    if (!assessmentId || assessmentId === 'undefined' || assessmentId === 'null') {
+        console.error('Invalid assessment ID:', assessmentId);
+        showNotification('Invalid assessment ID. Please try again.', 'error');
+        return;
+    }
+    
+    // Sanitize the assessment ID to prevent XSS
+    const sanitizedId = String(assessmentId).replace(/[^a-zA-Z0-9_-]/g, '');
+    if (sanitizedId !== String(assessmentId)) {
+        console.error('Assessment ID contains invalid characters:', assessmentId);
+        showNotification('Invalid assessment ID format.', 'error');
+        return;
+    }
+    
+    window.location.href = `take-assessment.html?id=${encodeURIComponent(assessmentId)}`;
 }
 
 // Load a specific assessment
 async function loadSpecificAssessment(assessmentId) {
     try {
+        // Validate assessment ID
+        if (!assessmentId || assessmentId === 'undefined' || assessmentId === 'null') {
+            throw new Error('Invalid assessment ID');
+        }
+        
         const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        const response = await fetch(`http://localhost:5000/api/assessments/${assessmentId}`, {
+        const response = await fetch(`http://localhost:5000/api/assessments/${encodeURIComponent(assessmentId)}`, {
             headers: {
                 'Authorization': `Bearer ${btoa(JSON.stringify(currentUser))}`,
                 'Content-Type': 'application/json'
@@ -135,7 +155,13 @@ async function loadSpecificAssessment(assessmentId) {
         });
 
         if (!response.ok) {
-            throw new Error('Failed to load assessment');
+            if (response.status === 404) {
+                throw new Error('Assessment not found');
+            } else if (response.status === 403) {
+                throw new Error('You do not have permission to access this assessment');
+            } else {
+                throw new Error('Failed to load assessment');
+            }
         }
 
         currentAssessment = await response.json();
@@ -152,7 +178,12 @@ async function loadSpecificAssessment(assessmentId) {
         
     } catch (error) {
         console.error('Error loading assessment:', error);
-        showNotification('Error loading assessment. Please try again.', 'error');
+        showNotification(error.message || 'Error loading assessment. Please try again.', 'error');
+        
+        // Redirect back to available assessments after error
+        setTimeout(() => {
+            window.location.href = 'take-assessment.html';
+        }, 2000);
     }
 }
 
@@ -228,10 +259,21 @@ function generateAnswerOptions(question, questionIndex) {
 function generateScaleOptions(question, questionIndex) {
     let optionsHtml = '<div class="scale-options">';
     
+    // Handle both object and string cases for scaleLabels
+    let scaleLabels = question.scaleLabels;
+    if (typeof scaleLabels === 'string') {
+        try {
+            scaleLabels = JSON.parse(scaleLabels);
+        } catch (error) {
+            console.error('Error parsing scaleLabels JSON:', error);
+            scaleLabels = {};
+        }
+    }
+    
     for (let i = 1; i <= 5; i++) {
-        const label = question.scaleLabels && question.scaleLabels[i] ? question.scaleLabels[i] : `Option ${i}`;
+        const label = scaleLabels && scaleLabels[i] ? scaleLabels[i] : `Option ${i}`;
         optionsHtml += `
-            <div class="scale-option" data-value="${i}" onclick="selectScaleOption(this, ${questionIndex}, ${i})">
+            <div class="scale-option" data-value="${i}" onclick="selectScaleOption(this, ${questionIndex}, '${i}')">
                 <div class="scale-value">${i}</div>
                 <div class="scale-label">${label}</div>
             </div>
@@ -257,10 +299,21 @@ function generateTextInput(question, questionIndex) {
 function generateMultipleChoiceOptions(question, questionIndex) {
     let optionsHtml = '<div class="multiple-choice-options">';
     
-    if (question.options && question.options.length > 0) {
-        question.options.forEach((option, index) => {
+    // Handle both array and string cases for options
+    let options = question.options;
+    if (typeof options === 'string') {
+        try {
+            options = JSON.parse(options);
+        } catch (error) {
+            console.error('Error parsing options JSON:', error);
+            options = [];
+        }
+    }
+    
+    if (options && Array.isArray(options) && options.length > 0) {
+        options.forEach((option, index) => {
             optionsHtml += `
-                <div class="choice-option" onclick="selectChoiceOption(this, ${questionIndex}, ${option.value})">
+                <div class="choice-option" onclick="selectChoiceOption(this, ${questionIndex}, '${option.value}')">
                     <input type="radio" name="question_${questionIndex}" value="${option.value}">
                     <span>${option.text}</span>
                 </div>

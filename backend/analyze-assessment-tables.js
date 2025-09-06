@@ -100,8 +100,7 @@ async function analyzeAssessmentTables() {
             console.log(`   Text: "${question.questionText || 'No text'}"`);
             console.log(`   Type: ${question.type || 'NULL'}`);
             console.log(`   Assessment: ${question.assessment ? question.assessment.title : 'No assessment'}`);
-            console.log(`   Scale: ${question.scaleMin || 'N/A'} - ${question.scaleMax || 'N/A'}`);
-            console.log(`   Risk Weight: ${question.riskWeight || 'N/A'}`);
+            console.log(`   Scale: 1 - 5 (fixed range)`);
         });
 
         // 3. ANSWERS TABLE

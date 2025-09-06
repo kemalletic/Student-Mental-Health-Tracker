@@ -134,17 +134,6 @@ function addQuestion() {
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label>Risk Weight:</label>
-                    <input type="number" class="form-control risk-weight-input" value="1" min="1" max="5">
-                    <small>How much weight this question carries in risk assessment (1-5)</small>
-                </div>
-                
-                <div class="form-group">
-                    <label>Critical Threshold:</label>
-                    <input type="number" class="form-control critical-threshold-input" value="5" min="1" max="5">
-                    <small>Value above which triggers critical risk alert</small>
-                </div>
             </div>
         </div>
     `;
@@ -194,52 +183,38 @@ function selectQuestionType(element, questionId) {
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label>Risk Weight:</label>
-                    <input type="number" class="form-control risk-weight-input" value="1" min="1" max="5">
-                    <small>How much weight this question carries in risk assessment (1-5)</small>
-                </div>
-                
-                <div class="form-group">
-                    <label>Critical Threshold:</label>
-                    <input type="number" class="form-control critical-threshold-input" value="5" min="1" max="5">
-                    <small>Value above which triggers critical risk alert</small>
-                </div>
             </div>
         `;
     } else if (questionType === 'text') {
         fieldsDiv.innerHTML = `
             <div class="text-fields">
-                <div class="form-group">
-                    <label>Risk Weight:</label>
-                    <input type="number" class="form-control risk-weight-input" value="1" min="1" max="5">
-                    <small>How much weight this question carries in risk assessment (1-5)</small>
-                </div>
             </div>
         `;
     } else if (questionType === 'multiple_choice') {
         fieldsDiv.innerHTML = `
             <div class="multiple-choice-fields">
                 <div class="form-group">
-                    <label>Options:</label>
+                    <label>Answer Options:</label>
+                    <p class="option-help">Enter the text for each answer option. Students will select from these options.</p>
                     <div class="options-container">
                         <div class="option-item">
-                            <input type="text" class="form-control option-text" placeholder="Option 1" value="Yes">
-                            <input type="number" class="form-control option-value" placeholder="Value" value="1">
+                            <input type="text" class="form-control option-text" placeholder="Enter option text..." value="">
+                            <button type="button" class="btn btn-danger remove-option" onclick="this.parentElement.remove()">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                         <div class="option-item">
-                            <input type="text" class="form-control option-text" placeholder="Option 2" value="No">
-                            <input type="number" class="form-control option-value" placeholder="Value" value="0">
+                            <input type="text" class="form-control option-text" placeholder="Enter option text..." value="">
+                            <button type="button" class="btn btn-danger remove-option" onclick="this.parentElement.remove()">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-secondary" onclick="addOption(${questionId})">+ Add Option</button>
+                    <button type="button" class="btn btn-secondary add-option-btn" onclick="addOption(${questionId})">
+                        <i class="fas fa-plus"></i> Add Option
+                    </button>
                 </div>
                 
-                <div class="form-group">
-                    <label>Risk Weight:</label>
-                    <input type="number" class="form-control risk-weight-input" value="1" min="1" max="5">
-                    <small>How much weight this question carries in risk assessment (1-5)</small>
-                </div>
             </div>
         `;
     }
@@ -250,14 +225,12 @@ function addOption(questionId) {
     const optionsContainer = document.querySelector(`#question-${questionId} .options-container`);
     const optionDiv = document.createElement('div');
     optionDiv.className = 'option-item';
-    optionDiv.style.display = 'flex';
-    optionDiv.style.gap = '10px';
-    optionDiv.style.marginBottom = '10px';
     
     optionDiv.innerHTML = `
-        <input type="text" class="form-control option-text" placeholder="Option text" style="flex: 1;">
-        <input type="number" class="form-control option-value" placeholder="Value" style="width: 100px;">
-        <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
+        <input type="text" class="form-control option-text" placeholder="Enter option text..." value="">
+        <button type="button" class="btn btn-danger remove-option" onclick="this.parentElement.remove()">
+            <i class="fas fa-trash"></i>
+        </button>
     `;
     
     optionsContainer.appendChild(optionDiv);
@@ -333,17 +306,13 @@ function collectQuestionsData() {
             questionData.scaleMin = 1;
             questionData.scaleMax = 5;
             questionData.scaleLabels = scaleLabels;
-            questionData.riskWeight = parseInt(div.querySelector('.risk-weight-input').value) || 1;
-            questionData.criticalThreshold = parseInt(div.querySelector('.critical-threshold-input').value) || 5;
         } else if (questionType === 'text') {
-            questionData.riskWeight = parseInt(div.querySelector('.risk-weight-input').value) || 1;
         } else if (questionType === 'multiple_choice') {
             const options = [];
             div.querySelectorAll('.option-item').forEach(item => {
                 const text = item.querySelector('.option-text').value.trim();
-                const value = item.querySelector('.option-value').value;
-                if (text && value !== '') {
-                    options.push({ text, value: parseInt(value) });
+                if (text) {
+                    options.push({ text, value: text }); // Use text as both display and value
                 }
             });
             
@@ -352,7 +321,6 @@ function collectQuestionsData() {
             }
             
             questionData.options = options;
-            questionData.riskWeight = parseInt(div.querySelector('.risk-weight-input').value) || 1;
         }
         
         questions.push(questionData);

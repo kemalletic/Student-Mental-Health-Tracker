@@ -17,8 +17,6 @@ async function testApiRequest() {
                     questionText: 'How are you feeling today?',
                     isRequired: true,
                     order: 1,
-                    scaleMin: 1,
-                    scaleMax: 5,
                     scaleLabels: {
                         '1': 'Not at all',
                         '2': 'Rarely',

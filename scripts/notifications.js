@@ -12,6 +12,10 @@ function initializeNotifications() {
         return;
     }
 
+    // Check if notification elements exist
+    const notificationBell = document.getElementById('notificationBell');
+    const notificationsPanel = document.getElementById('notificationsPanel');
+
     // Load initial notifications
     loadNotifications();
     
@@ -25,7 +29,7 @@ function initializeNotifications() {
 // Connect to WebSocket for real-time notifications
 function connectToWebSocket() {
     const globalCurrentUser = window.currentUser || JSON.parse(localStorage.getItem('currentUser'));
-    if (!globalCurrentUser || globalCurrentUser.role !== 'psychologist') {
+    if (!globalCurrentUser) {
         return;
     }
 
@@ -36,16 +40,17 @@ function connectToWebSocket() {
     notificationSocket = io('http://localhost:5000');
     
     notificationSocket.on('connect', () => {
-        // Join as psychologist
+        // Join as user (student or psychologist)
         notificationSocket.emit('join', {
             userId: globalCurrentUser.id,
-            userType: 'psychologist',
+            userType: globalCurrentUser.role,
             name: fullName
         });
     });
 
     notificationSocket.on('joined', (data) => {
-        // Psychologist joined successfully
+        // User joined successfully
+        console.log('Connected to notification system as:', globalCurrentUser.role);
     });
 
     // Handle real-time notifications
@@ -70,6 +75,22 @@ function connectToWebSocket() {
         } else if (notification.type === 'assessment_assigned') {
             showNotification(`📋 ${notification.message}`, 'info');
             // Refresh notifications to show the new one
+            loadNotifications();
+        } else if (notification.type === 'appointment_scheduled') {
+            showNotification(`📅 ${notification.message}`, 'info');
+            loadNotifications();
+        } else if (notification.type === 'appointment_reminder') {
+            showNotification(`⏰ ${notification.message}`, 'info');
+            loadNotifications();
+        } else if (notification.type === 'message_received') {
+            showNotification(`💬 ${notification.message}`, 'info');
+            loadNotifications();
+        } else if (notification.type === 'assessment_feedback') {
+            showNotification(`📝 ${notification.message}`, 'success');
+            loadNotifications();
+        } else {
+            // Generic notification
+            showNotification(notification.message, 'info');
             loadNotifications();
         }
     });
@@ -157,13 +178,15 @@ function displayNotifications(notifications) {
                 const notificationData = typeof notification.data === 'string' ? 
                     JSON.parse(notification.data) : notification.data;
                 
-                const isAssessmentNotification = notification.type === 'assessment_completed' || 
-                                               notification.type === 'high_risk_assessment';
+                const isClickableNotification = ['assessment_completed', 'high_risk_assessment', 'assessment_assigned', 
+                                               'assessment_feedback', 'appointment_scheduled', 'appointment_reminder', 
+                                               'appointment_cancelled', 'message_received', 'video_call_scheduled', 
+                                               'progress_update', 'resource_shared'].includes(notification.type);
                 
-                const clickHandler = isAssessmentNotification && notificationData?.assessmentId ? 
-                    `onclick="handleNotificationClick('${notification.type}', ${notificationData.assessmentId})"` : '';
+                const clickHandler = isClickableNotification ? 
+                    `onclick="handleNotificationClick('${notification.type}', ${notificationData?.assessmentId || 'null'}, ${notificationData?.appointmentId || 'null'}, ${notificationData?.messageId || 'null'})"` : '';
                 
-                const cursorStyle = isAssessmentNotification ? 'cursor: pointer;' : '';
+                const cursorStyle = isClickableNotification ? 'cursor: pointer;' : '';
                 
                 return `
                     <div class="notification-item ${!notification.isRead ? 'unread' : ''}" 
@@ -176,7 +199,7 @@ function displayNotifications(notifications) {
                             <div class="notification-title">${notification.title}</div>
                             <div class="notification-message">${notification.message}</div>
                             <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
-                            ${isAssessmentNotification ? '<div class="notification-hint">Click to view assessment</div>' : ''}
+                            ${isClickableNotification ? '<div class="notification-hint">Click to view details</div>' : ''}
                         </div>
                     </div>
                 `;
@@ -192,13 +215,15 @@ function displayNotifications(notifications) {
                 const notificationData = typeof notification.data === 'string' ? 
                     JSON.parse(notification.data) : notification.data;
                 
-                const isAssessmentNotification = notification.type === 'assessment_completed' || 
-                                               notification.type === 'high_risk_assessment';
+                const isClickableNotification = ['assessment_completed', 'high_risk_assessment', 'assessment_assigned', 
+                                               'assessment_feedback', 'appointment_scheduled', 'appointment_reminder', 
+                                               'appointment_cancelled', 'message_received', 'video_call_scheduled', 
+                                               'progress_update', 'resource_shared'].includes(notification.type);
                 
-                const clickHandler = isAssessmentNotification && notificationData?.assessmentId ? 
-                    `onclick="handleNotificationClick('${notification.type}', ${notificationData.assessmentId})"` : '';
+                const clickHandler = isClickableNotification ? 
+                    `onclick="handleNotificationClick('${notification.type}', ${notificationData?.assessmentId || 'null'}, ${notificationData?.appointmentId || 'null'}, ${notificationData?.messageId || 'null'})"` : '';
                 
-                const cursorStyle = isAssessmentNotification ? 'cursor: pointer;' : '';
+                const cursorStyle = isClickableNotification ? 'cursor: pointer;' : '';
                 
                 return `
                     <div class="mobile-notification-item ${!notification.isRead ? 'unread' : ''}" 
@@ -211,7 +236,7 @@ function displayNotifications(notifications) {
                             <div class="notification-title">${notification.title}</div>
                             <div class="notification-message">${notification.message}</div>
                             <div class="notification-time">${new Date(notification.createdAt).toLocaleString()}</div>
-                            ${isAssessmentNotification ? '<div class="notification-hint">Click to view assessment</div>' : ''}
+                            ${isClickableNotification ? '<div class="notification-hint">Click to view details</div>' : ''}
                         </div>
                     </div>
                 `;
@@ -229,20 +254,52 @@ function getNotificationIcon(type) {
             return '🚨';
         case 'assessment_assigned':
             return '📋';
-        // Call notification types removed
+        case 'assessment_feedback':
+            return '📊';
+        case 'appointment_scheduled':
+            return '📅';
+        case 'appointment_reminder':
+            return '⏰';
+        case 'appointment_cancelled':
+            return '❌';
+        case 'message_received':
+            return '💬';
+        case 'video_call_scheduled':
+            return '📹';
+        case 'progress_update':
+            return '📈';
+        case 'resource_shared':
+            return '📚';
+        case 'system_announcement':
+            return '📢';
         default:
             return '🔔';
     }
 }
 
 // Handle notification click
-function handleNotificationClick(type, assessmentId) {
+function handleNotificationClick(type, assessmentId, appointmentId, messageId) {
     if (type === 'assessment_completed' || type === 'high_risk_assessment') {
         if (assessmentId) {
             window.location.href = `review-assessment.html?id=${assessmentId}`;
         } else {
             alert('Assessment ID not found');
         }
+    } else if (type === 'assessment_assigned' || type === 'assessment_feedback') {
+        window.location.href = 'take-assessment.html';
+    } else if (type === 'appointment_scheduled' || type === 'appointment_reminder' || type === 'appointment_cancelled') {
+        window.location.href = 'appointments.html';
+    } else if (type === 'message_received') {
+        window.location.href = 'chat.html';
+    } else if (type === 'video_call_scheduled') {
+        window.location.href = 'external-video-call.html';
+    } else if (type === 'progress_update') {
+        window.location.href = 'progress.html';
+    } else if (type === 'resource_shared') {
+        window.location.href = 'resources.html';
+    } else {
+        // Default action - go to dashboard
+        window.location.href = '#dashboard';
     }
 }
 
@@ -255,13 +312,18 @@ function setupNotificationListeners() {
     
     if (notificationBell) {
         notificationBell.addEventListener('click', function() {
-            notificationsPanel.classList.toggle('show');
+            if (notificationsPanel) {
+                const isVisible = notificationsPanel.style.display === 'block';
+                notificationsPanel.style.display = isVisible ? 'none' : 'block';
+            }
         });
     }
     
     if (closeNotifications) {
         closeNotifications.addEventListener('click', function() {
-            notificationsPanel.classList.remove('show');
+            if (notificationsPanel) {
+                notificationsPanel.style.display = 'none';
+            }
         });
     }
     
@@ -322,7 +384,6 @@ function showAssessmentNotification(notification, type) {
                 <p><strong>Student:</strong> ${notification.data?.studentName || 'Unknown'}</p>
                 <p><strong>Assessment:</strong> ${notification.data?.type || 'Unknown'}</p>
                 ${notification.data?.riskLevel ? `<p><strong>Risk Level:</strong> <span class="risk-badge ${notification.data.riskLevel}">${notification.data.riskLevel.toUpperCase()}</span></p>` : ''}
-                ${notification.data?.riskScore ? `<p><strong>Risk Score:</strong> ${notification.data.riskScore}%</p>` : ''}
             </div>
             <div class="notification-actions">
                 <button class="view-assessment-btn" onclick="viewAssessmentFromNotification(${notification.data?.assessmentId})">
@@ -500,21 +561,48 @@ function showNotification(message, type = 'info') {
 // Load user information
 function loadUserInfo() {
     const globalCurrentUser = window.currentUser || JSON.parse(localStorage.getItem('currentUser'));
+    
     if (globalCurrentUser) {
         const userNameElement = document.getElementById('userName');
         const mobileUserNameElement = document.getElementById('mobileUserName');
         
         if (userNameElement) {
             const fullName = globalCurrentUser.firstName && globalCurrentUser.lastName ? 
-                `${globalCurrentUser.firstName} ${globalCurrentUser.lastName}` : 'Psychologist';
+                `${globalCurrentUser.firstName} ${globalCurrentUser.lastName}` : 'Student';
             userNameElement.textContent = fullName;
         }
         
         if (mobileUserNameElement) {
             const fullName = globalCurrentUser.firstName && globalCurrentUser.lastName ? 
-                `${globalCurrentUser.firstName} ${globalCurrentUser.lastName}` : 'Psychologist';
+                `${globalCurrentUser.firstName} ${globalCurrentUser.lastName}` : 'Student';
             mobileUserNameElement.textContent = fullName;
         }
+    } else {
+        // Try to set a fallback name
+        const userNameElement = document.getElementById('userName');
+        const mobileUserNameElement = document.getElementById('mobileUserName');
+        
+        if (userNameElement) {
+            userNameElement.textContent = 'Student';
+        }
+        if (mobileUserNameElement) {
+            mobileUserNameElement.textContent = 'Student';
+        }
+    }
+    
+    // Special handling for progress page
+    if (window.location.pathname.includes('progress.html')) {
+        setTimeout(() => {
+            const userNameElement = document.getElementById('userName');
+            const mobileUserNameElement = document.getElementById('mobileUserName');
+            
+            if (userNameElement && userNameElement.textContent === 'Loading...') {
+                userNameElement.textContent = 'Student';
+            }
+            if (mobileUserNameElement && mobileUserNameElement.textContent === 'Loading...') {
+                mobileUserNameElement.textContent = 'Student';
+            }
+        }, 1000);
     }
     
     // Setup logout functionality
@@ -555,5 +643,15 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Load user information
     loadUserInfo();
+    
+    // Also try to load user info after a short delay in case of timing issues
+    setTimeout(() => {
+        loadUserInfo();
+    }, 100);
+    
+    // Try again after a longer delay for pages that might load slowly
+    setTimeout(() => {
+        loadUserInfo();
+    }, 500);
 });
 

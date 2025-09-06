@@ -1,389 +1,592 @@
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Student dashboard loaded');
-    
-    // Check if user is logged in
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    console.log('Current user:', currentUser);
-    
-    if (!currentUser) {
-        console.log('No user found, redirecting to login');
-        window.location.href = 'login.html';
-        return;
+class StudentDashboard {
+    constructor() {
+        this.currentUser = null;
+        this.progressData = null;
+        this.assessments = [];
+        this.appointments = [];
+        this.psychologist = null;
+        
+        this.init();
     }
 
-    // Update user info in dashboard
+    async init() {
+        console.log('Student dashboard initializing...');
+        
+        // Check authentication
+        if (!this.checkAuth()) {
+            return;
+        }
+
+        // Update user info
+        this.updateUserInfo();
+        
+        // Load all dashboard data
+        await this.loadDashboardData();
+        
+        // Setup event listeners
+        this.setupEventListeners();
+        
+        console.log('Student dashboard initialized successfully');
+    }
+
+    checkAuth() {
+        this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        
+        if (!this.currentUser.id) {
+        console.log('No user found, redirecting to login');
+        window.location.href = 'login.html';
+            return false;
+        }
+
+        return true;
+    }
+
+    updateUserInfo() {
+        const fullName = this.currentUser.firstName && this.currentUser.lastName ? 
+            `${this.currentUser.firstName} ${this.currentUser.lastName}` : 'Student';
+        
+        // Update desktop navigation
     const userNameElement = document.getElementById('userName');
     const welcomeNameElement = document.getElementById('welcomeName');
-    
-    console.log('User name elements found:', { userNameElement, welcomeNameElement });
-    
-    // Use firstName and lastName to construct full name
-    const fullName = currentUser.firstName && currentUser.lastName ? 
-        `${currentUser.firstName} ${currentUser.lastName}` : 'Student';
-    
-    console.log('Full name:', fullName);
-    
     if (userNameElement) userNameElement.textContent = fullName;
     if (welcomeNameElement) welcomeNameElement.textContent = fullName;
 
-    // Mobile navigation elements
-    const mobileNavToggle = document.querySelector('.dashboard-mobile-nav');
-    const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
-    const mobileNavMenu = document.querySelector('.mobile-nav-menu.dashboard-mobile-nav');
-    const mobileNavClose = document.querySelector('.mobile-nav-close');
-    
-    console.log('Mobile nav elements:', {
-        toggle: mobileNavToggle,
-        overlay: mobileNavOverlay,
-        menu: mobileNavMenu,
-        close: mobileNavClose
-    });
-
-    // Update mobile navigation user info
+        // Update mobile navigation
     const mobileUserName = document.getElementById('mobileUserName');
     if (mobileUserName) mobileUserName.textContent = fullName;
-
-    // Handle logout
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        localStorage.removeItem('currentUser');
-        localStorage.removeItem('authToken');
-        window.location.href = 'login.html';
-    });
-
-    // Mobile navigation functionality
-    if (mobileNavToggle) {
-        console.log('Mobile nav toggle found:', mobileNavToggle);
-        mobileNavToggle.addEventListener('click', function() {
-            console.log('Mobile nav toggle clicked');
-            mobileNavOverlay.classList.add('show');
-            mobileNavMenu.classList.add('show');
-        });
-    } else {
-        console.log('Mobile nav toggle NOT found');
     }
 
-    if (mobileNavClose) {
-        mobileNavClose.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('show');
-            mobileNavMenu.classList.remove('show');
-        });
-    }
+    async loadDashboardData() {
+        try {
+            // Load all data in parallel
+            const [progressData, assessments, appointments, psychologist] = await Promise.all([
+                this.loadProgressData(),
+                this.loadAssessments(),
+                this.loadAppointments(),
+                this.loadPsychologistInfo()
+            ]);
 
-    if (mobileNavOverlay) {
-        mobileNavOverlay.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('show');
-            mobileNavMenu.classList.remove('show');
-        });
-    }
-
-    // Handle mobile logout
-    const mobileLogoutBtn = document.getElementById('mobileSidebarLogoutBtn');
-    if (mobileLogoutBtn) {
-        mobileLogoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('currentUser');
-            localStorage.removeItem('authToken');
-            window.location.href = 'login.html';
-        });
-    }
-
-    // Initialize mood chart
-    initializeMoodChart();
-    
-    // Load assessments
-    loadPendingAssessments();
-    
-    // Set up assessment button click handler
-    const viewAssessmentsBtn = document.getElementById('viewAssessmentsBtn');
-    if (viewAssessmentsBtn) {
-        viewAssessmentsBtn.addEventListener('click', () => {
-            window.location.href = 'take-assessment.html';
-        });
-    }
-});
-
-// Load pending assessments for the student dashboard
-async function loadPendingAssessments() {
-    try {
-        console.log('Loading pending assessments...');
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        
-        if (!currentUser || !localStorage.getItem('authToken')) {
-            console.error('No user or token found');
-            return;
+            // Update dashboard with loaded data
+            this.updateDashboard(progressData, assessments, appointments, psychologist);
+            
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            this.showError('Failed to load dashboard data');
         }
-        
-        const response = await fetch('http://localhost:5000/api/assessments/student/pending', {
+    }
+
+    async loadProgressData() {
+        try {
+            const response = await fetch(`${API_CONFIG.BASE_URL}/api/assessments/student/progress`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to load progress data: ${response.status}`);
+            }
+
+            const data = await response.json();
+            this.progressData = data;
+            return data;
+        } catch (error) {
+            console.error('Error loading progress data:', error);
+            return null;
+        }
+    }
+
+    async loadAssessments() {
+        try {
+            const response = await fetch(`${API_CONFIG.BASE_URL}/api/assessments/student/pending`, {
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
                 'Content-Type': 'application/json'
             }
         });
         
-        if (response.ok) {
-            const assessments = await response.json();
-            displayPendingAssessments(assessments.slice(0, 3)); // Show only 3 most recent
-        } else {
-            console.error('Failed to load assessments');
-            document.getElementById('assessmentList').innerHTML = '<div class="error">Failed to load assessments</div>';
-        }
-    } catch (error) {
-        console.error('Error loading assessments:', error);
-        document.getElementById('assessmentList').innerHTML = '<div class="error">Error loading assessments</div>';
-    }
-}
-
-// Display pending assessments
-function displayPendingAssessments(assessments) {
-    const assessmentList = document.getElementById('assessmentList');
-    
-    if (!assessments || assessments.length === 0) {
-        assessmentList.innerHTML = '<div class="no-assessments">No pending assessments</div>';
-        return;
-    }
-    
-    let html = '';
-    assessments.forEach(assessment => {
-        const dueDate = assessment.dueDate ? new Date(assessment.dueDate).toLocaleDateString() : 'No due date';
-        const isOverdue = assessment.dueDate && new Date(assessment.dueDate) < new Date();
-        
-        html += `
-            <div class="assessment-item">
-                <div class="assessment-info">
-                    <div class="assessment-title">${assessment.title}</div>
-                    <div class="assessment-psychologist">Assigned by: ${assessment.psychologist ? assessment.psychologist.firstName + ' ' + assessment.psychologist.lastName : 'Unknown'}</div>
-                    <div class="assessment-due ${isOverdue ? 'overdue' : ''}">Due: ${dueDate}</div>
-                </div>
-                <button class="action-btn small" onclick="takeAssessment(${assessment.id})">
-                    <i class="fas fa-play"></i>
-                    Take Assessment
-                </button>
-            </div>
-        `;
-    });
-    
-    assessmentList.innerHTML = html;
-}
-
-// Take assessment function
-function takeAssessment(assessmentId) {
-    window.open(`take-assessment.html?id=${assessmentId}`, '_blank');
-}
-
-// Load and display assessments - Make sure it's globally available
-window.loadAssessments = async function loadAssessments() {
-    try {
-        console.log('Loading assessments...');
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        console.log('Current user:', currentUser);
-        if (!currentUser) {
-            alert('Please log in to access assessments.');
-            return;
-        }
-        
-        const response = await fetch(`http://localhost:5000/api/assessments/student/pending`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+            if (!response.ok) {
+                throw new Error(`Failed to load assessments: ${response.status}`);
             }
+
+            const assessments = await response.json();
+            this.assessments = assessments;
+            return assessments;
+        } catch (error) {
+            console.error('Error loading assessments:', error);
+            return [];
+        }
+    }
+
+    async loadAppointments() {
+        try {
+            const response = await fetch(`${API_CONFIG.BASE_URL}/api/appointments/student`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to load appointments: ${response.status}`);
+            }
+
+            const appointments = await response.json();
+            this.appointments = appointments;
+            return appointments;
+    } catch (error) {
+            console.error('Error loading appointments:', error);
+            return [];
+        }
+    }
+
+    async loadPsychologistInfo() {
+        try {
+            const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/student/psychologist/${this.currentUser.id}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to load psychologist info: ${response.status}`);
+            }
+
+            const data = await response.json();
+            this.psychologist = data.psychologist;
+            return data.psychologist;
+        } catch (error) {
+            console.error('Error loading psychologist info:', error);
+            // Don't show error notifications for missing psychologist - this is normal for new students
+            return null;
+        }
+    }
+
+    updateDashboard(progressData, assessments, appointments, psychologist) {
+        // Update mental health score
+        this.updateMentalHealthScore(progressData);
+        
+        // Update stats overview
+        this.updateStatsOverview(progressData, assessments, appointments);
+        
+        // Update progress chart
+        this.updateProgressChart(progressData);
+        
+        // Update risk distribution
+        this.updateRiskDistribution(progressData);
+        
+        // Update recent assessments
+        this.updateRecentAssessments(assessments);
+        
+        // Update psychologist info
+        this.updatePsychologistInfo(psychologist);
+        
+        // Update upcoming appointments
+        this.updateUpcomingAppointments(appointments);
+    }
+
+    updateMentalHealthScore(progressData) {
+        const overallScore = progressData?.analytics?.overallScore || 0;
+        const scoreElement = document.getElementById('overallScore');
+        const trendElement = document.getElementById('scoreTrend');
+        const descriptionElement = document.getElementById('scoreDescription');
+        const welcomeMessageElement = document.getElementById('welcomeMessage');
+
+        if (scoreElement) {
+            scoreElement.textContent = overallScore;
+        }
+
+        // Update trend indicator
+        if (trendElement) {
+            const trendIcon = trendElement.querySelector('i');
+            const trendText = trendElement.querySelector('span');
+            
+            if (overallScore >= 80) {
+                trendIcon.className = 'fas fa-arrow-up';
+                trendText.textContent = 'Excellent';
+                trendIcon.style.color = '#10b981';
+            } else if (overallScore >= 60) {
+                trendIcon.className = 'fas fa-arrow-up';
+                trendText.textContent = 'Good';
+                trendIcon.style.color = '#10b981';
+            } else if (overallScore >= 40) {
+                trendIcon.className = 'fas fa-minus';
+                trendText.textContent = 'Stable';
+                trendIcon.style.color = '#f59e0b';
+            } else {
+                trendIcon.className = 'fas fa-arrow-down';
+                trendText.textContent = 'Needs Attention';
+                trendIcon.style.color = '#ef4444';
+            }
+        }
+
+        // Update description
+        if (descriptionElement) {
+            const assessmentCount = progressData?.assessments?.length || 0;
+            descriptionElement.textContent = `Based on ${assessmentCount} completed assessment${assessmentCount !== 1 ? 's' : ''}`;
+        }
+
+        // Update welcome message based on score
+        if (welcomeMessageElement) {
+            if (overallScore >= 80) {
+                welcomeMessageElement.textContent = "You're doing great! Keep up the excellent work.";
+            } else if (overallScore >= 60) {
+                welcomeMessageElement.textContent = "You're making good progress. How are you feeling today?";
+            } else if (overallScore >= 40) {
+                welcomeMessageElement.textContent = "How are you feeling today? Remember, we're here to support you.";
+            } else {
+                welcomeMessageElement.textContent = "How are you feeling today? We're here to help you through this.";
+            }
+        }
+    }
+
+    updateStatsOverview(progressData, assessments, appointments) {
+        const totalAssessments = progressData?.assessments?.length || 0;
+        const reviewedAssessments = progressData?.analytics?.riskDistribution ? 
+            Object.values(progressData.analytics.riskDistribution).reduce((sum, count) => sum + count, 0) - (progressData.analytics.riskDistribution.pending || 0) : 0;
+        const upcomingAppointments = appointments?.filter(apt => {
+            const appointmentDateTime = new Date(`${apt.date}T${apt.time}`);
+            return appointmentDateTime > new Date() && (apt.status === 'scheduled' || apt.status === 'confirmed');
+        }).length || 0;
+        
+        // Calculate improvement rate (simplified)
+        const improvementRate = this.calculateImprovementRate(progressData);
+
+        // Update stat cards
+        this.updateStatCard('totalAssessments', totalAssessments);
+        this.updateStatCard('reviewedAssessments', reviewedAssessments);
+        this.updateStatCard('upcomingAppointments', upcomingAppointments);
+        this.updateStatCard('improvementRate', `${improvementRate}%`);
+    }
+
+    updateStatCard(elementId, value) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    calculateImprovementRate(progressData) {
+        if (!progressData?.assessments || progressData.assessments.length < 2) {
+            return 0;
+        }
+
+        const scores = progressData.assessments.map(assessment => {
+            const riskLevel = assessment.review?.overallRiskLevel || assessment.riskLevel || 'low';
+            const riskLevelScores = {
+                'no_risk': 100,
+                'low': 85,
+                'moderate': 65,
+                'high': 40,
+                'critical': 20
+            };
+            return riskLevelScores[riskLevel] || 50;
         });
 
-        console.log('Response status:', response.status);
-        console.log('Response ok:', response.ok);
+        if (scores.length < 2) return 0;
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Response error:', errorText);
-            throw new Error(`Failed to load assessments: ${response.status}`);
-        }
+        const firstHalf = scores.slice(0, Math.floor(scores.length / 2));
+        const secondHalf = scores.slice(Math.floor(scores.length / 2));
 
-        const assessments = await response.json();
-        console.log('Assessments loaded:', assessments);
+        const firstAvg = firstHalf.reduce((sum, score) => sum + score, 0) / firstHalf.length;
+        const secondAvg = secondHalf.reduce((sum, score) => sum + score, 0) / secondHalf.length;
+
+        return Math.round(((secondAvg - firstAvg) / firstAvg) * 100);
+    }
+
+    updateProgressChart(progressData) {
+        const chartContainer = document.getElementById('progressChart');
+        if (!chartContainer || !progressData?.assessments) return;
+
+        const assessments = progressData.assessments.slice(-6); // Last 6 assessments
         
         if (assessments.length === 0) {
-            alert('No assessments assigned to you at this time.');
+            chartContainer.innerHTML = `
+                <div class="chart-placeholder">
+                    <i class="fas fa-chart-line"></i>
+                    <p>No assessment data available</p>
+                </div>
+            `;
             return;
         }
 
-        // Show assessment selection
-        showAssessmentSelection(assessments);
-
-    } catch (error) {
-        console.error('Error loading assessments:', error);
-        alert('Failed to load assessments. Please try again. Error: ' + error.message);
+        // Create simple chart
+        const chartHtml = this.createProgressChart(assessments);
+        chartContainer.innerHTML = chartHtml;
     }
-}
 
-// Show assessment selection modal - Make sure it's globally available
-window.showAssessmentSelection = function showAssessmentSelection(assessments) {
-    const modal = document.createElement('div');
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-    `;
-
-    const modalContent = document.createElement('div');
-    modalContent.style.cssText = `
-        background: white;
-        padding: 2rem;
-        border-radius: 1rem;
-        max-width: 500px;
-        width: 90%;
-        max-height: 80vh;
-        overflow-y: auto;
-    `;
-
-    let assessmentsHtml = `
-        <h2 style="margin-bottom: 1rem; color: var(--text-primary, #2d3748);">Your Assessments</h2>
-        <div style="margin-bottom: 1rem;">
-            <p style="color: var(--text-secondary, #4a5568);">Select an assessment to take:</p>
+    createProgressChart(assessments) {
+        const maxScore = 100;
+        const chartHeight = 200;
+        
+        let chartHtml = '<div class="progress-chart-svg">';
+        
+        assessments.forEach((assessment, index) => {
+            const riskLevel = assessment.review?.overallRiskLevel || assessment.riskLevel || 'low';
+            const riskLevelScores = {
+                'no_risk': 100,
+                'low': 85,
+                'moderate': 65,
+                'high': 40,
+                'critical': 20
+            };
+            const score = riskLevelScores[riskLevel] || 50;
+            
+            const barHeight = (score / maxScore) * chartHeight;
+            const x = (index / (assessments.length - 1)) * 300;
+            const y = chartHeight - barHeight;
+            
+            const date = new Date(assessment.completedAt).toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            
+            chartHtml += `
+                <div class="chart-bar" style="left: ${x}px; height: ${barHeight}px; bottom: 0;">
+                    <div class="bar-value">${score}</div>
+                    <div class="bar-date">${date}</div>
         </div>
     `;
-
-    assessments.forEach(assessment => {
-        const status = assessment.status === 'completed' ? 'Completed' : 'Pending';
-        const statusColor = assessment.status === 'completed' ? '#48bb78' : '#ed8936';
+        });
         
-        assessmentsHtml += `
-            <div style="
-                border: 1px solid rgba(226, 232, 240, 0.6);
-                border-radius: 0.75rem;
-                padding: 1rem;
-                margin-bottom: 1rem;
-                background: rgba(248, 250, 252, 0.5);
-            ">
-                <h3 style="margin-bottom: 0.5rem; color: var(--text-primary, #2d3748);">${assessment.title}</h3>
-                <p style="margin-bottom: 0.5rem; color: var(--text-secondary, #4a5568); font-size: 0.9rem;">
-                    ${assessment.description || 'No description provided'}
-                </p>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="
-                        background: ${statusColor};
-                        color: white;
-                        padding: 0.25rem 0.75rem;
-                        border-radius: 1rem;
+        chartHtml += '</div>';
+        
+        // Add CSS for the chart
+        chartHtml += `
+            <style>
+                .progress-chart-svg {
+                    position: relative;
+                    height: 200px;
+                    width: 100%;
+                    border-bottom: 2px solid #e2e8f0;
+                    border-left: 2px solid #e2e8f0;
+                }
+                .chart-bar {
+                    position: absolute;
+                    width: 40px;
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    border-radius: 4px 4px 0 0;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: flex-end;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                }
+                .chart-bar:hover {
+                    background: linear-gradient(135deg, #5a67d8, #6b46c1);
+                    transform: scale(1.05);
+                }
+                .bar-value {
+                    position: absolute;
+                    top: -25px;
                         font-size: 0.8rem;
                         font-weight: 600;
-                    ">${status}</span>
+                    color: #2d3748;
+                }
+                .bar-date {
+                    position: absolute;
+                    bottom: -20px;
+                    font-size: 0.7rem;
+                    color: #718096;
+                    white-space: nowrap;
+                }
+            </style>
+        `;
+        
+        return chartHtml;
+    }
+
+    updateRiskDistribution(progressData) {
+        const distribution = progressData?.analytics?.riskDistribution || {
+            no_risk: 0, low: 0, moderate: 0, high: 0, critical: 0, pending: 0
+        };
+
+        this.updateRiskCount('noRiskCount', distribution.no_risk);
+        this.updateRiskCount('lowRiskCount', distribution.low);
+        this.updateRiskCount('moderateRiskCount', distribution.moderate);
+        this.updateRiskCount('highRiskCount', distribution.high);
+        this.updateRiskCount('criticalRiskCount', distribution.critical);
+    }
+
+    updateRiskCount(elementId, count) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = count;
+        }
+    }
+
+    updateRecentAssessments(assessments) {
+        const container = document.getElementById('recentAssessmentList');
+        if (!container) return;
+
+        if (!assessments || assessments.length === 0) {
+            container.innerHTML = '<div class="no-assessments">No recent assessments</div>';
+            return;
+        }
+
+        const recentAssessments = assessments.slice(0, 3); // Show only 3 most recent
+        
+        let html = '';
+        recentAssessments.forEach(assessment => {
+            const dueDate = assessment.dueDate ? new Date(assessment.dueDate).toLocaleDateString() : 'No due date';
+            const isOverdue = assessment.dueDate && new Date(assessment.dueDate) < new Date();
+            const status = assessment.status === 'completed' ? 'Completed' : 'Pending';
+            const statusClass = assessment.status === 'completed' ? 'completed' : 'pending';
+            
+            html += `
+                <div class="assessment-item">
+                    <div class="assessment-info">
+                        <div class="assessment-title">${assessment.title}</div>
+                        <div class="assessment-psychologist">Assigned by: ${assessment.psychologist ? 
+                            `${assessment.psychologist.firstName} ${assessment.psychologist.lastName}` : 'Unknown'}</div>
+                        <div class="assessment-due ${isOverdue ? 'overdue' : ''}">Due: ${dueDate}</div>
+                        <div class="assessment-status ${statusClass}">${status}</div>
+                    </div>
                     ${assessment.status !== 'completed' ? 
-                        `<button onclick="takeAssessment(${assessment.id})" style="
-                            background: var(--primary-color, #4a6cf7);
-                            color: white;
-                            border: none;
-                            padding: 0.5rem 1rem;
-                            border-radius: 0.5rem;
-                            cursor: pointer;
-                            font-weight: 500;
-                        ">Take Assessment</button>` : 
-                        `<span style="color: var(--text-secondary, #4a5568); font-size: 0.9rem;">Already completed</span>`
+                        `<button class="action-btn small" onclick="takeAssessment(${assessment.id})">
+                            <i class="fas fa-play"></i>
+                            Take Assessment
+                        </button>` : 
+                        `<span class="completed-badge">✓ Completed</span>`
                     }
-                </div>
             </div>
         `;
     });
 
-    assessmentsHtml += `
-        <div style="text-align: center; margin-top: 1.5rem;">
-            <button onclick="closeAssessmentModal()" style="
-                background: rgba(74, 108, 247, 0.1);
-                color: var(--primary-color, #4a6cf7);
-                border: 2px solid var(--primary-color, #4a6cf7);
-                padding: 0.75rem 1.5rem;
-                border-radius: 0.75rem;
-                cursor: pointer;
-                font-weight: 600;
-            ">Close</button>
-        </div>
-    `;
+        container.innerHTML = html;
+    }
 
-    modalContent.innerHTML = assessmentsHtml;
-    modal.appendChild(modalContent);
-    document.body.appendChild(modal);
-}
+    updatePsychologistInfo(psychologist) {
+        console.log('Updating psychologist info:', psychologist);
+        const nameElement = document.getElementById('psychologistName');
+        const specialtyElement = document.getElementById('psychologistSpecialty');
 
-// Take assessment - Make sure it's globally available
-window.takeAssessment = function takeAssessment(assessmentId) {
-    window.open(`take-assessment.html?id=${assessmentId}`, '_blank');
-}
+        if (psychologist) {
+            console.log('Psychologist found:', psychologist.firstName, psychologist.lastName);
+            if (nameElement) {
+                nameElement.textContent = `${psychologist.firstName} ${psychologist.lastName}`;
+            }
+            if (specialtyElement) {
+                specialtyElement.textContent = psychologist.specialty || 'Mental Health Professional';
+            }
+        } else {
+            console.log('No psychologist data received');
+            if (nameElement) {
+                nameElement.textContent = 'No psychologist assigned';
+            }
+            if (specialtyElement) {
+                specialtyElement.textContent = 'Contact support for assignment';
+            }
+        }
+    }
 
-// Close assessment modal - Make sure it's globally available
-window.closeAssessmentModal = function closeAssessmentModal() {
-    const modal = document.querySelector('div[style*="position: fixed"]');
-    if (modal) {
-        modal.remove();
+    updateUpcomingAppointments(appointments) {
+        console.log('Updating upcoming appointments:', appointments);
+        const container = document.getElementById('upcomingAppointmentsList');
+        if (!container) return;
+
+        if (!appointments || appointments.length === 0) {
+            container.innerHTML = '<div class="no-appointments">No upcoming appointments</div>';
+            return;
+        }
+
+        // Create appointment date from date and time fields
+        const upcomingAppointments = appointments
+            .map(apt => {
+                // Combine date and time into a single datetime
+                const appointmentDateTime = new Date(`${apt.date}T${apt.time}`);
+                return { ...apt, appointmentDateTime };
+            })
+            .filter(apt => {
+                // Only show confirmed and scheduled appointments that are in the future
+                return apt.appointmentDateTime > new Date() && 
+                       (apt.status === 'scheduled' || apt.status === 'confirmed');
+            })
+            .sort((a, b) => a.appointmentDateTime - b.appointmentDateTime)
+            .slice(0, 3); // Show only 3 upcoming
+
+        if (upcomingAppointments.length === 0) {
+            container.innerHTML = '<div class="no-appointments">No upcoming appointments</div>';
+            return;
+        }
+
+        let html = '';
+        upcomingAppointments.forEach(appointment => {
+            const date = appointment.appointmentDateTime.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+            
+            // Format status for display
+            const statusText = appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1).replace('_', ' ');
+            const statusClass = appointment.status.toLowerCase();
+            
+            // Format appointment type for display
+            const typeText = appointment.type ? appointment.type.charAt(0).toUpperCase() + appointment.type.slice(1).replace('_', ' ') : 'Session';
+            const locationText = appointment.location ? appointment.location.charAt(0).toUpperCase() + appointment.location.slice(1).replace('_', ' ') : '';
+            
+            html += `
+                <div class="appointment-item">
+                    <div class="appointment-info">
+                        <h4>${typeText} with ${appointment.psychologist ? 
+                            `${appointment.psychologist.firstName} ${appointment.psychologist.lastName}` : 'Psychologist'}</h4>
+                        <div class="appointment-date">${date}</div>
+                        ${locationText ? `<div class="appointment-location">${locationText}</div>` : ''}
+                    </div>
+                    <div class="appointment-status ${statusClass}">${statusText}</div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    setupEventListeners() {
+        // Logout buttons
+        const logoutBtn = document.getElementById('logoutBtn');
+        const mobileLogoutBtn = document.getElementById('mobileSidebarLogoutBtn');
+        
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => this.logout());
+        }
+        
+        if (mobileLogoutBtn) {
+            mobileLogoutBtn.addEventListener('click', () => this.logout());
+        }
+
+        // Assessment button
+        const viewAssessmentsBtn = document.getElementById('viewAssessmentsBtn');
+        if (viewAssessmentsBtn) {
+            viewAssessmentsBtn.addEventListener('click', () => {
+                window.location.href = 'take-assessment.html';
+            });
+        }
+    }
+
+    logout() {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('authToken');
+        window.location.href = 'login.html';
+    }
+
+    showError(message) {
+        console.error(message);
+        // You could add a toast notification here
     }
 }
 
-function initializeMoodChart() {
-    const moodChart = document.querySelector('.mood-chart');
-    if (!moodChart) return;
+// Global functions for backward compatibility
+window.takeAssessment = function(assessmentId) {
+    window.open(`take-assessment.html?id=${assessmentId}`, '_blank');
+};
 
-    // Sample mood data (1-5 scale, 5 being best mood)
-    const moodData = [
-        { day: 'Mon', mood: 4, color: '#4a6cf7' },
-        { day: 'Tue', mood: 3, color: '#667eea' },
-        { day: 'Wed', mood: 5, color: '#4a6cf7' },
-        { day: 'Thu', mood: 4, color: '#667eea' },
-        { day: 'Fri', mood: 2, color: '#8b5cf6' },
-        { day: 'Sat', mood: 3, color: '#667eea' },
-        { day: 'Sun', mood: 4, color: '#4a6cf7' }
-    ];
-
-    // Create mood chart visualization
-    const chartContainer = document.createElement('div');
-    chartContainer.className = 'mood-chart-container';
-    
-    moodData.forEach(data => {
-        const barContainer = document.createElement('div');
-        barContainer.className = 'mood-bar-container';
-        
-        const bar = document.createElement('div');
-        bar.className = 'mood-bar';
-        
-        // Calculate bar height (minimum 30px, maximum 120px)
-        const minHeight = 30;
-        const maxHeight = 120;
-        const barHeight = minHeight + (data.mood / 5) * (maxHeight - minHeight);
-        bar.style.height = `${barHeight}px`;
-        
-        // Add mood indicator
-        const moodIndicator = document.createElement('div');
-        moodIndicator.className = 'mood-indicator';
-        moodIndicator.textContent = data.mood;
-        moodIndicator.style.cssText = `
-            position: absolute;
-            top: -25px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: ${data.color};
-            color: white;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 2px 6px;
-            border-radius: 10px;
-            min-width: 20px;
-            text-align: center;
-        `;
-        
-        bar.appendChild(moodIndicator);
-        
-        const label = document.createElement('div');
-        label.className = 'mood-label';
-        label.textContent = data.day;
-        
-        barContainer.appendChild(bar);
-        barContainer.appendChild(label);
-        chartContainer.appendChild(barContainer);
-    });
-
-    moodChart.innerHTML = '';
-    moodChart.appendChild(chartContainer);
-} 
+// Initialize dashboard when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    window.dashboard = new StudentDashboard();
+});

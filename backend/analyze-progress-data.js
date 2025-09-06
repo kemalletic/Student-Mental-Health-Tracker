@@ -45,8 +45,8 @@ async function analyzeProgressData() {
                     const question = answer.question;
                     if (question && question.type === 'scale') {
                         const scaleValue = answer.scaleValue || parseInt(answer.answerValue) || 0;
-                        const scaleMax = question.scaleMax || 5;
-                        const scaleMin = question.scaleMin || 1;
+                        const scaleMax = 5;  // Fixed scale range
+                        const scaleMin = 1;  // Fixed scale range
                         return sum + ((scaleValue - scaleMin) / (scaleMax - scaleMin)) * 100;
                     }
                     return sum + 60; // Default score

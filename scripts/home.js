@@ -1,6 +1,31 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Home.js loaded');
     
+    // Ensure all content is visible by default - more comprehensive
+    const elementsToShow = [
+        '.hero-text', '.hero-visual', '.hero-title', '.hero-description', '.hero-buttons',
+        '.floating-elements', '.features', '.about', '.testimonials', '.contact',
+        '[data-aos]', '.hero-content', '.hero-bg-shapes', '.shape'
+    ];
+    
+    elementsToShow.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => {
+            el.style.opacity = '1';
+            el.style.visibility = 'visible';
+            // Don't override transform for floating elements to preserve animations
+            if (!el.classList.contains('floating-element')) {
+                el.style.transform = 'none';
+            }
+        });
+    });
+    
+    // Handle floating elements separately to preserve their animations
+    document.querySelectorAll('.floating-element').forEach(el => {
+        el.style.opacity = '1';
+        el.style.visibility = 'visible';
+        // Don't override transform - let the CSS animations work
+    });
+    
     // Check authentication status
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     console.log('Current user:', currentUser);
@@ -14,11 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Dashboard button:', dashboardBtn);
     console.log('Logout button:', logoutBtn);
 
-    // Mobile navigation elements
-    const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
-    const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
-    const mobileNavMenu = document.querySelector('.mobile-nav-menu');
-    const mobileNavClose = document.querySelector('.mobile-nav-close');
+    // Mobile navigation elements - handled by mobile-nav.js
 
     // Navbar scroll effect
     const navbar = document.querySelector('.navbar');
@@ -141,27 +162,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Mobile navigation functionality
-    if (mobileNavToggle) {
-        mobileNavToggle.addEventListener('click', function() {
-            mobileNavOverlay.classList.add('active');
-            mobileNavMenu.classList.add('active');
-        });
-    }
+    // Mobile navigation functionality - handled by mobile-nav.js
 
-    if (mobileNavClose) {
-        mobileNavClose.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('active');
-            mobileNavMenu.classList.remove('active');
-        });
-    }
+    // Mobile navigation close functionality - handled by mobile-nav.js
 
-    if (mobileNavOverlay) {
-        mobileNavOverlay.addEventListener('click', function() {
-            mobileNavOverlay.classList.remove('active');
-            mobileNavMenu.classList.remove('active');
-        });
-    }
+    // Mobile navigation overlay functionality - handled by mobile-nav.js
 
     // Handle mobile logout
     const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
@@ -183,12 +188,37 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initialize AOS animations
-    AOS.init({
-        duration: 1000,
-        easing: 'ease-out-cubic',
-        once: true,
-        offset: 100
-    });
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 1000,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 100
+        });
+    } else {
+        console.warn('AOS library not loaded, animations may not work');
+    }
+    
+    // Force visibility after a short delay to override any AOS settings
+    setTimeout(() => {
+        elementsToShow.forEach(selector => {
+            document.querySelectorAll(selector).forEach(el => {
+                el.style.opacity = '1';
+                el.style.visibility = 'visible';
+                // Don't override transform for floating elements to preserve animations
+                if (!el.classList.contains('floating-element')) {
+                    el.style.transform = 'none';
+                }
+            });
+        });
+        
+        // Handle floating elements separately to preserve their animations
+        document.querySelectorAll('.floating-element').forEach(el => {
+            el.style.opacity = '1';
+            el.style.visibility = 'visible';
+            // Don't override transform - let the CSS animations work
+        });
+    }, 100);
 
     // Handle smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {

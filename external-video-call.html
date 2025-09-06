@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/dashboard.css">
     <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="styles/notifications.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -28,21 +29,57 @@
             
             <ul class="nav-links">
                 <li>
-                    <a href="student-dashboard.html">
+                    <a href="psychologist-dashboard.html">
                         <i class="fas fa-home"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
-                    <a href="my-psychologist.html">
-                        <i class="fas fa-user-md"></i>
-                        <span>My Psychologist</span>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
                     </a>
                 </li>
                 <li class="active">
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
-                        <span>Video Call</span>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -51,7 +88,7 @@
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="userName">Loading...</h3>
-                        <p class="user-role">Student</p>
+                        <p class="user-role">Psychologist</p>
                     </div>
                     <div class="user-actions">
                         <button id="logoutBtn" class="logout-btn">
@@ -77,15 +114,66 @@
             </div>
             
             <ul class="mobile-nav-links">
-                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
-                <li><a href="#" id="mobileDashboardLink"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
-                <li><a href="#" id="mobilePatientsLink"><i class="fas fa-users"></i><span>Patients</span></a></li>
-                <li><a href="#appointments"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
-                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
-                <li><a href="#" id="mobileResourcesLink"><i class="fas fa-book"></i><span>Resources</span></a></li>
-                <li><a href="#" id="mobileProgressLink"><i class="fas fa-chart-line"></i><span>Progress</span></a></li>
-                <li><a href="#" id="mobilePsychologistLink"><i class="fas fa-user-md"></i><span>My Psychologist</span></a></li>
-                <li class="active"><a href="#"><i class="fas fa-video"></i><span>Video Call</span></a></li>
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -109,6 +197,29 @@
                         <span>Logout</span>
                     </button>
                 </div>
+            </div>
+        </div>
+
+
+        <!-- Desktop Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeNotifications" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div id="notificationsList">
+                <div class="no-notifications">Loading notifications...</div>
+            </div>
+        </div>
+
+        <!-- Mobile Notifications Panel -->
+        <div class="mobile-notifications-panel" id="mobileNotificationsPanel">
+            <div class="mobile-notifications-header">
+                <h3>Notifications</h3>
+                <button id="closeMobileNotifications" class="mobile-close-btn">&times;</button>
+            </div>
+            <div id="mobileNotificationsList">
+                <div class="no-notifications">Loading notifications...</div>
             </div>
         </div>
 
@@ -504,9 +615,11 @@
         }
     </style>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/external-video-call.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/notifications.js"></script>
 </body>
 </html> 

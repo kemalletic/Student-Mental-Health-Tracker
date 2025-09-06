@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug User Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+        .info { color: blue; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>User Management Debug Tool</h1>
+    
+    <div class="debug-section">
+        <h3>1. Test API Configuration</h3>
+        <button onclick="testConfig()">Test Config</button>
+        <div id="configResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>2. Test Backend Health</h3>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <div id="healthResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>3. Test Authentication</h3>
+        <button onclick="testAuth()">Test Auth Endpoint</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>4. Test Admin Users Endpoint</h3>
+        <button onclick="testAdminUsers()">Test Admin Users</button>
+        <div id="adminUsersResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>5. Login as Admin</h3>
+        <button onclick="loginAsAdmin()">Login as Admin</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>6. Test with Token</h3>
+        <button onclick="testWithToken()">Test Admin Users with Token</button>
+        <div id="tokenResult"></div>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            element.innerHTML += `<div class="${className}">${message}</div>`;
+        }
+        
+        function clear(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+        
+        async function testConfig() {
+            clear('configResult');
+            try {
+                log('configResult', 'API_CONFIG.BASE_URL: ' + API_CONFIG.BASE_URL);
+                log('configResult', 'API_CONFIG.ENDPOINTS.ADMIN: ' + API_CONFIG.ENDPOINTS.ADMIN);
+                log('configResult', 'Full admin URL: ' + (API_CONFIG.BASE_URL + API_CONFIG.ENDPOINTS.ADMIN), 'success');
+            } catch (error) {
+                log('configResult', 'Config error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testHealth() {
+            clear('healthResult');
+            try {
+                const response = await fetch(API_CONFIG.BASE_URL + '/api/health');
+                const data = await response.json();
+                log('healthResult', 'Health check status: ' + response.status, response.ok ? 'success' : 'error');
+                log('healthResult', 'Response: <pre>' + JSON.stringify(data, null, 2) + '</pre>');
+            } catch (error) {
+                log('healthResult', 'Health check error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testAuth() {
+            clear('authResult');
+            try {
+                const response = await fetch(API_CONFIG.BASE_URL + '/api/auth/verify');
+                log('authResult', 'Auth verify status: ' + response.status, response.ok ? 'success' : 'error');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('authResult', 'Error response: ' + errorText);
+                }
+            } catch (error) {
+                log('authResult', 'Auth test error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testAdminUsers() {
+            clear('adminUsersResult');
+            try {
+                const response = await fetch(API_CONFIG.BASE_URL + '/api/admin/users');
+                log('adminUsersResult', 'Admin users status: ' + response.status, response.ok ? 'success' : 'error');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('adminUsersResult', 'Error response: ' + errorText);
+                } else {
+                    const data = await response.json();
+                    log('adminUsersResult', 'Users count: ' + data.length);
+                }
+            } catch (error) {
+                log('adminUsersResult', 'Admin users error: ' + error.message, 'error');
+            }
+        }
+        
+        async function loginAsAdmin() {
+            clear('loginResult');
+            try {
+                const response = await fetch(API_CONFIG.BASE_URL + '/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'Admin123!'
+                    })
+                });
+                
+                log('loginResult', 'Login status: ' + response.status, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('loginResult', 'Login successful! User: ' + data.user.firstName + ' ' + data.user.lastName, 'success');
+                    log('loginResult', 'Role: ' + data.user.role, 'success');
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    log('loginResult', 'Token saved to localStorage', 'success');
+                } else {
+                    const errorData = await response.json();
+                    log('loginResult', 'Login error: ' + errorData.message, 'error');
+                }
+            } catch (error) {
+                log('loginResult', 'Login error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testWithToken() {
+            clear('tokenResult');
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    log('tokenResult', 'No token found. Please login first.', 'error');
+                    return;
+                }
+                
+                const response = await fetch(API_CONFIG.BASE_URL + '/api/admin/users', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                log('tokenResult', 'Admin users with token status: ' + response.status, response.ok ? 'success' : 'error');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('tokenResult', 'Users retrieved: ' + data.length, 'success');
+                    log('tokenResult', 'First user: ' + (data[0] ? data[0].firstName + ' ' + data[0].lastName + ' (' + data[0].role + ')' : 'None'), 'success');
+                } else {
+                    const errorData = await response.json();
+                    log('tokenResult', 'Error: ' + errorData.message, 'error');
+                }
+            } catch (error) {
+                log('tokenResult', 'Token test error: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

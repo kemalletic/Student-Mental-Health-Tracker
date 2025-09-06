@@ -32,14 +32,15 @@ const AssessmentReview = sequelize.define('AssessmentReview', {
         }
     },
     overallRiskLevel: {
-        type: DataTypes.ENUM('low', 'moderate', 'high', 'critical'),
+        type: DataTypes.ENUM('no_risk', 'low', 'moderate', 'high', 'critical'),
         allowNull: false,
         defaultValue: 'low'
     },
     riskScore: {
         type: DataTypes.INTEGER,
         allowNull: true,
-        comment: 'Calculated risk score (0-100)'
+        defaultValue: 0,
+        comment: 'Risk score assigned by psychologist during review'
     },
     clinicalNotes: {
         type: DataTypes.TEXT,

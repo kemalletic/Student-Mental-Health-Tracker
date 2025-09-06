@@ -33,14 +33,6 @@ const Question = sequelize.define('Question', {
         defaultValue: true
     },
     // For scale questions
-    scaleMin: {
-        type: DataTypes.INTEGER,
-        allowNull: true
-    },
-    scaleMax: {
-        type: DataTypes.INTEGER,
-        allowNull: true
-    },
     scaleLabels: {
         type: DataTypes.JSON,
         allowNull: true,
@@ -52,17 +44,6 @@ const Question = sequelize.define('Question', {
         allowNull: true,
         comment: 'Array of choice options'
     },
-    // Risk assessment
-    riskWeight: {
-        type: DataTypes.INTEGER,
-        defaultValue: 1,
-        comment: 'Weight for calculating risk level (1-5)'
-    },
-    criticalThreshold: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        comment: 'Value above which triggers critical risk alert'
-    }
 }, {
     tableName: 'assessment_questions',
     timestamps: true,

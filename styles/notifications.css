@@ -11,14 +11,16 @@
     background: white;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    z-index: 1000;
+    z-index: 10001;
     display: none;
     overflow: hidden;
     border: 1px solid #e5e7eb;
 }
 
 .notifications-panel.show {
-    display: block;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 .notifications-header {

@@ -20,940 +20,794 @@
             visibility: visible !important;
             opacity: 1 !important;
         }
+        
         .welcome-section {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
             color: white !important;
-            padding: 3rem 2rem !important;
-            border-radius: 1.5rem !important;
-            margin-bottom: 2.5rem !important;
+            padding: 2rem !important;
+            border-radius: 1rem !important;
+            margin-bottom: 2rem !important;
+            animation: slideInFromTop 0.8s ease-out !important;
         }
+        
         .dashboard-card {
             background: white !important;
-            padding: 2rem !important;
-            border-radius: 1.5rem !important;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
-            margin-bottom: 2.5rem !important;
-        }
-        /* Action button styles will now use the dashboard.css styles */
-        
-        /* Ensure psychologist dashboard buttons match student dashboard exactly */
-        .quick-actions .action-btn {
-            display: flex !important;
-            align-items: center !important;
-            gap: 0.75rem !important;
-            padding: 1.25rem 2rem !important;
-            background: white !important;
-            border: 2px solid var(--primary-color, #4a6cf7) !important;
+            padding: 1.5rem !important;
             border-radius: 1rem !important;
-            color: var(--primary-color, #4a6cf7) !important;
-            font-weight: 600 !important;
-            font-size: 1rem !important;
-            text-decoration: none !important;
-            transition: all 0.3s ease !important;
-            cursor: pointer !important;
-            box-shadow: 0 8px 25px rgba(74, 108, 247, 0.15) !important;
-            min-width: 180px !important;
-            justify-content: center !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+            margin-bottom: 1.5rem !important;
         }
-        
-        .quick-actions .action-btn:hover {
-            background: var(--primary-color, #4a6cf7) !important;
-            color: white !important;
-            transform: translateY(-3px) !important;
-            box-shadow: 0 15px 35px rgba(74, 108, 247, 0.3) !important;
-            border-color: var(--primary-color, #4a6cf7) !important;
+
+        /* New Dashboard Styles */
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
         }
-        
-        .quick-actions .action-btn i {
-            font-size: 1.2rem !important;
+
+        .welcome-text h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
         }
-        
-        /* Assessment section styles */
-        .assessment-list {
-            margin-bottom: 1rem;
+
+        .welcome-text p {
+            font-size: 1.1rem;
+            opacity: 0.9;
         }
-        
+
+        .mental-health-score {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-circle {
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .score-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .score-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .score-trend i {
+            color: #10b981;
+        }
+
+        .score-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            grid-auto-rows: minmax(120px, auto);
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Card Grid Positioning - Reorganized Layout */
+        .recent-patients {
+            grid-column: 1 / 7;
+            grid-row: 1 / 2;
+            height: 100%;
+        }
+
+        .upcoming-appointments {
+            grid-column: 7 / 13;
+            grid-row: 1 / 2;
+            height: 100%;
+        }
+
+        .assessments-review {
+            grid-column: 1 / 7;
+            grid-row: 2 / 3;
+            height: 100%;
+        }
+
+        .progress-analytics {
+            grid-column: 7 / 13;
+            grid-row: 2 / 3;
+            height: 100%;
+        }
+
+
+        .card-header {
+            padding: 0.75rem 1rem 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .card-subtitle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .count-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            min-width: 1.5rem;
+            text-align: center;
+        }
+
+        .subtitle-text {
+            font-weight: 500;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f7fafc;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4a5568;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: #edf2f7;
+            color: #2d3748;
+        }
+
+        .patient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+            min-height: 60px;
+        }
+
+        .patient-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .patient-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .patient-details h4 {
+            margin: 0 0 0.25rem 0;
+            color: #2d3748;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .patient-details p {
+            margin: 0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .patient-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .patient-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .appointment-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .appointment-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e0;
+        }
+
+        .appointment-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .appointment-item.urgent::before {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+
+        .appointment-item.today::before {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+
+        .appointment-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .appointment-item.urgent .appointment-avatar {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-color: rgba(255, 107, 107, 0.3);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        .appointment-item.today .appointment-avatar {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            border-color: rgba(78, 205, 196, 0.3);
+            box-shadow: 0 2px 8px rgba(78, 205, 196, 0.3);
+        }
+
+        .appointment-content {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .appointment-info {
+            flex: 1;
+        }
+
+        .student-info {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 0.5rem;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #1a202c;
+            margin: 0 0 0.25rem 0;
+            font-size: 1.1rem;
+            letter-spacing: -0.025em;
+        }
+
+        .student-identifier {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8rem;
+            color: #667eea;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .student-identifier i {
+            font-size: 0.75rem;
+        }
+
+        .appointment-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .appointment-time {
+            font-size: 0.875rem;
+            color: #4a5568;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .appointment-time i {
+            color: #667eea;
+            font-size: 0.8rem;
+        }
+
+        .appointment-location {
+            font-size: 0.8rem;
+            color: #718096;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .appointment-location i {
+            color: #a0aec0;
+            font-size: 0.75rem;
+        }
+
+        .appointment-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .appointment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .appointment-status.scheduled {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .appointment-status.confirmed {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .appointment-status.completed {
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+            color: #374151;
+            border: 1px solid #9ca3af;
+        }
+
+        .appointment-status.cancelled {
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+
+        .appointment-status.no_show {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #fbbf24;
+        }
+
+        .appointment-urgency {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .urgency-high {
+            color: #dc2626;
+        }
+
+        .urgency-medium {
+            color: #d97706;
+        }
+
+        .urgency-low {
+            color: #059669;
+        }
+
+        .appointment-notes {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 0.25rem;
+        }
+
         .assessment-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 0.75rem;
-            border: 1px solid #e1e5e9;
-            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
             margin-bottom: 0.5rem;
             background: #f8f9fa;
+            transition: all 0.2s ease;
+            min-height: 60px;
         }
-        
-        .assessment-info {
-            flex: 1;
+
+        .assessment-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
         }
-        
-        .assessment-title {
+
+        .assessment-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: #2d3748;
+            font-size: 1rem;
             font-weight: 600;
-            color: #333;
-            margin-bottom: 0.25rem;
         }
-        
-        .assessment-student {
-            font-size: 0.875rem;
-            color: #666;
+
+        .assessment-info p {
+            margin: 0;
+            color: #718096;
+            font-size: 0.9rem;
         }
-        
-        .assessment-status {
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
+
+        .assessment-priority {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
             font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
         }
-        
-        .status-draft { background: #e9ecef; color: #495057; }
-        .status-active { background: #d4edda; color: #155724; }
-        .status-completed { background: #cce5ff; color: #004085; }
-        .status-archived { background: #f8d7da; color: #721c24; }
-        
-        .assessment-actions {
+
+        .priority-high {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .risk-distribution-content {
+            padding: 1rem;
+        }
+
+        .risk-levels {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem;
+        }
+
+        .risk-item {
+            text-align: center;
+            padding: 1rem 0.5rem;
+            border-radius: 0.75rem;
+            background: #f7fafc;
+            min-height: 80px;
             display: flex;
-            gap: 0.5rem;
-            justify-content: flex-end;
+            flex-direction: column;
+            justify-content: center;
         }
-        
-        .action-btn.small {
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            min-width: auto;
+
+        .risk-item.no-risk { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .risk-item.low { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        .risk-item.moderate { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .risk-item.high { background: linear-gradient(135deg, #fed7d7, #feb2b2); }
+        .risk-item.critical { background: linear-gradient(135deg, #fecaca, #fca5a5); }
+
+        .risk-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            line-height: 1;
         }
-        
+
+        .risk-label {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+
         .loading {
             text-align: center;
-            color: #666;
-            padding: 1rem;
-        }
-    </style>
-    <style>
-        /* Modal Overlay */
-        #addPatientModal.modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(2px);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            animation: fadeIn 0.3s;
-        }
-        #addPatientModal.modal.show {
-            display: flex;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        /* Modal Content */
-        #addPatientModal .modal-content {
-            background: #fff;
-            padding: 2rem 1.5rem;
-            border-radius: 16px;
-            max-width: 500px;
-            width: 95%;
-            margin: 5vh auto;
-            position: relative;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-            animation: fadeIn 0.4s;
-        }
-        #addPatientModal h3 {
-            margin-top: 0;
-            margin-bottom: 1.5rem;
-            font-size: 1.3rem;
-            color: #2a3b4c;
-        }
-        #closeAddPatientModal {
-            position: absolute;
-            top: 10px;
-            right: 20px;
-            font-size: 2rem;
-            color: #888;
-            cursor: pointer;
-            transition: color 0.2s;
-        }
-        #closeAddPatientModal:hover {
-            color: #e74c3c;
-        }
-        #studentListContainer ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        #studentListContainer li {
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.7rem 1rem;
-            border-radius: 8px;
-            background: #f7fafd;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-        }
-        .add-patient-btn {
-            background: #3a86ff;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 0.4rem 1.1rem;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background 0.2s, box-shadow 0.2s;
-            box-shadow: 0 2px 8px rgba(58,134,255,0.08);
-        }
-        .add-patient-btn:hover {
-            background: #265bb5;
-        }
-        #studentListContainer div[style*='color:green'],
-        #studentListContainer div[style*='color:red'] {
-            text-align: center;
-            font-weight: 500;
-            margin-top: 1.5rem;
-        }
-        
-        /* Enhanced table styles */
-        .patient-table table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-        
-        .patient-table th,
-        .patient-table td {
-            padding: 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-        }
-        
-        .patient-table th {
-            background: rgba(74, 108, 247, 0.05);
-            font-weight: 600;
-            color: var(--text-primary, #2d3748);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .patient-table td {
-            color: var(--text-primary, #2d3748);
-            font-weight: 500;
-        }
-        
-        /* Status badge styles */
-        .status-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .status-badge.active {
-            background: rgba(72, 187, 120, 0.1);
-            color: #48bb78;
-            border: 1px solid rgba(72, 187, 120, 0.3);
-        }
-        
-        .status-badge.pending {
-            background: rgba(237, 137, 54, 0.1);
-            color: #ed8936;
-            border: 1px solid rgba(237, 137, 54, 0.3);
-        }
-        
-        /* Action link styles */
-        .action-link {
-            background: var(--primary-color, #4a6cf7);
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-size: 0.8rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .action-link:hover {
-            background: var(--primary-dark, #3a5ce5);
-            transform: translateY(-1px);
-        }
-        
-        /* Session list styles */
-        .session-list {
-            margin-top: 1rem;
-        }
-        
-        .session-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-            transition: all 0.2s ease;
-        }
-        
-        .session-item:last-child {
-            border-bottom: none;
-        }
-        
-        .session-item:hover {
-            background: rgba(74, 108, 247, 0.02);
-            padding-left: 0.5rem;
-            border-radius: 0.5rem;
-        }
-        
-        .session-time {
-            font-weight: 600;
-            color: var(--text-primary, #2d3748);
-            font-size: 0.9rem;
-        }
-        
-        .session-patient {
-            color: var(--text-secondary, #4a5568);
-            font-size: 0.9rem;
-        }
-        
-        /* Small action buttons for session items - different from main action buttons */
-        .session-item .action-btn.small {
-            padding: 0.5rem 1rem !important;
-            font-size: 0.8rem !important;
-            min-width: auto !important;
-            background: var(--primary-color, #4a6cf7) !important;
-            color: white !important;
-            border: none !important;
-            border-radius: 0.5rem !important;
-            font-weight: 500 !important;
-            box-shadow: 0 2px 8px rgba(74, 108, 247, 0.2) !important;
-        }
-        
-        .session-item .action-btn.small:hover {
-            background: var(--primary-dark, #3a5ce5) !important;
-            transform: translateY(-1px) !important;
-            box-shadow: 0 4px 12px rgba(74, 108, 247, 0.3) !important;
-        }
-        
-        /* Alert list styles */
-        .alert-list {
-            margin-top: 1rem;
-        }
-        
-        .alert-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-            transition: all 0.2s ease;
-        }
-        
-        .alert-item:last-child {
-            border-bottom: none;
-        }
-        
-        .alert-item:hover {
-            background: rgba(74, 108, 247, 0.02);
-            padding-left: 0.5rem;
-            border-radius: 0.5rem;
-        }
-        
-        .alert-item.info {
-            color: var(--info, #4299e1);
-        }
-        
-        .alert-item.warning {
-            color: var(--warning, #ed8936);
-        }
-        
-        .alert-item i {
-            font-size: 1.1rem;
-            min-width: 20px;
-        }
-        
-        /* Notification styles */
-        .notification-bell {
-            position: relative;
-            cursor: pointer;
-            padding: 0.75rem;
-            border-radius: 8px;
-            transition: all 0.2s;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .notification-bell:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.05);
-        }
-        
-        .notification-bell i {
-            color: white;
-            font-size: 1.1rem;
-        }
-        
-        .notification-badge {
-            position: absolute;
-            top: 0.25rem;
-            right: 0.25rem;
-            background: #e74c3c;
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            border: 2px solid white;
-            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
-            z-index: 10;
-        }
-        
-        .notifications-panel {
-            position: absolute;
-            top: 100%;
-            right: 0;
-            background: white;
-            border-radius: 1rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            min-width: 300px;
-            max-height: 400px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-        
-        .notifications-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem 1.5rem;
-            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-            background: rgba(74, 108, 247, 0.05);
-        }
-        
-        .notifications-header h3 {
-            margin: 0;
-            color: var(--text-primary, #2d3748);
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .notifications-panel {
-            position: fixed;
-            top: 80px;
-            right: 20px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-            width: 400px;
-            max-height: 500px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-        }
-        .notifications-header {
-            padding: 1rem;
-            border-bottom: 1px solid #e0e0e0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .notification-item {
-            padding: 1rem;
-            border-bottom: 1px solid #f0f0f0;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .notification-item:hover {
-            background: #f8fbff;
-        }
-        .notification-item.unread {
-            background: #f0f8ff;
-            border-left: 4px solid #3a86ff;
-        }
-        .notification-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 0.3rem;
-        }
-        .notification-message {
-            color: #666;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-        }
-        .notification-time {
-            color: #999;
-            font-size: 0.8rem;
-        }
-        .notification-type {
-            display: inline-block;
-            padding: 0.2rem 0.5rem;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        
-
-
-        /* Mobile Notifications Panel */
-        .mobile-notifications-panel {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: white;
-            z-index: 3000; /* Higher than mobile nav (1000) and overlay (999) */
-            display: none;
-            overflow-y: auto;
-            animation: slideInFromRight 0.3s ease;
-            pointer-events: auto; /* Ensure it can receive clicks */
-        }
-        
-        /* Mobile responsive improvements */
-        @media (max-width: 768px) {
-            .dashboard-content {
-                margin-left: 0;
-                padding: 2rem 1rem;
-            }
-            
-            .welcome-section {
-                padding: 2rem 1.5rem;
-                margin-bottom: 2rem;
-            }
-            
-            .welcome-section h1 {
-                font-size: 2rem;
-            }
-            
-            .quick-actions {
-                gap: 1rem;
-                margin-bottom: 2rem;
-            }
-            
-            /* Action button styles now use dashboard.css */
-            
-            .dashboard-grid {
-                gap: 1.5rem;
-                padding: 0;
-            }
-            
-            .dashboard-card {
-                padding: 1.5rem;
-            }
-            
-            .patient-table {
-                overflow-x: auto;
-            }
-            
-            .patient-table table {
-                min-width: 600px;
-            }
-        }
-
-        .mobile-notifications-header {
-            position: sticky;
-            top: 0;
-            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
-            color: white;
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .mobile-notifications-header h3 {
-            margin: 0;
-            font-size: 1.25rem;
-            font-weight: 600;
-        }
-
-        .mobile-close-btn {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 50%;
-            transition: background 0.2s;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-close-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        #mobileNotificationsList {
-            padding: 1rem;
-        }
-
-        .mobile-notification-item {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            transition: all 0.2s;
-        }
-
-        .mobile-notification-item:hover {
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transform: translateY(-1px);
-        }
-
-        .mobile-notification-item.unread {
-            border-left: 4px solid #3a86ff;
-            background: #f8fbff;
-        }
-
-
-
-
-
-        @keyframes slideInFromRight {
-            from {
-                transform: translateX(100%);
-            }
-            to {
-                transform: translateX(0);
-            }
-        }
-
-        /* Mobile notification bell styling */
-        .mobile-nav-user-actions .notification-bell {
-            position: relative;
-            cursor: pointer;
-            padding: 0.75rem;
-            border-radius: 8px;
-            transition: all 0.2s;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            align-self: center;
-            margin: 0 auto;
-        }
-
-        .mobile-nav-user-actions .notification-bell:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.05);
-        }
-
-        .mobile-nav-user-actions .notification-bell i {
-            color: white;
-            font-size: 1.1rem;
-        }
-
-        /* Prevent icon rotations and ensure navbar stays open */
-        .mobile-nav-user-actions .notification-bell:active i,
-        .mobile-nav-user-actions .notification-bell:focus i,
-        .mobile-nav-user-actions .profile-btn:active i,
-        .mobile-nav-user-actions .profile-btn:focus i,
-        .mobile-nav-user-actions .logout-btn:active i,
-        .mobile-nav-user-actions .logout-btn:focus i {
-            transform: none !important;
-            transition: none !important;
-        }
-
-        /* Ensure mobile nav stays open when notifications are active */
-        .mobile-nav-menu.dashboard-mobile-nav.show {
-            z-index: 1000 !important;
-        }
-
-        .mobile-nav-menu.dashboard-mobile-nav {
-            z-index: 1000 !important;
-        }
-
-        /* Prevent notifications panel from affecting navbar visibility */
-        .mobile-notifications-panel {
-            isolation: isolate;
-        }
-
-        /* Ensure mobile nav overlay doesn't interfere with notifications */
-        .mobile-nav-overlay {
-            z-index: 999 !important;
-        }
-
-        /* Prevent any unwanted interactions between panels */
-        .mobile-notifications-panel * {
-            pointer-events: auto;
-        }
-
-        .mobile-nav-user-actions .notification-badge {
-            position: absolute;
-            top: 0.25rem;
-            right: 0.25rem;
-            background: #e74c3c;
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            border: 2px solid white;
-            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
-            z-index: 10;
-        }
-
-        /* Mobile notifications responsive adjustments */
-        @media (max-width: 480px) {
-            .mobile-notifications-header {
-                padding: 0.75rem;
-            }
-            
-            .mobile-notifications-header h3 {
-                font-size: 1.1rem;
-            }
-            
-            .mobile-close-btn {
-                width: 36px;
-                height: 36px;
-                font-size: 1.25rem;
-            }
-            
-            /* Center notification bell on small screens */
-            .mobile-nav-user-actions .notification-bell {
-                align-self: center;
-                margin: 0 auto;
-                width: fit-content;
-            }
-            
-            /* Make notification badge more prominent on small screens */
-            .mobile-nav-user-actions .notification-badge {
-                width: 22px;
-                height: 22px;
-                font-size: 0.8rem;
-                top: 0.2rem;
-                right: 0.2rem;
-            }
-            
-            #mobileNotificationsList {
-                padding: 0.75rem;
-            }
-            
-            .mobile-notification-item {
-                padding: 0.75rem;
-                margin-bottom: 0.75rem;
-            }
-        }
-
-        /* Incoming Call Popup Styles */
-        .incoming-call-popup {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 3000;
-            backdrop-filter: blur(5px);
-            animation: callPopupFadeIn 0.3s ease-out;
-        }
-
-        @keyframes callPopupFadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .call-popup-content {
-            background: white;
-            border-radius: 20px;
+            color: #718096;
             padding: 2rem;
+        }
+
+        .error {
             text-align: center;
-            max-width: 400px;
-            width: 90%;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            animation: callPopupSlideIn 0.4s ease-out;
+            color: #e53e3e;
+            padding: 2rem;
         }
 
-        @keyframes callPopupSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-50px) scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        .no-data {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #718096;
         }
 
-        .call-popup-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            text-align: left;
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
         }
 
-        .call-popup-avatar {
-            background: linear-gradient(135deg, #3a86ff 0%, #5a9cff 100%);
-            border-radius: 50%;
-            width: 80px;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            flex-shrink: 0;
-        }
-
-        .call-popup-info h3 {
-            color: #2a3b4c;
+        .no-data h3 {
             margin: 0 0 0.5rem 0;
-            font-size: 1.3rem;
+            color: #4a5568;
         }
 
-        .call-popup-info p {
-            color: #666;
+        .no-data p {
             margin: 0;
-            font-size: 1rem;
-        }
-
-        .call-popup-actions {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .call-popup-btn {
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 50px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-            min-width: 120px;
-            justify-content: center;
-        }
-
-        .call-popup-btn.accept {
-            background: #28a745;
-            color: white;
-        }
-
-        .call-popup-btn.accept:hover {
-            background: #218838;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
-        }
-
-        .call-popup-btn.decline {
-            background: #dc3545;
-            color: white;
-        }
-
-        .call-popup-btn.decline:hover {
-            background: #c82333;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
-        }
-
-        .call-popup-timer {
-            color: #666;
             font-size: 0.9rem;
-            font-weight: 500;
         }
 
-        .call-popup-timer span {
-            color: #dc3545;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        /* Mobile responsive for call popup */
-        @media (max-width: 768px) {
-            .call-popup-content {
-                margin: 1rem;
-                padding: 1.5rem;
+        @media (max-width: 1200px) {
+            .recent-patients {
+                grid-column: 1 / 7;
+                grid-row: 1 / 2;
             }
 
-            .call-popup-header {
+            .upcoming-appointments {
+                grid-column: 7 / 13;
+                grid-row: 1 / 2;
+            }
+
+            .assessments-review {
+                grid-column: 1 / 7;
+                grid-row: 2 / 3;
+            }
+
+            .progress-analytics {
+                grid-column: 7 / 13;
+                grid-row: 2 / 3;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .welcome-content {
                 flex-direction: column;
                 text-align: center;
+            }
+
+            .mental-health-score {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
                 gap: 1rem;
             }
 
-            .call-popup-actions {
-                flex-direction: column;
-                gap: 0.8rem;
-            }
-
-            .call-popup-btn {
-                width: 100%;
-                min-width: auto;
+            .recent-patients,
+            .upcoming-appointments,
+            .assessments-review,
+            .progress-analytics {
+                grid-column: 1 / 13;
+                grid-row: auto;
             }
         }
 
-        /* Notification Styles */
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            color: white;
-            font-weight: 500;
-            z-index: 4000;
-            transform: translateX(100%);
-            transition: transform 0.3s ease;
-            max-width: 300px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
+        /* Call popup styles are now handled by call-notifications.js */
 
-        .notification.show {
-            transform: translateX(0);
-        }
-
-        .notification-success {
-            background: #28a745;
-        }
-
-        .notification-error {
-            background: #dc3545;
-        }
-
-        .notification-info {
-            background: #17a2b8;
-        }
-
-        .notification-warning {
-            background: #ffc107;
-            color: #212529;
-        }
-
-        /* Meeting Link Popup Styles */
+        /* Meeting link and wait popup styles are now handled by call-notifications.js */
         .meeting-link-popup {
             position: fixed;
             top: 0;
@@ -964,30 +818,55 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 4000;
-            backdrop-filter: blur(5px);
-            animation: meetingLinkPopupFadeIn 0.3s ease-out;
+            z-index: 10001;
+            backdrop-filter: blur(15px);
+            animation: meetingPopupFadeIn 0.4s ease-out;
         }
 
-        @keyframes meetingLinkPopupFadeIn {
+        @keyframes meetingPopupFadeIn {
             from {
                 opacity: 0;
-                transform: scale(0.9);
+                backdrop-filter: blur(0px);
             }
             to {
                 opacity: 1;
-                transform: scale(1);
+                backdrop-filter: blur(15px);
             }
         }
 
         .meeting-link-popup-content {
             background: white;
-            border-radius: 1.5rem;
-            padding: 2rem;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
             max-width: 500px;
             width: 90%;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            animation: meetingPopupSlideIn 0.5s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes meetingPopupSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .meeting-link-popup-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
         }
 
         .meeting-link-popup-header {
@@ -995,74 +874,172 @@
         }
 
         .meeting-link-popup-icon {
-            color: #28a745;
-            margin-bottom: 1rem;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            animation: meetingIconPulse 2s infinite;
+        }
+
+        @keyframes meetingIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         .meeting-link-popup-info h3 {
             color: #2d3748;
-            margin-bottom: 0.5rem;
-            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.75rem;
+            font-weight: 700;
         }
 
-        .meeting-link-popup-info p {
-            color: #718096;
+        .student-name {
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .popup-description {
+            color: #6c757d;
             font-size: 1rem;
+            margin: 0;
+        }
+
+        .meeting-link-display {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+            border: 1px solid #dee2e6;
+        }
+
+        .link-container {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .meeting-link-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: white;
+            color: #4a5568;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s ease;
+        }
+
+        .meeting-link-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .copy-btn {
+            padding: 1rem;
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(237, 137, 54, 0.3);
         }
 
         .meeting-link-popup-actions {
             display: flex;
             gap: 1rem;
             justify-content: center;
-            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
         }
 
         .meeting-link-btn {
-            padding: 0.75rem 1.5rem;
+            padding: 1rem 2rem;
             border: none;
-            border-radius: 0.75rem;
-            cursor: pointer;
-            font-size: 0.9rem;
+            border-radius: 12px;
             font-weight: 600;
-            transition: all 0.2s;
+            cursor: pointer;
+            transition: all 0.3s ease;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .meeting-link-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .meeting-link-btn:hover::before {
+            left: 100%;
         }
 
         .meeting-link-btn.join {
-            background: #28a745;
+            background: linear-gradient(135deg, #48bb78, #38a169);
             color: white;
         }
 
         .meeting-link-btn.join:hover {
-            background: #218838;
+            background: linear-gradient(135deg, #38a169, #2f855a);
             transform: translateY(-2px);
-        }
-
-        .meeting-link-btn.copy {
-            background: #6c757d;
-            color: white;
-        }
-
-        .meeting-link-btn.copy:hover {
-            background: #5a6268;
-            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
         }
 
         .meeting-link-btn.close {
-            background: #dc3545;
+            background: linear-gradient(135deg, #f56565, #e53e3e);
             color: white;
         }
 
         .meeting-link-btn.close:hover {
-            background: #c82333;
+            background: linear-gradient(135deg, #e53e3e, #c53030);
             transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 101, 101, 0.3);
+        }
+
+        .meeting-link-footer {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+        }
+
+        .footer-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+            font-style: italic;
         }
 
         @media (max-width: 768px) {
             .meeting-link-popup-content {
-                padding: 1.5rem;
+                padding: 2rem 1.5rem;
                 margin: 1rem;
             }
             
@@ -1071,14 +1048,208 @@
             }
             
             .meeting-link-btn {
+                min-width: auto;
+            }
+            
+            .link-container {
+                flex-direction: column;
+            }
+            
+            .copy-btn {
+                min-width: auto;
                 width: 100%;
-                justify-content: center;
+            }
+        }
+
+        /* Wait for Meeting Link Popup Styles */
+        .wait-for-meeting-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10002;
+            backdrop-filter: blur(15px);
+            animation: waitPopupFadeIn 0.4s ease-out;
+        }
+
+        @keyframes waitPopupFadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+            to {
+                opacity: 1;
+                backdrop-filter: blur(15px);
+            }
+        }
+
+        @keyframes waitPopupFadeOut {
+            from {
+                opacity: 1;
+                backdrop-filter: blur(15px);
+            }
+            to {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+        }
+
+        .wait-popup-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            animation: waitPopupSlideIn 0.5s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes waitPopupSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .wait-popup-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #f6ad55, #ed8936);
+        }
+
+        .wait-popup-header {
+            margin-bottom: 2rem;
+        }
+
+        .wait-popup-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f6ad55, #ed8936);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 32px rgba(246, 173, 85, 0.3);
+            animation: waitIconPulse 2s infinite;
+        }
+
+        @keyframes waitIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .wait-popup-info h3 {
+            color: #2d3748;
+            margin-bottom: 0.75rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .wait-popup-info .student-name {
+            color: #f6ad55;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .wait-description {
+            color: #6c757d;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .wait-popup-status {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+            border: 1px solid #dee2e6;
+        }
+
+        .waiting-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .waiting-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .waiting-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f6ad55, #ed8936);
+            animation: waitingDotBounce 1.4s infinite ease-in-out both;
+        }
+
+        .waiting-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .waiting-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes waitingDotBounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .waiting-text {
+            color: #4a5568;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .wait-popup-footer {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+        }
+
+        .wait-popup-footer .footer-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .wait-popup-content {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
             }
         }
     </style>
 </head>
 <body>
-
     <div class="dashboard-container">
         <!-- Mobile Navigation Toggle -->
         <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
@@ -1092,12 +1263,11 @@
                     <i class="fas fa-brain"></i>
                     <span>Mental Health Tracker</span>
                 </a>
-
             </div>
             
             <ul class="nav-links">
                 <li class="active">
-                    <a href="#dashboard">
+                    <a href="psychologist-dashboard.html">
                         <i class="fas fa-home"></i>
                         <span>Dashboard</span>
                     </a>
@@ -1109,15 +1279,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
                     <a href="create-assessment.html">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Create Assessment</span>
                     </a>
                 </li>
                 <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
                     </a>
                 </li>
                 <li>
@@ -1127,15 +1303,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Calls</span>
                     </a>
                 </li>
                 <li>
-                    <a href="chat.html">
-                        <i class="fas fa-comments"></i>
-                        <span>Chat</span>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -1185,7 +1367,7 @@
                     </a>
                 </li>
                 <li class="active">
-                    <a href="#dashboard">
+                    <a href="psychologist-dashboard.html">
                         <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a>
@@ -1197,15 +1379,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
                     <a href="create-assessment.html">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Create Assessment</span>
                     </a>
                 </li>
                 <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
                     </a>
                 </li>
                 <li>
@@ -1215,15 +1403,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Calls</span>
                     </a>
                 </li>
                 <li>
-                    <a href="chat.html">
-                        <i class="fas fa-comments"></i>
-                        <span>Chat</span>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -1278,170 +1472,206 @@
 
         <!-- Main Content -->
         <main class="dashboard-content">
+            <!-- Welcome Section with Mental Health Score -->
             <div class="welcome-section">
-                <h1>Welcome, <span id="welcomeName">Psychologist</span>!</h1>
-                <p>Your patient overview and professional dashboard</p>
+                <div class="welcome-content">
+                    <div class="welcome-text">
+                        <h1>Welcome back, <span id="welcomeName">Dr. Smith</span>!</h1>
+                        <p>Your professional dashboard for patient care and mental health management</p>
+                    </div>
+                    <div class="mental-health-score" id="mentalHealthScore">
+                        <div class="score-circle">
+                            <div class="score-value" id="overallScore">--</div>
+                            <div class="score-label">Patient Care Score</div>
+                        </div>
+                        <div class="score-details">
+                            <div class="score-trend" id="scoreTrend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Active</span>
+                            </div>
+                            <div class="score-description" id="scoreDescription">Based on your patient management</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Quick Stats Overview -->
+            <div class="stats-overview" id="statsOverview">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="statsTotalPatients">0</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="statsUpcomingAppointments">0</div>
+                        <div class="stat-label">Upcoming Sessions</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="statsPendingAssessments">0</div>
+                        <div class="stat-label">Pending Reviews</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="statsCompletedReviews">0</div>
+                        <div class="stat-label">Completed Reviews</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
             <div class="quick-actions">
-                <button class="action-btn" id="addPatientBtn" onclick="window.open('add-patient.html', '_blank')">
-                    <i class="fas fa-user-plus"></i>
-                    Add New Patient
-                </button>
-                <button class="action-btn" onclick="window.open('create-assessment.html', '_blank')">
+                <button class="action-btn primary" onclick="window.open('create-assessment.html', '_blank')">
                     <i class="fas fa-clipboard-list"></i>
                     Create Assessment
                 </button>
-                <button class="action-btn" onclick="window.open('patients.html', '_blank')">
+                <button class="action-btn success" onclick="window.open('review-assessments.html', '_blank')">
+                    <i class="fas fa-clipboard-check"></i>
+                    Review Assessments
+                </button>
+                <button class="action-btn secondary" onclick="window.open('patients.html', '_blank')">
                     <i class="fas fa-users"></i>
                     Manage Patients
                 </button>
-                <button class="action-btn" onclick="window.location.href='psychologist-appointments.html'">
+                <button class="action-btn secondary" onclick="window.location.href='psychologist-appointments.html'">
                     <i class="fas fa-calendar-alt"></i>
                     View Appointments
                 </button>
-
-                <button class="action-btn">
-                    <i class="fas fa-chart-line"></i>
-                    View Analytics
+                <button class="action-btn secondary" onclick="window.open('add-patient.html', '_blank')">
+                    <i class="fas fa-user-plus"></i>
+                    Add New Patient
                 </button>
             </div>
 
+            <!-- Main Dashboard Grid -->
             <div class="dashboard-grid">
-                <div class="dashboard-card patient-list">
-                    <h2>Recent Patients</h2>
-                    <div class="patient-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Last Session</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Student A</td>
-                                    <td>2 days ago</td>
-                                    <td><span class="status-badge active">Active</span></td>
-                                    <td><button class="action-link">View Profile</button></td>
-                                </tr>
-                                <tr>
-                                    <td>Student B</td>
-                                    <td>1 week ago</td>
-                                    <td><span class="status-badge pending">Pending</span></td>
-                                    <td><button class="action-link">View Profile</button></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="dashboard-card upcoming-sessions">
-                    <h2>Upcoming Sessions</h2>
-                    <div class="session-list">
-                        <div class="session-item">
-                            <div class="session-time">Today, 2:00 PM</div>
-                            <div class="session-patient">Student A</div>
-                            <button class="action-btn small">Start Session</button>
+                <!-- Recent Patients -->
+                <div class="dashboard-card recent-patients">
+                    <div class="card-header">
+                        <h2><i class="fas fa-users"></i> Recent Patients</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='patients.html'" title="View All Patients">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
                         </div>
-                        <div class="session-item">
-                            <div class="session-time">Tomorrow, 10:00 AM</div>
-                            <div class="session-patient">Student B</div>
-                            <button class="action-btn small">View Details</button>
+                    </div>
+                    <div id="recentPatientsList">
+                        <div class="no-data">
+                            <i class="fas fa-users"></i>
+                            <h3>No patients yet</h3>
+                            <p>Start by adding your first patient</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="dashboard-card alerts">
-                    <h2>Alerts & Notifications</h2>
-                    <div class="alert-list">
-                        <div class="alert-item info">
-                            <i class="fas fa-info-circle"></i>
-                            <span>New patient registration</span>
+                <!-- Upcoming Appointments -->
+                <div class="dashboard-card upcoming-appointments">
+                    <div class="card-header">
+                        <div class="card-title-section">
+                            <h2><i class="fas fa-calendar-alt"></i> Upcoming Sessions</h2>
+                            <div class="card-subtitle">
+                                <span id="upcomingCount" class="count-badge">0</span>
+                                <span class="subtitle-text">sessions scheduled</span>
+                            </div>
                         </div>
-                        <div class="alert-item warning">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <span>Session reminder: Student A at 2:00 PM</span>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='psychologist-appointments.html'" title="View All Appointments">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                            <button class="btn-icon" onclick="window.location.href='psychologist-appointments.html?action=create'" title="Schedule New Appointment">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="upcomingAppointmentsList">
+                        <div class="no-data">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h3>No upcoming sessions</h3>
+                            <p>Your next appointments will appear here</p>
+                            <button class="btn-primary" onclick="window.location.href='psychologist-appointments.html?action=create'">
+                                <i class="fas fa-plus"></i> Schedule Appointment
+                            </button>
                         </div>
                     </div>
                 </div>
-                
-                <div class="dashboard-card assessments">
-                    <h2>Recent Assessments</h2>
-                    <div class="assessment-list" id="assessmentList">
-                        <div class="loading">Loading assessments...</div>
-                    </div>
-                    <div class="assessment-actions">
-                        <button class="action-btn small" onclick="window.open('create-assessment.html', '_blank')">
-                            <i class="fas fa-plus"></i>
-                            Create New
-                        </button>
-                        <button class="action-btn small" onclick="window.open('patients.html', '_blank')">
-                            <i class="fas fa-eye"></i>
-                            View All
-                        </button>
-                    </div>
-                </div>
-            </div>
 
-            <div id="addPatientModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.4); z-index:1000; align-items:center; justify-content:center;">
-                <div class="modal-content" style="background:#fff; padding:2rem; border-radius:8px; max-width:500px; width:90%; margin:5vh auto; position:relative;">
-                    <span id="closeAddPatientModal" style="position:absolute; top:10px; right:20px; font-size:1.5rem; cursor:pointer;">&times;</span>
-                    <h3>Select a Student to Add as Patient</h3>
-                    <div id="studentListContainer">
-                        <div>Loading students...</div>
+                <!-- Assessments to Review -->
+                <div class="dashboard-card assessments-review">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clipboard-check"></i> Assessments to Review</h2>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="window.location.href='patients.html'" title="View All Assessments">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="assessmentsReviewList">
+                        <div class="no-data">
+                            <i class="fas fa-clipboard-check"></i>
+                            <h3>No pending reviews</h3>
+                            <p>Completed assessments will appear here</p>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Progress Analytics -->
+                <div class="dashboard-card progress-analytics">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Risk Level Distribution</h2>
+                    </div>
+                    <div class="risk-distribution-content" id="riskDistribution">
+                        <div class="risk-levels">
+                            <div class="risk-item no-risk">
+                                <div class="risk-count" id="noRiskCount">0</div>
+                                <div class="risk-label">No Risk</div>
+                            </div>
+                            <div class="risk-item low">
+                                <div class="risk-count" id="lowRiskCount">0</div>
+                                <div class="risk-label">Low Risk</div>
+                            </div>
+                            <div class="risk-item moderate">
+                                <div class="risk-count" id="moderateRiskCount">0</div>
+                                <div class="risk-label">Moderate</div>
+                            </div>
+                            <div class="risk-item high">
+                                <div class="risk-count" id="highRiskCount">0</div>
+                                <div class="risk-label">High Risk</div>
+                            </div>
+                            <div class="risk-item critical">
+                                <div class="risk-count" id="criticalRiskCount">0</div>
+                                <div class="risk-label">Critical</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </main>
     </div>
 
-    <!-- Incoming Call Popup -->
-    <div id="incomingCallPopup" class="incoming-call-popup" style="display: none;">
-        <div class="call-popup-content">
-            <div class="call-popup-header">
-                <div class="call-popup-avatar">
-                    <i class="fas fa-user fa-3x"></i>
-                </div>
-                <div class="call-popup-info">
-                    <h3 id="incomingCallStudentName">Student Name</h3>
-                    <p id="incomingCallMessage">Incoming Call</p>
-                </div>
-            </div>
-            <div class="call-popup-actions">
-                <button id="acceptCallBtn" class="call-popup-btn accept">
-                    <i class="fas fa-phone"></i>
-                    Accept
-                </button>
-                <button id="declineCallBtn" class="call-popup-btn decline">
-                    <i class="fas fa-phone-slash"></i>
-                    Decline
-                </button>
-            </div>
-            <div class="call-popup-timer">
-                <span id="callTimer">30</span> seconds remaining
-            </div>
-        </div>
-    </div>
+    <!-- Call popups are now created dynamically by call-notifications.js -->
 
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/psychologist-dashboard.js"></script>
     <script src="scripts/mobile-nav.js"></script>
     <script src="scripts/notifications.js"></script>
-    <script>
-        console.log('Psychologist dashboard HTML loaded');
-        console.log('Dashboard content element:', document.querySelector('.dashboard-content'));
-        console.log('Welcome section element:', document.querySelector('.welcome-section'));
-    </script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // The notification system is now handled by scripts/notifications.js
-        console.log('Psychologist dashboard loaded - notifications handled by shared script');
-    });
-    </script>
-    <script src="scripts/dashboard-nav.js"></script>
+    <script src="scripts/call-notifications.js"></script>
 </body>
-</html> 
+</html>

@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Student Mental Health Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/mobile-nav.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Analytics Page Specific Styles */
+        .analytics-container {
+            padding: 2rem;
+        }
+
+        /* Override dark mode for ALL dashboard cards */
+        .dashboard-card {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        .dashboard-card:hover {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #667eea !important;
+        }
+
+        .dashboard-card .card-header {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        .dashboard-card h2 {
+            color: #2d3748 !important;
+        }
+
+        .dashboard-card .card-subtitle {
+            color: #718096 !important;
+        }
+
+        .dashboard-card .card-actions {
+            background: white !important;
+        }
+
+        .dashboard-card .btn-icon {
+            background: #f7fafc !important;
+            color: #4a5568 !important;
+        }
+
+        .dashboard-card .btn-icon:hover {
+            background: #f1f5f9 !important;
+            color: #4a5568 !important;
+        }
+
+        .dashboard-card .card-content {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        /* Override dark mode for stat cards */
+        .stat-card {
+            background: white !important;
+            color: #2d3748 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        .stat-card:hover {
+            background: white !important;
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-content {
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-value {
+            color: #2d3748 !important;
+        }
+
+        .stat-card .stat-label {
+            color: #718096 !important;
+        }
+
+        /* Override dark mode for user section in navigation */
+        .user-section {
+            background: transparent !important;
+            color: white !important;
+        }
+
+        .user-profile {
+            background: transparent !important;
+            color: white !important;
+        }
+
+        .user-info {
+            color: white !important;
+        }
+
+        .user-name {
+            color: white !important;
+        }
+
+        .user-role {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .user-actions {
+            background: transparent !important;
+        }
+
+        .profile-btn {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+            color: white !important;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.8) !important;
+            color: white !important;
+            border: 1px solid rgba(239, 68, 68, 0.9) !important;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 1) !important;
+            color: white !important;
+        }
+
+        /* Override dark mode for navigation user section specifically */
+        .dashboard-nav .user-section {
+            background: transparent !important;
+            border-top: 2px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .dashboard-nav .user-profile {
+            background: transparent !important;
+        }
+
+        .dashboard-nav .user-info h3 {
+            color: white !important;
+            font-weight: 600 !important;
+            font-size: 1.1rem !important;
+        }
+
+        .dashboard-nav .user-info p {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .dashboard-nav .user-actions {
+            background: transparent !important;
+        }
+
+        .dashboard-nav .profile-btn {
+            background: rgba(255, 255, 255, 0.15) !important;
+            color: white !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .dashboard-nav .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+            color: white !important;
+        }
+
+        .dashboard-nav .logout-btn {
+            background: #dc2626 !important;
+            color: white !important;
+            border: 1px solid #dc2626 !important;
+        }
+
+        .dashboard-nav .logout-btn:hover {
+            background: #b91c1c !important;
+            color: white !important;
+        }
+
+        /* Override main.css nav styles for dashboard - exact match to admin dashboard */
+        .dashboard-nav {
+            font-family: 'Poppins', sans-serif !important;
+        }
+        
+        .dashboard-nav .nav-links {
+            flex: 1;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-nav .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-nav .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 0.75rem;
+            transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-weight: 600;
+        }
+
+        .dashboard-nav .nav-links a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+            transition: width 0.3s ease;
+        }
+
+        .dashboard-nav .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        .dashboard-nav .nav-links a:hover,
+        .dashboard-nav .nav-links a.active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-nav .nav-links a.active {
+            background: rgba(255, 255, 255, 0.25);
+            border-left: 4px solid #fbbf24;
+            padding-left: 1rem;
+        }
+
+        .dashboard-nav .nav-links i {
+            width: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .dashboard-nav .nav-links a:hover i,
+        .dashboard-nav .nav-links a.active i {
+            color: #fbbf24;
+        }
+
+        .dashboard-nav .nav-links span {
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Mobile Navigation Styles */
+        .dashboard-mobile-nav {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        .mobile-nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .mobile-nav-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+            z-index: 1000;
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        .mobile-nav-menu.active {
+            transform: translateX(0);
+        }
+
+        .mobile-nav-overlay.active {
+            display: block;
+        }
+
+        .mobile-nav-menu.active {
+            display: block;
+        }
+
+        .mobile-nav-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-nav-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            text-decoration: none;
+        }
+
+        .mobile-nav-header .logo i {
+            font-size: 1.5rem;
+            color: #fbbf24;
+        }
+
+        .mobile-nav-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .mobile-nav-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-nav-links {
+            padding: 1rem 0;
+        }
+
+        .mobile-nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .mobile-nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            font-weight: 600;
+        }
+
+        .mobile-nav-links a:hover,
+        .mobile-nav-links a.active {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .mobile-nav-links a i {
+            width: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .mobile-nav-links a.active i {
+            color: #fbbf24;
+        }
+
+        .mobile-nav-links a span {
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .mobile-nav-user-section {
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        .mobile-nav-user-profile {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .mobile-nav-user-info h3 {
+            color: white;
+            font-size: 1.1rem;
+            margin: 0 0 0.25rem 0;
+            font-weight: 600;
+        }
+
+        .mobile-nav-user-info p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .mobile-nav-user-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .mobile-nav-profile-btn,
+        .mobile-nav-logout-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .mobile-nav-profile-btn {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-nav-logout-btn {
+            background: rgba(239, 68, 68, 0.8);
+        }
+
+        .mobile-nav-profile-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .mobile-nav-logout-btn:hover {
+            background: rgba(239, 68, 68, 1);
+        }
+
+        /* Welcome Section */
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            color: white;
+        }
+
+        .welcome-text p {
+            font-size: 1.1rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .page-overview {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .overview-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 8px 32px rgba(72, 187, 120, 0.3);
+        }
+
+        .overview-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .overview-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .overview-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .overview-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #48bb78;
+        }
+
+        .overview-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* System Performance Card - Full Width */
+        .performance-card {
+            grid-column: 1 / -1;
+            min-height: 400px;
+        }
+
+        .performance-card .chart-container {
+            height: 350px;
+        }
+
+        /* Activity and Users Cards - Side by Side */
+        .activity-card,
+        .users-card {
+            grid-column: span 1;
+            min-height: 300px;
+        }
+
+        /* Two column layout for activity and users cards */
+        .analytics-grid:has(.activity-card) {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .analytics-grid:has(.activity-card) .performance-card {
+            grid-column: 1 / -1;
+        }
+
+        .analytics-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+        }
+
+        .analytics-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin: 1rem 0;
+        }
+
+        .chart-container canvas {
+            max-height: 250px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-left: 4px solid #667eea;
+            min-height: 90px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.students { border-left-color: #e74c3c; }
+        .stat-card.psychologists { border-left-color: #f39c12; }
+        .stat-card.admins { border-left-color: #9b59b6; }
+        .stat-card.assessments { border-left-color: #2ecc71; }
+        .stat-card.appointments { border-left-color: #3498db; }
+        .stat-card.sessions { border-left-color: #e67e22; }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .stat-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: #48bb78;
+        }
+
+        .stat-change.negative {
+            color: #e53e3e;
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 0.875rem;
+            color: #2d3748;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #718096;
+        }
+
+        /* Top Users */
+        .top-users {
+            list-style: none;
+            padding: 0;
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            min-height: 60px;
+        }
+
+        .top-user > * {
+            display: flex;
+            align-items: center;
+        }
+
+        .top-user:last-child {
+            border-bottom: none;
+        }
+
+        .user-rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-details p {
+            margin: 0.25rem 0 0 0;
+            color: #718096;
+            font-size: 0.75rem;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-score {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #667eea;
+            flex-shrink: 0;
+            text-align: right;
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .analytics-container {
+                padding: 1.5rem;
+            }
+
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+
+            .page-overview {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .overview-circle {
+                width: 80px;
+                height: 80px;
+            }
+
+            .overview-value {
+                font-size: 1.25rem;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .performance-card {
+                grid-column: 1 / -1;
+                min-height: 350px;
+            }
+
+            .performance-card .chart-container {
+                height: 300px;
+            }
+
+            .activity-card,
+            .users-card {
+                grid-column: 1 / -1;
+                min-height: 250px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .dashboard-mobile-nav {
+                display: block;
+            }
+
+            .dashboard-nav {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .dashboard-nav.active {
+                transform: translateX(0);
+            }
+
+            .dashboard-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .analytics-container {
+                padding: 1rem;
+            }
+
+            .welcome-text h1 {
+                font-size: 2rem;
+            }
+
+            .welcome-text p {
+                font-size: 1rem;
+            }
+
+            .page-overview {
+                padding: 1rem;
+            }
+
+            .overview-circle {
+                width: 70px;
+                height: 70px;
+            }
+
+            .overview-value {
+                font-size: 1rem;
+            }
+
+            .overview-label {
+                font-size: 0.75rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 1.25rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+                min-height: 130px;
+            }
+
+            .stat-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.25rem;
+                align-self: center;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .analytics-card {
+                padding: 1.5rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .analytics-container {
+                padding: 0.5rem;
+            }
+
+            .welcome-text h1 {
+                font-size: 1.75rem;
+            }
+
+            .welcome-text p {
+                font-size: 0.9rem;
+            }
+
+            .page-overview {
+                padding: 0.75rem;
+            }
+
+            .overview-circle {
+                width: 60px;
+                height: 60px;
+            }
+
+            .overview-value {
+                font-size: 0.875rem;
+            }
+
+            .overview-label {
+                font-size: 0.625rem;
+            }
+
+            .stat-card {
+                padding: 0.75rem;
+            }
+
+            .stat-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+                align-self: center;
+            }
+
+            .stat-number {
+                font-size: 1.25rem;
+            }
+
+            .analytics-card {
+                padding: 1rem;
+            }
+
+            .chart-container {
+                height: 200px;
+            }
+
+            .performance-card {
+                min-height: 300px;
+            }
+
+            .performance-card .chart-container {
+                height: 250px;
+            }
+
+            .activity-card,
+            .users-card {
+                min-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Mobile Navigation Toggle -->
+        <button class="dashboard-mobile-nav" aria-label="Toggle mobile menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-header">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </a>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-section">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h3 class="user-name" id="userName">Loading...</h3>
+                        <p class="user-role">Administrator</p>
+                    </div>
+                    <div class="user-actions">
+                        <button class="profile-btn" onclick="window.location.href='user-profile.html'">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button id="logoutBtn" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav-overlay"></div>
+        <div class="mobile-nav-menu dashboard-mobile-nav">
+            <div class="mobile-nav-header">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Mental Health Tracker</span>
+                </div>
+                <button class="mobile-nav-close" aria-label="Close mobile menu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="mobile-nav-links">
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="admin-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-psychologist.html">
+                        <i class="fas fa-user-md"></i>
+                        <span>Create Psychologist</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-management.html">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="analytics.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mobile-nav-user-section">
+                <div class="mobile-nav-user-profile">
+                    <div class="mobile-nav-user-info">
+                        <h3 class="user-name" id="mobileUserName">Loading...</h3>
+                        <p class="user-role">Administrator</p>
+                    </div>
+                </div>
+                <div class="mobile-nav-user-actions">
+                    <button class="mobile-nav-profile-btn" onclick="window.location.href='user-profile.html'">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button class="mobile-nav-logout-btn" id="mobileLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="analytics-container">
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <div class="welcome-content">
+                        <div class="welcome-text">
+                            <h1>Analytics Dashboard</h1>
+                            <p>Comprehensive insights and data visualization</p>
+                        </div>
+                        <div class="page-overview" id="pageOverview">
+                            <div class="overview-circle">
+                                <div class="overview-value" id="totalUsersOverview">--</div>
+                                <div class="overview-label">Total Users</div>
+                            </div>
+                            <div class="overview-details">
+                                <div class="overview-trend" id="userTrend">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Growing</span>
+                                </div>
+                                <div class="overview-description" id="userDescription">Real-time analytics and insights</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card students">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalStudents">-</div>
+                            <div class="stat-label">Students</div>
+                            <div class="stat-change positive" id="studentsChange">+12% this month</div>
+                        </div>
+                    </div>
+                    <div class="stat-card psychologists">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalPsychologists">-</div>
+                            <div class="stat-label">Psychologists</div>
+                            <div class="stat-change positive" id="psychologistsChange">+5% this month</div>
+                        </div>
+                    </div>
+                    <div class="stat-card admins">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalAdmins">-</div>
+                            <div class="stat-label">Admins</div>
+                            <div class="stat-change" id="adminsChange">No change</div>
+                        </div>
+                    </div>
+                    <div class="stat-card assessments">
+                        <div class="stat-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalAssessments">-</div>
+                            <div class="stat-label">Assessments</div>
+                            <div class="stat-change positive" id="assessmentsChange">+25% this month</div>
+                        </div>
+                    </div>
+                    <div class="stat-card appointments">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalAppointments">-</div>
+                            <div class="stat-label">Appointments</div>
+                            <div class="stat-change positive" id="appointmentsChange">+18% this month</div>
+                        </div>
+                    </div>
+                    <div class="stat-card sessions">
+                        <div class="stat-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalSessions">-</div>
+                            <div class="stat-label">Sessions</div>
+                            <div class="stat-change positive" id="sessionsChange">+30% this month</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Grid -->
+                <div class="analytics-grid">
+                    <!-- System Performance - Full Width -->
+                    <div class="analytics-card performance-card">
+                        <div class="card-header">
+                            <h3 class="card-title">System Performance</h3>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <button onclick="refreshUserData()" class="refresh-btn" style="background: #667eea; color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Refresh
+                                </button>
+                                <div class="card-icon">
+                                    <i class="fas fa-server"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Activity Feed and Top Users - Side by Side -->
+                    <div class="analytics-card activity-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activity</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                        </div>
+                        <div class="activity-feed" id="activityFeed">
+                            <div class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading activities...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card users-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Active Users</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                        </div>
+                        <ul class="top-users" id="topUsers">
+                            <div class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading users...</p>
+                            </div>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/mobile-nav.js"></script>
+    <script src="scripts/analytics.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in and is admin
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Set user name in the navbar
+            const fullName = currentUser.firstName && currentUser.lastName ? 
+                `${currentUser.firstName} ${currentUser.lastName}` : 'Administrator';
+            document.getElementById('userName').textContent = fullName;
+            document.getElementById('mobileUserName').textContent = fullName;
+
+            // Add logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
+
+            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+            if (mobileLogoutBtn) {
+                mobileLogoutBtn.addEventListener('click', logout);
+            }
+
+            // Mobile navigation functionality
+            const mobileNavToggle = document.querySelector('.dashboard-mobile-nav');
+            const mobileNavMenu = document.querySelector('.mobile-nav-menu');
+            const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
+            const mobileNavClose = document.querySelector('.mobile-nav-close');
+
+            if (mobileNavToggle) {
+                mobileNavToggle.addEventListener('click', function() {
+                    mobileNavMenu.classList.add('active');
+                    mobileNavOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+
+            if (mobileNavClose) {
+                mobileNavClose.addEventListener('click', function() {
+                    closeMobileNav();
+                });
+            }
+
+            if (mobileNavOverlay) {
+                mobileNavOverlay.addEventListener('click', function() {
+                    closeMobileNav();
+                });
+            }
+
+            function closeMobileNav() {
+                mobileNavMenu.classList.remove('active');
+                mobileNavOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            // Close mobile nav when clicking on nav links
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    closeMobileNav();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

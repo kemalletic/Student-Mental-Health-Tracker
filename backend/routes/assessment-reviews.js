@@ -66,7 +66,7 @@ router.get('/assessment/:assessmentId', authenticateToken, requirePsychologist, 
                 include: [{
                     model: Question,
                     as: 'question',
-                    attributes: ['id', 'questionText', 'type', 'scaleMin', 'scaleMax']
+                    attributes: ['id', 'questionText', 'type']
                 }]
             }]
         });
@@ -120,7 +120,6 @@ router.post('/assessment/:assessmentId', authenticateToken, requirePsychologist,
         const { assessmentId } = req.params;
         const {
             overallRiskLevel,
-            riskScore,
             clinicalNotes,
             actionRequired,
             actionDeadline,
@@ -172,7 +171,6 @@ router.post('/assessment/:assessmentId', authenticateToken, requirePsychologist,
             // Update existing review
             await existingReview.update({
                 overallRiskLevel,
-                riskScore,
                 clinicalNotes,
                 actionRequired,
                 actionDeadline: actionDeadline ? new Date(actionDeadline) : null,
@@ -189,7 +187,6 @@ router.post('/assessment/:assessmentId', authenticateToken, requirePsychologist,
                 psychologistId: req.user.id,
                 studentId: assessment.studentId,
                 overallRiskLevel,
-                riskScore,
                 clinicalNotes,
                 actionRequired,
                 actionDeadline: actionDeadline ? new Date(actionDeadline) : null,
@@ -215,7 +212,7 @@ router.post('/assessment/:assessmentId', authenticateToken, requirePsychologist,
                     include: [{
                         model: Question,
                         as: 'question',
-                        attributes: ['id', 'questionText', 'type', 'scaleMin', 'scaleMax']
+                        attributes: ['id', 'questionText', 'type']
                     }]
                 }]
             }]

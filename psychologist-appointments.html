@@ -15,64 +15,10 @@
         .appointments-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
 
-        .appointments-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2.5rem;
-            padding: 2rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
 
-        .appointments-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
-            background-size: 300% 100%;
-            animation: gradientShift 3s ease infinite;
-        }
-
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        .appointments-header h1 {
-            color: white;
-            margin: 0;
-            font-size: 2.5rem;
-            font-weight: 800;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .appointments-header h1 i {
-            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-size: 2.2rem;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 1rem;
-        }
 
         .btn-primary {
             background: linear-gradient(135deg, #4ecdc4, #44a08d);
@@ -474,28 +420,6 @@
         }
 
         @media (max-width: 768px) {
-            .appointments-container {
-                padding: 1rem;
-            }
-            
-            .appointments-header {
-                flex-direction: column;
-                gap: 1rem;
-                text-align: center;
-            }
-            
-            .appointments-header h1 {
-                font-size: 2rem;
-            }
-            
-            .header-actions {
-                flex-direction: column;
-                width: 100%;
-            }
-            
-            .btn-primary {
-                justify-content: center;
-            }
             
             .appointments-stats {
                 grid-template-columns: repeat(2, 1fr);
@@ -575,15 +499,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
                     <a href="create-assessment.html">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Create Assessment</span>
                     </a>
                 </li>
                 <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
                     </a>
                 </li>
                 <li class="active">
@@ -593,15 +523,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Calls</span>
                     </a>
                 </li>
                 <li>
-                    <a href="chat.html">
-                        <i class="fas fa-comments"></i>
-                        <span>Chat</span>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -663,15 +599,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
                     <a href="create-assessment.html">
                         <i class="fas fa-clipboard-list"></i>
                         <span>Create Assessment</span>
                     </a>
                 </li>
                 <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
                     </a>
                 </li>
                 <li class="active">
@@ -681,15 +623,21 @@
                     </a>
                 </li>
                 <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Calls</span>
                     </a>
                 </li>
                 <li>
-                    <a href="chat.html">
-                        <i class="fas fa-comments"></i>
-                        <span>Chat</span>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -722,17 +670,9 @@
         <main class="dashboard-content">
             <div class="appointments-container">
         <!-- Header -->
-        <div class="appointments-header">
-            <h1>
-                <i class="fas fa-calendar-alt"></i>
-                Appointments Management
-            </h1>
-            <div class="header-actions">
-                <button class="btn-primary" onclick="openScheduleModal()">
-                    <i class="fas fa-plus"></i>
-                    Schedule Appointment
-                </button>
-            </div>
+        <div class="welcome-section">
+            <h1>Appointments Management</h1>
+            <p>Manage your patient appointments and schedule new ones</p>
         </div>
 
         <!-- Statistics -->
@@ -871,6 +811,6 @@
 <script src="scripts/psychologist-appointments.js"></script>
 <script src="scripts/mobile-nav.js"></script>
 <script src="scripts/notifications.js"></script>
-<script src="scripts/dashboard-nav.js"></script>
+<script src="scripts/call-notifications.js"></script>
 </body>
 </html>

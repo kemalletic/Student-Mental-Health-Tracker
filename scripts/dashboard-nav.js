@@ -76,11 +76,15 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Add active state to current page navigation item
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    const navLinks = document.querySelectorAll('.nav-links a');
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
     
     navLinks.forEach(link => {
         const href = link.getAttribute('href');
-        if (href === currentPage || (currentPage === 'index.html' && href === '#dashboard')) {
+        const isCurrentPage = href === currentPage || 
+                             (currentPage === 'index.html' && href === '#dashboard') ||
+                             (currentPage === 'student-dashboard.html' && href === '#dashboard');
+        
+        if (isCurrentPage) {
             link.parentElement.classList.add('active');
         } else {
             link.parentElement.classList.remove('active');

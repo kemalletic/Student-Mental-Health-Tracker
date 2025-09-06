@@ -21,6 +21,7 @@ const chatAvatar = document.getElementById('chatAvatar');
 const chatHeaderSubtitle = document.getElementById('chatHeaderSubtitle');
 const mobileChatToggle = document.getElementById('mobileChatToggle');
 const chatSidebar = document.getElementById('chatSidebar');
+const mobileSidebarClose = document.getElementById('mobileSidebarClose');
 
 // Initialize chat system
 document.addEventListener('DOMContentLoaded', function() {
@@ -71,6 +72,9 @@ function checkAuthentication() {
         console.log('User ID:', currentUser.id);
         console.log('User role:', currentUser.role);
         console.log('User name:', currentUser.firstName, currentUser.lastName);
+        
+        // Update user role display
+        updateUserRoleDisplay();
         
         // Check if user data is valid
         if (!currentUser.id || !currentUser.role) {
@@ -134,6 +138,16 @@ function updateUserInfo() {
     setupNotificationListeners();
 }
 
+// Update user role display based on actual user role
+function updateUserRoleDisplay() {
+    const userRoleElement = document.getElementById('userRole');
+    if (userRoleElement && currentUser) {
+        const roleText = currentUser.role === 'psychologist' ? 'Psychologist' : 'Student';
+        userRoleElement.textContent = roleText;
+        console.log('User role display updated to:', roleText);
+    }
+}
+
 // Set up event listeners
 function setupEventListeners() {
     // Chat input form submission
@@ -145,45 +159,187 @@ function setupEventListeners() {
     // Mobile chat toggle
     if (mobileChatToggle) {
         mobileChatToggle.addEventListener('click', toggleMobileChat);
+        console.log('✅ Mobile chat toggle button initialized');
+    } else {
+        console.error('❌ Mobile chat toggle button not found!');
+    }
+    
+    // Mobile sidebar close button
+    if (mobileSidebarClose) {
+        mobileSidebarClose.addEventListener('click', closeMobileSidebar);
     }
     
     // Auto-resize textarea
     chatInput.addEventListener('input', autoResizeTextarea);
+    
+    // Mobile responsive event listeners
+    window.addEventListener('resize', handleWindowResize);
+    
+    // Close mobile sidebar when clicking outside
+    document.addEventListener('click', function(event) {
+        if (window.innerWidth <= 768 && 
+            chatSidebar.classList.contains('mobile-open') && 
+            !chatSidebar.contains(event.target) && 
+            !mobileChatToggle.contains(event.target)) {
+            closeMobileSidebar();
+        }
+    });
+    
+    // Close mobile sidebar on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && chatSidebar.classList.contains('mobile-open')) {
+            closeMobileSidebar();
+        }
+    });
 }
 
 // Initialize Socket.IO connection
 function initializeSocket() {
     try {
+        console.log('🔌 Initializing Socket.IO connection...');
+        console.log('🔍 Testing server connection...');
+        
+        // Test if server is reachable
+        fetch('http://localhost:5000/api/health')
+            .then(response => response.json())
+            .then(data => {
+                console.log('✅ Server is reachable:', data);
+            })
+            .catch(error => {
+                console.error('❌ Server is not reachable:', error);
+            });
+        
         socket = io('http://localhost:5000');
         
         socket.on('connect', () => {
-            console.log('Connected to chat server');
+            console.log('✅ Connected to chat server');
+            console.log('Socket ID:', socket.id);
+            console.log('Socket connected:', socket.connected);
             
             // Join the user's room
             socket.emit('join', {
                 userId: currentUser.id,
                 userType: currentUser.role,
+                role: currentUser.role,
                 name: `${currentUser.firstName} ${currentUser.lastName}`
             });
+            
+            console.log('📤 Join event sent:', {
+                userId: currentUser.id,
+                userType: currentUser.role,
+                role: currentUser.role,
+                name: `${currentUser.firstName} ${currentUser.lastName}`
+            });
+            
+            // Test basic Socket.IO communication
+            console.log('🧪 Testing Socket.IO communication...');
+            socket.emit('testEvent', { 
+                message: 'Hello from frontend', 
+                userId: currentUser.id,
+                timestamp: new Date()
+            });
+            console.log('📤 Test event emitted');
+        });
+        
+        socket.on('connect_error', (error) => {
+            console.error('❌ Socket.IO connection error:', error);
+        });
+        
+        socket.on('disconnect', (reason) => {
+            console.log('❌ Socket.IO disconnected:', reason);
         });
         
         socket.on('joined', (data) => {
-            console.log('Joined chat room:', data);
+            console.log('✅ Joined chat room:', data);
+        });
+        
+        // Test event listener to see if we can receive any events
+        socket.onAny((eventName, ...args) => {
+            console.log('🔍 Received Socket.IO event:', eventName, args);
+        });
+        
+        // Test if we can receive a simple test event
+        socket.emit('testEvent', { message: 'Hello from frontend' });
+        
+        socket.on('testResponse', (data) => {
+            console.log('✅ Test response received:', data);
+        });
+        
+        // Test if we can receive events from other users
+        socket.on('testMessage', (data) => {
+            console.log('✅ Test message received from another user:', data);
         });
         
         socket.on('newMessage', (data) => {
-            console.log('New message received:', data);
+            console.log('📨 Socket.IO newMessage event received:', data);
             handleNewMessage(data);
         });
         
+        socket.on('messageSent', (data) => {
+            console.log('✅ Message sent confirmation:', data);
+            updateMessageStatus(data.messageId, data.status || 'sent');
+        });
+        
         socket.on('userTyping', (data) => {
-            console.log('User typing:', data);
+            console.log('⌨️ Socket.IO userTyping event received:', data);
             showTypingIndicator(data);
         });
         
         socket.on('messageRead', (data) => {
-            console.log('Message read:', data);
+            console.log('📖 Message read:', data);
             updateMessageReadStatus(data);
+        });
+        
+        socket.on('messageStatusUpdate', (data) => {
+            console.log('📊 Message status update:', data);
+            updateMessageStatus(data.messageId, data.status);
+        });
+        
+        // Handle real-time message status updates
+        socket.on('messageDelivered', (data) => {
+            console.log('📬 Message delivered:', data);
+            updateMessageStatus(data.messageId, 'delivered');
+        });
+        
+        socket.on('messageRead', (data) => {
+            console.log('📖 Message read confirmation:', data);
+            if (data.messageIds && Array.isArray(data.messageIds)) {
+                data.messageIds.forEach(messageId => {
+                    updateMessageStatus(messageId, 'read');
+                });
+            }
+        });
+        
+        socket.on('conversationUpdate', (data) => {
+            console.log('💬 Conversation update:', data);
+            handleConversationUpdate(data);
+        });
+        
+        // Handle user online/offline status
+        socket.on('userOnline', (data) => {
+            console.log('🟢 User came online:', data);
+            updateUserStatus(data.userId, 'online');
+        });
+        
+        socket.on('userOffline', (data) => {
+            console.log('🔴 User went offline:', data);
+            updateUserStatus(data.userId, 'offline');
+        });
+        
+        // Handle connection status
+        socket.on('connect', () => {
+            console.log('✅ Reconnected to chat server');
+            showConnectionStatus('Connected', 'success');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('❌ Disconnected from chat server');
+            showConnectionStatus('Disconnected', 'error');
+        });
+        
+        socket.on('connect_error', (error) => {
+            console.error('❌ Connection error:', error);
+            showConnectionStatus('Connection Error', 'error');
         });
         
         socket.on('disconnect', () => {
@@ -299,6 +455,15 @@ function displayConversations() {
     // Update header subtitle
     chatHeaderSubtitle.textContent = `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`;
     console.log('✅ Header subtitle updated');
+    
+    // Auto-open mobile sidebar if on mobile and conversations exist
+    if (window.innerWidth <= 768 && conversations.length > 0) {
+        console.log('📱 Auto-opening mobile sidebar for conversations');
+        chatSidebar.classList.add('mobile-open');
+    }
+    
+    // Update mobile toggle button with conversation count
+    updateMobileToggleButton();
 }
 
 // Display empty conversations state
@@ -312,6 +477,9 @@ function displayEmptyConversations() {
     `;
     
     chatHeaderSubtitle.textContent = 'No conversations yet';
+    
+    // Update mobile toggle button
+    updateMobileToggleButton();
 }
 
 // Create conversation element
@@ -442,8 +610,10 @@ async function loadMessages(otherUserId) {
 function createMessageElement(message) {
     const div = document.createElement('div');
     div.className = `message ${message.senderId === currentUser.id ? 'sent' : 'received'}`;
+    div.dataset.messageId = message.id;
     
     const time = formatTime(message.createdAt);
+    const statusIcon = getMessageStatusIcon(message.status);
     
     div.innerHTML = `
         <div class="message-avatar">
@@ -451,7 +621,10 @@ function createMessageElement(message) {
         </div>
         <div class="message-content">
             <p class="message-text">${escapeHtml(message.message)}</p>
-            <div class="message-time">${time}</div>
+            <div class="message-meta">
+                <div class="message-time">${time}</div>
+                ${message.senderId === currentUser.id ? `<div class="message-status">${statusIcon}</div>` : ''}
+            </div>
         </div>
     `;
     
@@ -471,6 +644,30 @@ async function handleMessageSubmit(event) {
     if (!message) {
         return;
     }
+    
+    // Generate temporary message ID for real-time updates
+    const tempMessageId = 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    // Create temporary message element with "sending" status
+    const tempMessage = {
+        id: tempMessageId,
+        senderId: currentUser.id,
+        message: message,
+        createdAt: new Date(),
+        sender: {
+            firstName: currentUser.firstName,
+            lastName: currentUser.lastName
+        },
+        status: 'sending'
+    };
+    
+    const messageElement = createMessageElement(tempMessage);
+    chatMessages.appendChild(messageElement);
+    scrollToBottom();
+    
+    // Clear input immediately for better UX
+    chatInput.value = '';
+    autoResizeTextarea();
     
     try {
         const token = localStorage.getItem('authToken');
@@ -493,25 +690,36 @@ async function handleMessageSubmit(event) {
         
         const data = await response.json();
         
-        // Add message to chat
-        const messageElement = createMessageElement(data.message);
-        chatMessages.appendChild(messageElement);
+        // Replace temporary message with real message
+        const realMessageElement = createMessageElement(data.message);
+        messageElement.replaceWith(realMessageElement);
         
-        // Clear input
-        chatInput.value = '';
-        autoResizeTextarea();
-        
-        // Scroll to bottom
-        scrollToBottom();
-        
-        // Send via Socket.IO for real-time
+        // Send via Socket.IO for real-time delivery
         if (socket) {
+            console.log('📤 Sending message via Socket.IO:', {
+                receiverId: currentConversation.userId,
+                message: message,
+                senderId: currentUser.id,
+                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
+                messageId: data.message.id
+            });
+            
             socket.emit('sendMessage', {
                 receiverId: currentConversation.userId,
                 message: message,
                 senderId: currentUser.id,
-                senderName: `${currentUser.firstName} ${currentUser.lastName}`
+                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
+                messageId: data.message.id
             });
+            
+            console.log('✅ Socket.IO sendMessage event emitted');
+            
+            // Update message status to sent immediately
+            updateMessageStatus(data.message.id, 'sent');
+        } else {
+            console.log('❌ No socket available for real-time delivery');
+            // Update status to sent even without socket
+            updateMessageStatus(data.message.id, 'sent');
         }
         
         // Update conversation list
@@ -519,13 +727,24 @@ async function handleMessageSubmit(event) {
         
     } catch (error) {
         console.error('Error sending message:', error);
+        
+        // Update message status to failed
+        updateMessageStatus(tempMessageId, 'failed');
         showMessage('Error sending message', 'error');
     }
 }
 
 // Handle typing indicator
 function handleTyping() {
-    if (!currentConversation || !socket) return;
+    if (!currentConversation || !socket) {
+        console.log('❌ Typing blocked - no conversation or socket:', { 
+            hasConversation: !!currentConversation, 
+            hasSocket: !!socket 
+        });
+        return;
+    }
+    
+    console.log('⌨️ Typing detected, sending indicator...');
     
     // Clear existing timeout
     if (typingTimeout) {
@@ -533,29 +752,53 @@ function handleTyping() {
     }
     
     // Send typing indicator
-    socket.emit('typing', {
+    const typingData = {
         receiverId: currentConversation.userId,
         senderId: currentUser.id,
         senderName: `${currentUser.firstName} ${currentUser.lastName}`,
         isTyping: true
-    });
+    };
+    
+    console.log('📤 Sending typing indicator via Socket.IO:', typingData);
+    socket.emit('typing', typingData);
+    
+    console.log('✅ Typing indicator sent');
     
     // Set timeout to stop typing indicator
     typingTimeout = setTimeout(() => {
         if (socket) {
-            socket.emit('typing', {
+            console.log('⏰ Stopping typing indicator');
+            const stopTypingData = {
                 receiverId: currentConversation.userId,
                 senderId: currentUser.id,
                 senderName: `${currentUser.firstName} ${currentUser.lastName}`,
                 isTyping: false
-            });
+            };
+            
+            console.log('📤 Sending stop typing indicator via Socket.IO:', stopTypingData);
+            socket.emit('typing', stopTypingData);
         }
     }, 1000);
 }
 
 // Show typing indicator
 function showTypingIndicator(data) {
-    if (!currentConversation || data.senderId !== currentConversation.userId) return;
+    console.log('⌨️ showTypingIndicator called with:', data);
+    console.log('Current conversation:', currentConversation);
+    console.log('Data sender ID:', data.senderId);
+    console.log('Current conversation user ID:', currentConversation?.userId);
+    
+    if (!currentConversation) {
+        console.log('❌ No current conversation, ignoring typing indicator');
+        return;
+    }
+    
+    if (data.senderId !== currentConversation.userId) {
+        console.log('❌ Typing not from current conversation user, ignoring');
+        return;
+    }
+    
+    console.log('✅ Processing typing indicator...');
     
     // Remove existing typing indicator
     const existingIndicator = document.querySelector('.typing-indicator');
@@ -564,37 +807,99 @@ function showTypingIndicator(data) {
     }
     
     if (data.isTyping) {
+        console.log('✅ Showing typing indicator');
         const indicator = document.createElement('div');
         indicator.className = 'typing-indicator';
-        indicator.textContent = `${data.senderName} is typing...`;
+        indicator.innerHTML = `
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span class="typing-text">${data.senderName} is typing...</span>
+        `;
         chatMessages.appendChild(indicator);
         scrollToBottom();
+    } else {
+        console.log('✅ Hiding typing indicator');
+    }
+}
+
+// Get message status icon
+function getMessageStatusIcon(status) {
+    const icons = {
+        'sending': '<i class="fas fa-clock" style="color: #94a3b8;" title="Sending..."></i>',
+        'sent': '<i class="fas fa-check" style="color: #94a3b8;" title="Sent"></i>',
+        'delivered': '<i class="fas fa-check-double" style="color: #3b82f6;" title="Delivered"></i>',
+        'read': '<i class="fas fa-check-double" style="color: #10b981;" title="Read"></i>',
+        'failed': '<i class="fas fa-exclamation-triangle" style="color: #ef4444;" title="Failed to send"></i>'
+    };
+    return icons[status] || icons['sent'];
+}
+
+// Update message status
+function updateMessageStatus(messageId, status) {
+    const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+    if (messageElement) {
+        const statusElement = messageElement.querySelector('.message-status');
+        if (statusElement) {
+            statusElement.innerHTML = getMessageStatusIcon(status);
+        }
     }
 }
 
 // Handle new message from Socket.IO
 function handleNewMessage(data) {
-    if (!currentConversation || data.senderId !== currentConversation.userId) return;
+    console.log('📨 handleNewMessage called with:', data);
+    console.log('Current conversation:', currentConversation);
+    console.log('Message sender ID:', data.senderId);
+    console.log('Current conversation user ID:', currentConversation?.userId);
+    
+    if (!currentConversation) {
+        console.log('❌ No current conversation, ignoring message');
+        return;
+    }
+    
+    if (data.senderId !== currentConversation.userId) {
+        console.log('❌ Message not from current conversation user, ignoring');
+        return;
+    }
+    
+    console.log('✅ Processing new message...');
     
     // Create and add message
     const messageElement = createMessageElement({
+        id: data.messageId || 'temp_' + Date.now(),
         senderId: data.senderId,
         message: data.message,
         createdAt: data.timestamp,
         sender: {
             firstName: data.senderName.split(' ')[0],
             lastName: data.senderName.split(' ')[1] || ''
-        }
+        },
+        status: data.status || 'delivered'
     });
     
     chatMessages.appendChild(messageElement);
     scrollToBottom();
+    
+    console.log('✅ Message added to chat');
     
     // Update conversation list
     updateConversationLastMessage(data.message);
     
     // Mark as read if conversation is active
     markMessagesAsRead(data.senderId);
+    
+    // Send read receipt
+    if (socket) {
+        socket.emit('messageRead', {
+            senderId: data.senderId,
+            receiverId: currentUser.id,
+            messageIds: [data.messageId]
+        });
+        console.log('✅ Read receipt sent');
+    }
 }
 
 // Update conversation last message
@@ -612,6 +917,12 @@ function updateConversationLastMessage(message) {
         if (timeElement) {
             timeElement.textContent = formatTime(new Date());
         }
+        
+        // Move conversation to top of list
+        const conversationsList = document.getElementById('conversationsList');
+        if (conversationsList && conversationElement.parentNode === conversationsList) {
+            conversationsList.insertBefore(conversationElement, conversationsList.firstChild);
+        }
     }
 }
 
@@ -619,13 +930,33 @@ function updateConversationLastMessage(message) {
 async function markMessagesAsRead(senderId) {
     try {
         const token = localStorage.getItem('authToken');
-        await fetch(`http://localhost:5000/api/chat/read/${senderId}`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+        
+        // Get all unread message IDs for this conversation
+        const unreadMessages = document.querySelectorAll(`[data-message-id]:not(.sent) .message-status`);
+        const messageIds = [];
+        
+        // Find unread messages from this sender
+        const messages = document.querySelectorAll('.message:not(.sent)');
+        messages.forEach(message => {
+            const messageId = message.dataset.messageId;
+            if (messageId && !messageId.startsWith('temp_')) {
+                messageIds.push(parseInt(messageId));
             }
         });
+        
+        if (messageIds.length > 0) {
+            await fetch(`http://localhost:5000/api/chat/mark-read-bulk`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    messageIds: messageIds,
+                    senderId: senderId
+                })
+            });
+        }
         
         // Update unread badge
         const conversationElement = document.querySelector(`[data-user-id="${senderId}"]`);
@@ -643,13 +974,73 @@ async function markMessagesAsRead(senderId) {
 
 // Update message read status
 function updateMessageReadStatus(data) {
-    // This could be used to show read receipts
-    console.log('Message read by:', data.receiverId);
+    console.log('📖 Message read by:', data.receiverId);
+    
+    if (data.messageIds && Array.isArray(data.messageIds)) {
+        data.messageIds.forEach(messageId => {
+            updateMessageStatus(messageId, 'read');
+        });
+    }
+}
+
+// Handle conversation updates
+function handleConversationUpdate(data) {
+    // Update conversation list if needed
+    if (data.type === 'newMessage') {
+        // Find and update the conversation
+        const conversationElement = document.querySelector(`[data-user-id="${data.senderId}"]`);
+        if (conversationElement) {
+            const lastMessageElement = conversationElement.querySelector('.conversation-last-message');
+            if (lastMessageElement) {
+                lastMessageElement.textContent = data.message;
+            }
+            
+            const timeElement = conversationElement.querySelector('.conversation-time');
+            if (timeElement) {
+                timeElement.textContent = formatTime(new Date());
+            }
+            
+            // Move to top
+            const conversationsList = document.getElementById('conversationsList');
+            if (conversationsList) {
+                conversationsList.insertBefore(conversationElement, conversationsList.firstChild);
+            }
+        }
+    }
 }
 
 // Toggle mobile chat sidebar
 function toggleMobileChat() {
     chatSidebar.classList.toggle('mobile-open');
+    
+    // Add/remove body scroll lock
+    if (chatSidebar.classList.contains('mobile-open')) {
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.overflow = '';
+    }
+}
+
+// Close mobile sidebar when clicking outside
+function closeMobileSidebar() {
+    if (window.innerWidth <= 768 && chatSidebar.classList.contains('mobile-open')) {
+        chatSidebar.classList.remove('mobile-open');
+        document.body.style.overflow = '';
+    }
+}
+
+// Handle window resize
+function handleWindowResize() {
+    if (window.innerWidth > 768) {
+        chatSidebar.classList.remove('mobile-open');
+        document.body.style.overflow = '';
+    }
+}
+
+// Update mobile toggle button (removed badge functionality)
+function updateMobileToggleButton() {
+    // No longer adding conversation count badge
+    // Function kept for potential future use
 }
 
 // Auto-resize textarea
@@ -743,6 +1134,49 @@ function showMessage(message, type = 'info') {
             messageDiv.remove();
         }, 300);
     }, 3000);
+}
+
+// Update user online/offline status
+function updateUserStatus(userId, status) {
+    if (currentConversation && currentConversation.userId == userId) {
+        const statusElement = document.getElementById('chatContactStatus');
+        if (statusElement) {
+            statusElement.textContent = status === 'online' ? 'Online' : 'Offline';
+            statusElement.style.color = status === 'online' ? '#10b981' : '#6b7280';
+        }
+    }
+}
+
+// Show connection status
+function showConnectionStatus(message, type) {
+    // Remove existing status if any
+    const existingStatus = document.querySelector('.connection-status');
+    if (existingStatus) {
+        existingStatus.remove();
+    }
+    
+    // Create status element
+    const statusDiv = document.createElement('div');
+    statusDiv.className = `connection-status ${type}`;
+    statusDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'wifi' : 'exclamation-triangle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    // Add to chat header
+    const chatHeader = document.getElementById('chatMessagesHeader');
+    if (chatHeader) {
+        chatHeader.appendChild(statusDiv);
+        
+        // Auto-hide after 3 seconds for success messages
+        if (type === 'success') {
+            setTimeout(() => {
+                if (statusDiv.parentNode) {
+                    statusDiv.remove();
+                }
+            }, 3000);
+        }
+    }
 }
 
 // Go to dashboard function

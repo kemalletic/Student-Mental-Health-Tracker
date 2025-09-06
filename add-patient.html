@@ -13,60 +13,11 @@
     <style>
         /* Add Patient Page Specific Styles */
         .add-patient-container {
-            padding: 2rem;
             max-width: 1400px;
             margin: 0 auto;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
+            padding: 0;
         }
         
-        .add-patient-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 24px;
-            padding: 3rem 2rem;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .add-patient-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            opacity: 0.3;
-        }
-        
-        .add-patient-header h1 {
-            margin: 0 0 1rem 0;
-            font-size: 2.8rem;
-            font-weight: 700;
-            position: relative;
-            z-index: 1;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-        }
-        
-        .add-patient-header p {
-            margin: 0;
-            font-size: 1.3rem;
-            line-height: 1.6;
-            opacity: 0.95;
-            position: relative;
-            z-index: 1;
-            font-weight: 300;
-            max-width: 600px;
-            margin: 0 auto;
-        }
         
         .search-filter {
             background: white;
@@ -476,22 +427,6 @@
         }
         
         @media (max-width: 768px) {
-            .add-patient-container {
-                padding: 1rem;
-            }
-            
-            .add-patient-header {
-                padding: 2rem 1.5rem;
-                border-radius: 20px;
-            }
-            
-            .add-patient-header h1 {
-                font-size: 2.2rem;
-            }
-            
-            .add-patient-header p {
-                font-size: 1.1rem;
-            }
             
             .search-filter {
                 padding: 1.5rem;
@@ -534,17 +469,6 @@
         }
         
         @media (max-width: 480px) {
-            .add-patient-container {
-                padding: 0.5rem;
-            }
-            
-            .add-patient-header {
-                padding: 1.5rem 1rem;
-            }
-            
-            .add-patient-header h1 {
-                font-size: 1.8rem;
-            }
             
             .search-filter {
                 padding: 1rem;
@@ -789,12 +713,60 @@
 
             </div>
             <ul class="nav-links">
-                <li><a href="psychologist-dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
-                <li class="active"><a href="#add-patient"><i class="fas fa-user-plus"></i><span>Add Patient</span></a></li>
-                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
-                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
-                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
-                <li><a href="#reports"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
             </ul>
             <div class="user-section">
                 <div class="user-profile">
@@ -847,14 +819,66 @@
             </div>
             
             <ul class="mobile-nav-links">
-                <li><a href="index.html"><i class="fas fa-home"></i><span>Home</span></a></li>
-                <li><a href="psychologist-dashboard.html"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
-                <li><a href="patients.html"><i class="fas fa-users"></i><span>Patients</span></a></li>
-                <li class="active"><a href="#"><i class="fas fa-user-plus"></i><span>Add Patient</span></a></li>
-                <li><a href="appointments.html"><i class="fas fa-calendar-alt"></i><span>Appointments</span></a></li>
-                <li><a href="#" onclick="alert('Assessment functionality has been removed'); return false;"><i class="fas fa-clipboard-list"></i><span>Assessments</span></a></li>
-                <li><a href="external-video-call.html"><i class="fas fa-video"></i><span>Video Calls</span></a></li>
-                <li><a href="#reports"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+                <li>
+                    <a href="index.html">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="mobile-nav-user-section">
@@ -895,12 +919,12 @@
         </div>
 
         <!-- Main Content -->
-        <main class="main-content">
+        <main class="dashboard-content">
             <div class="add-patient-container">
-            <div class="add-patient-header">
-                    <h1><i class="fas fa-user-plus"></i> Add Patient</h1>
+                <div class="welcome-section">
+                    <h1>Add Patient</h1>
                     <p>Search and add students to your patient list</p>
-            </div>
+                </div>
 
                 <div class="search-filter">
                     <h3><i class="fas fa-search"></i> Search & Filter Students</h3>
@@ -1080,6 +1104,11 @@
             }
             
             console.log('Displaying students with assignment status:', students);
+            
+            // Hide loading state
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('noResultsState').style.display = 'none';
             
             const studentsGrid = document.getElementById('studentsGrid');
             studentsGrid.style.display = 'grid';
@@ -1463,8 +1492,8 @@
     <script src="scripts/config.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/mobile-nav.js"></script>
-    <script src="scripts/dashboard-nav.js"></script>
     <script src="scripts/notifications.js"></script>
+    <script src="scripts/call-notifications.js"></script>
 </body>
 </html> 
 </html> 

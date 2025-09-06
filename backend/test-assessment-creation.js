@@ -39,10 +39,6 @@ async function testAssessmentCreation() {
             questionText: 'Test question',
             order: 1,
             isRequired: true,
-            scaleMin: 1,
-            scaleMax: 5,
-            riskWeight: 1,
-            criticalThreshold: 5
         });
         
         console.log('✅ Question created successfully:', question.id);

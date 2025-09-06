@@ -52,6 +52,8 @@ class GoogleMeetIntegration {
             
             if (data && data.psychologist) {
                 this.psychologistInfo = data.psychologist;
+            } else {
+                console.log('No psychologist assigned to this student');
             }
         } catch (error) {
             console.error('Error loading psychologist info:', error);
