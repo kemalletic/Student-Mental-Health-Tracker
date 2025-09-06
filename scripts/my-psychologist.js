@@ -204,6 +204,22 @@ class MyPsychologist {
         this.socket.on('callResponse', (data) => {
             this.handleCallResponse(data);
         });
+
+        // Handle incoming call from psychologist
+        this.socket.on('incomingCallFromPsychologist', (data) => {
+            this.handleIncomingCallFromPsychologist(data);
+        });
+
+        // Handle call response from student (for bidirectional calls)
+        this.socket.on('callResponseFromStudent', (data) => {
+            this.handleCallResponseFromStudent(data);
+        });
+
+        // Handle meeting link received from psychologist
+        this.socket.on('meetingLinkReceived', (data) => {
+            console.log('🔍 Debug - Meeting link received from psychologist:', data);
+            this.handleMeetingLinkReceived(data);
+        });
     }
 
     updatePsychologistStatus(status) {
@@ -304,6 +320,65 @@ class MyPsychologist {
                 }
             }, 300);
         }, 3000);
+    }
+
+    playNotificationSound() {
+        try {
+            // Create audio context for notification sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create a simple beep sound
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Configure the beep
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime); // 800Hz frequency
+            oscillator.type = 'sine';
+            
+            // Set volume envelope
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            // Play the sound
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+            
+            // Play a second beep after a short delay
+            setTimeout(() => {
+                const oscillator2 = audioContext.createOscillator();
+                const gainNode2 = audioContext.createGain();
+                
+                oscillator2.connect(gainNode2);
+                gainNode2.connect(audioContext.destination);
+                
+                oscillator2.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator2.type = 'sine';
+                
+                gainNode2.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode2.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.01);
+                gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator2.start(audioContext.currentTime);
+                oscillator2.stop(audioContext.currentTime + 0.3);
+            }, 400);
+            
+        } catch (error) {
+            console.log('Could not play notification sound:', error);
+            // Fallback: try to play a simple beep using Web Audio API
+            try {
+                const audio = new Audio();
+                audio.src = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBS13yO/eizEIHWq+8+OWT';
+                audio.play().catch(() => {
+                    console.log('Audio playback not supported');
+                });
+            } catch (fallbackError) {
+                console.log('Fallback audio also failed:', fallbackError);
+            }
+        }
     }
 
     logout() {
@@ -455,6 +530,196 @@ class MyPsychologist {
         }
     }
 
+    // Handle incoming call from psychologist
+    handleIncomingCallFromPsychologist(data) {
+        const { callData } = data;
+        console.log('🔍 Debug - Incoming call from psychologist:', callData);
+        console.log('🔍 Debug - Call ID:', callData?.callId);
+        console.log('🔍 Debug - Psychologist Name:', callData?.psychologistName);
+        
+        // Show incoming call popup
+        this.showIncomingCallPopup(callData);
+    }
+
+    // Handle call response from student (for bidirectional calls)
+    handleCallResponseFromStudent(data) {
+        // This is handled on the psychologist side, but we can add logging here
+        console.log('🔍 Debug - Call response from student:', data);
+    }
+
+    // Handle meeting link received from psychologist
+    handleMeetingLinkReceived(data) {
+        console.log('🔍 Debug - handleMeetingLinkReceived called with:', data);
+        const { meetingData } = data;
+        
+        if (meetingData && meetingData.meetingLink) {
+            console.log('🔍 Debug - Meeting link:', meetingData.meetingLink);
+            console.log('🔍 Debug - Psychologist name:', meetingData.psychologistName);
+            
+            // Show meeting link popup
+            this.showMeetingLinkPopup(meetingData);
+        } else {
+            console.error('❌ Invalid meeting data received:', meetingData);
+        }
+    }
+
+    // Show incoming call popup
+    showIncomingCallPopup(callData) {
+        console.log('🔍 Debug - showIncomingCallPopup called with:', callData);
+        const { callId, psychologistName } = callData;
+        
+        // Create incoming call popup if it doesn't exist
+        let popup = document.getElementById('incomingCallPopup');
+        if (!popup) {
+            console.log('🔍 Debug - Creating new incoming call popup');
+            popup = this.createIncomingCallPopup();
+        } else {
+            console.log('🔍 Debug - Using existing incoming call popup');
+        }
+        
+        // Update popup content
+        const psychologistNameElement = popup.querySelector('.psychologist-name');
+        if (psychologistNameElement) {
+            psychologistNameElement.textContent = psychologistName;
+            console.log('🔍 Debug - Updated psychologist name to:', psychologistName);
+        } else {
+            console.log('🔍 Debug - Could not find psychologist name element');
+        }
+        
+        // Show popup
+        popup.style.display = 'flex';
+        console.log('🔍 Debug - Popup display set to flex');
+        
+        // Play notification sound
+        this.playNotificationSound();
+        
+        // Set up accept/decline handlers
+        this.setupIncomingCallHandlers(callId);
+        
+        // Auto-timeout after 30 seconds
+        setTimeout(() => {
+            if (popup.style.display !== 'none') {
+                console.log('🔍 Debug - Call timed out, hiding popup');
+                this.hideIncomingCallPopup();
+                this.respondToCall(callId, 'declined');
+            }
+        }, 30000);
+    }
+
+    // Create incoming call popup
+    createIncomingCallPopup() {
+        console.log('🔍 Debug - createIncomingCallPopup called');
+        const popup = document.createElement('div');
+        popup.id = 'incomingCallPopup';
+        popup.className = 'incoming-call-popup';
+        popup.innerHTML = `
+            <div class="call-popup-content">
+                <div class="call-popup-header">
+                    <h3>Incoming Call</h3>
+                </div>
+                <div class="call-popup-body">
+                    <div class="call-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="call-info">
+                        <h4 class="psychologist-name">Dr. Psychologist</h4>
+                        <p>is calling you...</p>
+                    </div>
+                </div>
+                <div class="call-popup-actions">
+                    <button class="call-btn accept" id="acceptCallBtn">
+                        <i class="fas fa-phone"></i>
+                        Accept
+                    </button>
+                    <button class="call-btn decline" id="declineCallBtn">
+                        <i class="fas fa-phone-slash"></i>
+                        Decline
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(popup);
+        console.log('🔍 Debug - Popup added to document body');
+        return popup;
+    }
+
+    // Setup incoming call handlers
+    setupIncomingCallHandlers(callId) {
+        console.log('🔍 Debug - setupIncomingCallHandlers called with callId:', callId);
+        const acceptBtn = document.getElementById('acceptCallBtn');
+        const declineBtn = document.getElementById('declineCallBtn');
+        
+        console.log('🔍 Debug - Accept button found:', !!acceptBtn);
+        console.log('🔍 Debug - Decline button found:', !!declineBtn);
+        
+        if (acceptBtn) {
+            acceptBtn.onclick = () => {
+                console.log('🔍 Debug - Accept button clicked');
+                this.hideIncomingCallPopup();
+                this.respondToCall(callId, 'accepted');
+            };
+        }
+        
+        if (declineBtn) {
+            declineBtn.onclick = () => {
+                console.log('🔍 Debug - Decline button clicked');
+                this.hideIncomingCallPopup();
+                this.respondToCall(callId, 'declined');
+            };
+        }
+    }
+
+    // Hide incoming call popup
+    hideIncomingCallPopup() {
+        const popup = document.getElementById('incomingCallPopup');
+        if (popup) {
+            popup.style.display = 'none';
+        }
+    }
+
+    // Respond to call from psychologist
+    async respondToCall(callId, response) {
+        console.log('🔍 Debug - respondToCall called with callId:', callId, 'response:', response);
+        try {
+            const token = btoa(JSON.stringify(this.currentUser));
+            console.log('🔍 Debug - Token created for API call');
+            
+            const responseData = await fetch('http://localhost:5000/api/calls/respond-to-psychologist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    callId: callId,
+                    response: response
+                })
+            });
+
+            console.log('🔍 Debug - API response status:', responseData.status);
+            const data = await responseData.json();
+            console.log('🔍 Debug - API response data:', data);
+            
+            if (data.success) {
+                if (response === 'accepted') {
+                    this.showNotification('Call accepted', 'success');
+                    console.log('🔍 Debug - Call accepted notification shown');
+                    // The psychologist will send the meeting link
+                } else {
+                    this.showCallDeclinedPopup();
+                    console.log('🔍 Debug - Call declined popup shown');
+                }
+            } else {
+                this.showNotification(data.message || 'Failed to respond to call', 'error');
+                console.log('🔍 Debug - API call failed:', data.message);
+            }
+        } catch (error) {
+            console.error('Error responding to call:', error);
+            this.showNotification('Failed to respond to call', 'error');
+        }
+    }
+
     // Show call accepted response
     showCallAccepted(psychologistName) {
         this.responseIcon.className = 'fas fa-check-circle';
@@ -474,6 +739,111 @@ class MyPsychologist {
         this.responseMessage.textContent = `${psychologistName} declined your call`;
         this.joinMeetingBtn.style.display = 'none';
         this.callResponseModal.style.display = 'flex';
+    }
+
+    // Show call declined popup (red square)
+    showCallDeclinedPopup() {
+        // Add CSS styles if not already present
+        this.addCallDeclinedStyles();
+        
+        // Create call declined popup
+        const popup = document.createElement('div');
+        popup.className = 'call-declined-popup';
+        popup.innerHTML = `
+            <button class="close-btn" onclick="this.parentElement.remove()">&times;</button>
+            <div class="declined-icon">
+                <i class="fas fa-phone-slash"></i>
+            </div>
+            <h3>Call Declined</h3>
+            <p>You have declined the call from your psychologist</p>
+        `;
+        
+        // Add to page
+        document.body.appendChild(popup);
+        
+        // Auto-close after 3 seconds
+        setTimeout(() => {
+            if (popup.parentNode) {
+                popup.remove();
+            }
+        }, 3000);
+    }
+
+    // Add call declined popup styles
+    addCallDeclinedStyles() {
+        if (document.getElementById('callDeclinedStyles')) {
+            return;
+        }
+
+        const styles = `
+            <style id="callDeclinedStyles">
+                /* Call Declined Popup Styles */
+                .call-declined-popup {
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: #e53e3e;
+                    color: white;
+                    padding: 2rem;
+                    border-radius: 8px;
+                    box-shadow: 0 10px 30px rgba(229, 62, 62, 0.4);
+                    z-index: 10002;
+                    text-align: center;
+                    min-width: 300px;
+                    animation: callDeclinedSlideIn 0.3s ease-out;
+                }
+
+                @keyframes callDeclinedSlideIn {
+                    from {
+                        opacity: 0;
+                        transform: translate(-50%, -50%) scale(0.8);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translate(-50%, -50%) scale(1);
+                    }
+                }
+
+                .call-declined-popup .declined-icon {
+                    font-size: 3rem;
+                    margin-bottom: 1rem;
+                    color: white;
+                }
+
+                .call-declined-popup h3 {
+                    margin: 0 0 0.5rem 0;
+                    font-size: 1.5rem;
+                    font-weight: 700;
+                }
+
+                .call-declined-popup p {
+                    margin: 0;
+                    font-size: 1rem;
+                    opacity: 0.9;
+                }
+
+                .call-declined-popup .close-btn {
+                    position: absolute;
+                    top: 0.5rem;
+                    right: 0.5rem;
+                    background: none;
+                    border: none;
+                    color: white;
+                    font-size: 1.5rem;
+                    cursor: pointer;
+                    padding: 0.25rem;
+                    border-radius: 4px;
+                    transition: background-color 0.2s ease;
+                }
+
+                .call-declined-popup .close-btn:hover {
+                    background-color: rgba(255, 255, 255, 0.2);
+                }
+            </style>
+        `;
+
+        document.head.insertAdjacentHTML('beforeend', styles);
     }
 
     // Handle call timeout
@@ -513,6 +883,9 @@ class MyPsychologist {
                             </button>
                             <button id="copyLinkBtn" class="btn-action copy">
                                 <i class="fas fa-copy"></i> Copy Link
+                            </button>
+                            <button id="closeMeetingInterfaceBtn" class="btn-action close">
+                                <i class="fas fa-times"></i> Close
                             </button>
                         </div>
                     </div>
@@ -558,6 +931,7 @@ class MyPsychologist {
         const openMeetBtn = document.getElementById('openGoogleMeetBtn');
         const sendBtn = document.getElementById('sendLinkBtn');
         const copyBtn = document.getElementById('copyLinkBtn');
+        const closeBtn = document.getElementById('closeMeetingInterfaceBtn');
         const input = document.getElementById('meetingLinkInput');
         
         // Enable/disable buttons based on input
@@ -620,6 +994,13 @@ class MyPsychologist {
                 } else {
                     this.showNotification('No meeting link to copy!', 'warning');
                 }
+            });
+        }
+        
+        // Close meeting interface
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.callResponseModal.style.display = 'none';
             });
         }
     }
@@ -1101,6 +1482,91 @@ class MyPsychologist {
         }
         
         this.callResponseModal.style.display = 'none';
+    }
+
+    // Show meeting link popup
+    showMeetingLinkPopup(meetingData) {
+        console.log('🔍 Debug - showMeetingLinkPopup called with:', meetingData);
+        const { meetingLink, psychologistName } = meetingData;
+        
+        // Create meeting link popup
+        const popup = document.createElement('div');
+        popup.className = 'meeting-link-popup';
+        popup.innerHTML = `
+            <div class="meeting-link-popup-content">
+                <div class="meeting-link-popup-header">
+                    <div class="meeting-link-popup-icon">
+                        <i class="fas fa-video fa-3x"></i>
+                    </div>
+                    <div class="meeting-link-popup-info">
+                        <h3>Meeting Link Received</h3>
+                        <p class="psychologist-name">${psychologistName}</p>
+                        <p class="popup-description">has shared a Google Meet link with you</p>
+                    </div>
+                </div>
+                
+                <div class="meeting-link-display">
+                    <div class="link-container">
+                        <input type="text" id="meetingLinkDisplay" value="${meetingLink}" readonly class="meeting-link-input">
+                        <button id="copyMeetingLink" class="copy-btn">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="meeting-link-popup-actions">
+                    <button id="joinMeetingFromLink" class="meeting-link-btn join">
+                        <i class="fas fa-video"></i>
+                        <span>Join Meeting</span>
+                    </button>
+                    <button id="closeMeetingLinkPopup" class="meeting-link-btn close">
+                        <i class="fas fa-times"></i>
+                        <span>Close</span>
+                    </button>
+                </div>
+                
+                <div class="meeting-link-footer">
+                    <p class="footer-text">Click "Join Meeting" to start your video session</p>
+                </div>
+            </div>
+        `;
+        
+        // Add to page
+        document.body.appendChild(popup);
+        
+        // Add event listeners
+        document.getElementById('joinMeetingFromLink').addEventListener('click', () => {
+            const newWindow = window.open(meetingLink, '_blank');
+            if (newWindow) {
+                newWindow.focus();
+                this.showNotification('Google Meet opened! You can now join the meeting.', 'success');
+                this.closeMeetingLinkPopup(popup);
+            } else {
+                this.showNotification('Please allow popups to join the meeting', 'warning');
+            }
+        });
+        
+        document.getElementById('copyMeetingLink').addEventListener('click', () => {
+            this.copyToClipboard(meetingLink);
+        });
+        
+        document.getElementById('closeMeetingLinkPopup').addEventListener('click', () => {
+            this.closeMeetingLinkPopup(popup);
+        });
+        
+        // Auto-close after 30 seconds
+        setTimeout(() => {
+            if (popup.parentNode) {
+                this.closeMeetingLinkPopup(popup);
+            }
+        }, 30000);
+    }
+
+    // Close meeting link popup
+    closeMeetingLinkPopup(popup) {
+        if (popup && popup.parentNode) {
+            popup.parentNode.removeChild(popup);
+        }
     }
 
     // Cleanup call state

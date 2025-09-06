@@ -2809,8 +2809,22 @@
         }
 
         function startVideoCall(patientId) {
-            // This would start a video call
-            window.location.href = `external-video-call.html?patientId=${patientId}`;
+            // Get patient name from the DOM
+            const patientElement = document.querySelector(`[data-patient-id="${patientId}"]`);
+            const patientName = patientElement ? 
+                patientElement.querySelector('h3')?.textContent || 'Unknown Patient' : 
+                'Unknown Patient';
+            
+            console.log('🔍 Debug - Patient ID:', patientId);
+            console.log('🔍 Debug - Patient Element:', patientElement);
+            console.log('🔍 Debug - Patient Name:', patientName);
+            
+            // Use the new call functionality
+            if (window.patientsPage) {
+                window.patientsPage.initiateCall(patientId, patientName);
+            } else {
+                console.error('Patients page not initialized');
+            }
         }
 
         // Desktop notification system
@@ -3049,6 +3063,41 @@
 
 
     </script>
+    <!-- Call Interface Modal -->
+    <div id="callInterface" class="call-interface" style="display: none;">
+        <div class="call-modal">
+            <div class="call-header">
+                <h3>Calling Student</h3>
+            </div>
+            <div class="call-content">
+                <div class="call-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="call-info">
+                    <h4 class="student-name">Student Name</h4>
+                    <p>Waiting for response...</p>
+                </div>
+            </div>
+            <div class="call-actions">
+                <button class="call-btn cancel" onclick="window.patientsPage?.hideCallInterface()">
+                    <i class="fas fa-phone-slash"></i>
+                    Cancel Call
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Response Modal -->
+    <div id="callResponseModal" class="call-response-modal" style="display: none;">
+        <div class="response-modal">
+            <div class="response-icon"></div>
+            <div class="response-message"></div>
+            <button class="response-btn" onclick="document.getElementById('callResponseModal').style.display='none'">
+                OK
+            </button>
+        </div>
+    </div>
+
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="scripts/call-notifications.js"></script>
 </body>

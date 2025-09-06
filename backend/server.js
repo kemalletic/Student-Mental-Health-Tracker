@@ -150,6 +150,14 @@ io.on('connection', (socket) => {
         socket.emit('joined', { userId, userType, name });
     });
 
+    // Handle room joining
+    socket.on('joinRoom', (roomName) => {
+        console.log(`🔍 Debug - User ${socket.userId} joining room: ${roomName}`);
+        socket.join(roomName);
+        console.log(`✅ User ${socket.userId} joined room: ${roomName}`);
+        console.log('🔍 Available rooms:', Array.from(io.sockets.adapter.rooms.keys()));
+    });
+
     // Handle incoming call notifications
     socket.on('incomingCall', (data) => {
         const { psychologistId, callData } = data;

@@ -953,13 +953,17 @@
         .call-response-content {
             background: white;
             border-radius: 24px;
-            padding: 3rem;
+            padding: 1.5rem 2.5rem;
             text-align: center;
-            max-width: 450px;
+            max-width: 500px;
             width: 90%;
+            max-height: 500px;
             box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
             animation: responseModalSlideIn 0.4s ease-out;
             border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
         }
 
         @keyframes responseModalSlideIn {
@@ -1125,8 +1129,10 @@
             .call-modal,
             .call-response-content {
                 margin: 1rem;
-                padding: 2rem;
+                padding: 1.25rem 1.5rem;
                 border-radius: 20px;
+                max-width: 450px;
+                max-height: 400px;
             }
 
             .call-actions,
@@ -1168,7 +1174,9 @@
 
             .call-modal,
             .call-response-content {
-                padding: 1.5rem;
+                padding: 1rem 1.25rem;
+                max-width: 400px;
+                max-height: 350px;
             }
         }
 
@@ -1377,24 +1385,29 @@
 
         /* Meeting Link Interface Styles */
         .meeting-link-interface {
-            margin-top: 2rem;
-            padding: 1.5rem;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
             background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-            border-radius: 16px;
+            border-radius: 12px;
             border: 1px solid #dee2e6;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
 
         .meeting-link-section h4 {
             color: #2d3748;
             margin-bottom: 0.5rem;
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: 600;
+            text-align: center;
         }
 
         .meeting-link-section p {
             color: #6c757d;
-            margin-bottom: 1.5rem;
-            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            text-align: center;
         }
 
         .meeting-link-input-section {
@@ -1411,12 +1424,13 @@
 
         .meeting-link-input {
             flex: 1;
-            padding: 0.875rem 1rem;
+            padding: 0.75rem 1rem;
             border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 0.95rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
             background: white;
             transition: all 0.2s ease;
+            width: 100%;
         }
 
         .meeting-link-input:focus {
@@ -1453,19 +1467,19 @@
         }
 
         .btn-action {
-            padding: 0.75rem 1.25rem;
+            padding: 0.6rem 1rem;
             border: none;
-            border-radius: 10px;
+            border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
+            gap: 0.4rem;
+            font-size: 0.85rem;
             flex: 1;
             justify-content: center;
-            min-width: 140px;
+            min-width: 120px;
         }
 
         .btn-action:disabled {
@@ -1505,6 +1519,17 @@
             background: linear-gradient(135deg, #dd6b20, #c05621);
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(237, 137, 54, 0.3);
+        }
+
+        .btn-action.close {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        .btn-action.close:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
         }
 
         .input-help {

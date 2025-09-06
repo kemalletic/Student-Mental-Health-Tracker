@@ -208,6 +208,124 @@ router.post('/initiate', authenticateUser, async (req, res) => {
     }
 });
 
+// Student responds to a call from psychologist (accept/decline)
+router.post('/respond-to-psychologist', authenticateUser, async (req, res) => {
+    try {
+        const { callId, response } = req.body; // response: 'accepted' or 'declined'
+        const studentId = req.user.id;
+
+        console.log('🔍 Debug - Student responding to call:', { callId, response, studentId });
+
+        // Find the call request
+        const callRequest = await CallRequest.findOne({
+            where: {
+                callId: callId,
+                studentId: studentId,
+                status: 'pending'
+            }
+        });
+
+        console.log('🔍 Debug - Call request found:', !!callRequest);
+
+        if (!callRequest) {
+            console.log('🔍 Debug - Call request not found or already responded to');
+            return res.status(404).json({
+                success: false,
+                message: 'Call request not found or already responded to'
+            });
+        }
+
+        // Update call status
+        const newStatus = response === 'accepted' ? 'accepted' : 'declined';
+        await callRequest.update({
+            status: newStatus,
+            endedAt: new Date()
+        });
+
+        // Get psychologist information
+        const psychologist = await User.findByPk(callRequest.psychologistId);
+
+        // Create notification for psychologist
+        const notificationMessage = response === 'accepted' 
+            ? `${req.user.firstName} ${req.user.lastName} accepted your call`
+            : `${req.user.firstName} ${req.user.lastName} declined your call`;
+
+        const notification = await Notification.create({
+            userId: callRequest.psychologistId,
+            type: 'call_response',
+            title: 'Call Response',
+            message: notificationMessage,
+            data: {
+                callId: callId,
+                response: response,
+                studentName: `${req.user.firstName} ${req.user.lastName}`
+            },
+            isRead: false
+        });
+
+        // Send real-time WebSocket notification to psychologist
+        if (io) {
+            console.log(`🔍 Debug - Sending callResponseFromStudent to psychologist ${callRequest.psychologistId}`);
+            console.log(`🔍 Debug - Response: ${response}, Student: ${req.user.firstName} ${req.user.lastName}`);
+            
+            const roomFormats = [
+                `psychologist_${callRequest.psychologistId}`,
+                `undefined_${callRequest.psychologistId}`,
+                `psychologist`,
+                `${callRequest.psychologistId}`
+            ];
+            
+            console.log(`🔍 Debug - Available rooms:`, Array.from(io.sockets.adapter.rooms.keys()));
+            console.log(`🔍 Debug - Trying room formats:`, roomFormats);
+            
+            let notificationSent = false;
+            for (const room of roomFormats) {
+                const roomUsers = io.sockets.adapter.rooms.get(room);
+                console.log(`🔍 Debug - Room ${room}: ${roomUsers ? roomUsers.size : 0} users`);
+                if (roomUsers && roomUsers.size > 0) {
+                    const responseData = {
+                        callId: callId,
+                        response: response,
+                        studentName: `${req.user.firstName} ${req.user.lastName}`,
+                        studentId: studentId,
+                        notification: notification
+                    };
+                    console.log('🔍 Debug - Sending callResponseFromStudent with responseData:', responseData);
+                    
+                    io.to(room).emit('callResponseFromStudent', {
+                        psychologistId: callRequest.psychologistId,
+                        responseData: responseData
+                    });
+                    console.log(`✅ WebSocket response sent to psychologist ${callRequest.psychologistId} via room: ${room}`);
+                    notificationSent = true;
+                    break;
+                }
+            }
+            
+            if (!notificationSent) {
+                console.log(`⚠️  Psychologist ${callRequest.psychologistId} not connected to WebSocket`);
+            }
+        }
+
+        res.json({
+            success: true,
+            message: `Call ${response} successfully`,
+            callRequest: {
+                callId: callId,
+                status: newStatus
+            }
+        });
+
+    } catch (error) {
+        console.error('Error responding to call from psychologist:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to respond to call from psychologist',
+            error: error.message
+        });
+    }
+});
+
 // Psychologist responds to a call (accept/decline)
 router.post('/respond', authenticateUser, async (req, res) => {
     try {
@@ -476,6 +594,249 @@ router.post('/complete', authenticateUser, async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to complete call',
+            error: error.message
+        });
+    }
+});
+
+// Psychologist initiates a call to their assigned student
+router.post('/initiate-to-student', authenticateUser, async (req, res) => {
+    try {
+        const { studentId } = req.body;
+        const psychologistId = req.user.id;
+
+        // Verify the psychologist is assigned to this student
+        const relationship = await PsychologistPatient.findOne({
+            where: {
+                psychologistId: psychologistId,
+                studentId: studentId
+            }
+        });
+
+        if (!relationship) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not assigned to this student'
+            });
+        }
+
+        // Check if there's already a pending call
+        console.log(`🔍 Checking for pending calls: psychologistId=${psychologistId}, studentId=${studentId}`);
+        const existingCall = await CallRequest.findOne({
+            where: {
+                studentId: studentId,
+                psychologistId: psychologistId,
+                status: 'pending'
+            }
+        });
+
+        console.log(`📊 Pending call check result:`, existingCall ? `Found: ${existingCall.callId}` : 'None found');
+
+        if (existingCall) {
+            console.log(`⚠️  Found existing pending call: ${existingCall.callId}`);
+            // Mark the old call as missed and continue
+            await existingCall.update({ status: 'missed', endedAt: new Date() });
+            console.log(`✅ Marked old call as missed, proceeding with new call`);
+        } else {
+            console.log(`✅ No pending calls found, proceeding with new call`);
+        }
+
+        // Generate call ID (meeting link will be created by psychologist later)
+        const callId = uuidv4();
+
+        // Create call request
+        const callRequest = await CallRequest.create({
+            callId: callId,
+            studentId: studentId,
+            psychologistId: psychologistId,
+            status: 'pending',
+            meetingLink: null, // Will be set when psychologist creates the meeting
+            meetingId: null,   // Will be set when psychologist creates the meeting
+            startedAt: new Date()
+        });
+
+        // Get student information
+        const student = await User.findByPk(studentId);
+
+        // Create notification for student
+        const notification = await Notification.create({
+            userId: studentId,
+            type: 'call_request',
+            title: 'Incoming Call',
+            message: `Dr. ${req.user.firstName} ${req.user.lastName} is calling you`,
+            data: {
+                callId: callId,
+                psychologistId: psychologistId,
+                psychologistName: `${req.user.firstName} ${req.user.lastName}`
+            },
+            isRead: false
+        });
+
+        // Send real-time WebSocket notification to student
+        if (io) {
+            // Try multiple room formats to find the student
+            const roomFormats = [
+                `student_${studentId}`,
+                `undefined_${studentId}`,
+                `student`,
+                `${studentId}`
+            ];
+            
+            let notificationSent = false;
+            for (const room of roomFormats) {
+                const roomUsers = io.sockets.adapter.rooms.get(room);
+                if (roomUsers && roomUsers.size > 0) {
+                    io.to(room).emit('incomingCallFromPsychologist', {
+                        studentId: studentId,
+                        callData: {
+                            callId: callId,
+                            psychologistId: psychologistId,
+                            psychologistName: `${req.user.firstName} ${req.user.lastName}`,
+                            notification: notification
+                        }
+                    });
+                    console.log(`✅ WebSocket notification sent to student ${studentId} via room: ${room}`);
+                    notificationSent = true;
+                    break;
+                }
+            }
+            
+            if (!notificationSent) {
+                console.log(`⚠️  Student ${studentId} not connected to WebSocket`);
+                console.log(`🔍 Available rooms:`, Array.from(io.sockets.adapter.rooms.keys()));
+            }
+        }
+
+        // Set timeout to mark call as missed after 30 seconds
+        setTimeout(async () => {
+            try {
+                const callToUpdate = await CallRequest.findOne({
+                    where: {
+                        callId: callId,
+                        status: 'pending'
+                    }
+                });
+                
+                if (callToUpdate) {
+                    await callToUpdate.update({
+                        status: 'missed',
+                        endedAt: new Date()
+                    });
+                    console.log(`⏰ Call ${callId} timed out and marked as missed`);
+                }
+            } catch (error) {
+                console.error('Error updating timed out call:', error);
+            }
+        }, 30000); // 30 seconds
+
+        res.json({
+            success: true,
+            message: 'Call request sent successfully',
+            callRequest: {
+                callId: callId,
+                status: 'pending'
+            }
+        });
+
+    } catch (error) {
+        console.error('Error initiating call to student:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to initiate call to student',
+            error: error.message
+        });
+    }
+});
+
+// Send meeting link to student
+router.post('/send-meeting-link-to-student', authenticateUser, async (req, res) => {
+    try {
+        const { meetingLink, meetingId, studentId } = req.body;
+        const psychologistId = req.user.id;
+
+        // Verify the psychologist is assigned to this student
+        const relationship = await PsychologistPatient.findOne({
+            where: {
+                psychologistId: psychologistId,
+                studentId: studentId
+            }
+        });
+
+        if (!relationship) {
+            return res.status(403).json({
+                success: false,
+                message: 'You are not assigned to this student'
+            });
+        }
+
+        // Create notification for student
+        const notification = await Notification.create({
+            userId: studentId,
+            type: 'meeting_link',
+            title: 'Meeting Link Received',
+            message: `Dr. ${req.user.firstName} ${req.user.lastName} has shared a meeting link with you`,
+            data: {
+                meetingLink: meetingLink,
+                meetingId: meetingId,
+                psychologistName: `${req.user.firstName} ${req.user.lastName}`,
+                psychologistId: psychologistId
+            },
+            isRead: false
+        });
+
+        // Send real-time WebSocket notification to student
+        if (io) {
+            console.log(`🔍 Debug - Sending meeting link to student ${studentId}`);
+            console.log(`🔍 Debug - Meeting link: ${meetingLink}`);
+            console.log(`🔍 Debug - Psychologist: ${req.user.firstName} ${req.user.lastName}`);
+            
+            const roomFormats = [
+                `student_${studentId}`,
+                `undefined_${studentId}`,
+                `student`,
+                `${studentId}`
+            ];
+            
+            let notificationSent = false;
+            for (const room of roomFormats) {
+                const roomUsers = io.sockets.adapter.rooms.get(room);
+                console.log(`🔍 Debug - Checking room ${room}: ${roomUsers ? roomUsers.size : 0} users`);
+                if (roomUsers && roomUsers.size > 0) {
+                    io.to(room).emit('meetingLinkReceived', {
+                        studentId: studentId,
+                        meetingData: {
+                            meetingLink: meetingLink,
+                            meetingId: meetingId,
+                            psychologistName: `${req.user.firstName} ${req.user.lastName}`,
+                            psychologistId: psychologistId,
+                            notification: notification
+                        }
+                    });
+                    console.log(`✅ Meeting link sent to student ${studentId} via room: ${room}`);
+                    notificationSent = true;
+                    break;
+                }
+            }
+            
+            if (!notificationSent) {
+                console.log(`⚠️  Student ${studentId} not connected to WebSocket`);
+                console.log(`🔍 Available rooms:`, Array.from(io.sockets.adapter.rooms.keys()));
+            }
+        } else {
+            console.log(`❌ WebSocket io instance not available`);
+        }
+
+        res.json({
+            success: true,
+            message: 'Meeting link sent to student successfully',
+            notification: notification
+        });
+
+    } catch (error) {
+        console.error('Error sending meeting link to student:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to send meeting link to student',
             error: error.message
         });
     }
