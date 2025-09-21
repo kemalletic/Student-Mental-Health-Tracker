@@ -314,6 +314,10 @@ async function loadUserProfile() {
         
         // Try to fetch from backend first
         try {
+            console.log('Attempting to fetch profile from backend...');
+            console.log('API URL:', `${API_CONFIG.BASE_URL}/api/auth/profile/${currentUser.id}`);
+            console.log('Auth token present:', !!localStorage.getItem('authToken'));
+            
             const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/profile/${currentUser.id}`, {
                 method: 'GET',
                 headers: {
@@ -321,6 +325,8 @@ async function loadUserProfile() {
                     'Authorization': `Bearer ${localStorage.getItem('authToken')}`
                 }
             });
+            
+            console.log('Backend response status:', response.status);
             
             if (response.ok) {
                 const profileData = await response.json();
@@ -335,9 +341,12 @@ async function loadUserProfile() {
                 createDefaultProfile();
                 return;
             } else {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                const errorText = await response.text();
+                console.error('Backend error response:', errorText);
+                throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorText}`);
             }
         } catch (backendError) {
+            console.error('Backend error details:', backendError);
             console.log('Backend error, falling back to localStorage:', backendError.message);
             // Fall back to localStorage
             loadProfileFromLocalStorage();
@@ -578,6 +587,11 @@ async function saveProfileChanges() {
         
         // Try to save to backend first
         try {
+            console.log('Attempting to save profile to backend...');
+            console.log('API URL:', `${API_CONFIG.BASE_URL}/api/auth/profile/${currentUser.id}`);
+            console.log('Profile data to save:', profileData);
+            console.log('Auth token present:', !!localStorage.getItem('authToken'));
+            
             const response = await fetch(`${API_CONFIG.BASE_URL}/api/auth/profile/${currentUser.id}`, {
                 method: 'PUT',
                 headers: {
@@ -586,6 +600,8 @@ async function saveProfileChanges() {
                 },
                 body: JSON.stringify(profileData)
             });
+            
+            console.log('Backend save response status:', response.status);
             
             if (response.ok) {
                 const updatedProfile = await response.json();
@@ -598,6 +614,8 @@ async function saveProfileChanges() {
                 currentUser.firstName = updatedProfile.firstName;
                 currentUser.lastName = updatedProfile.lastName;
                 currentUser.email = updatedProfile.email;
+                currentUser.institution = updatedProfile.institution;
+                currentUser.studentId = updatedProfile.studentId;
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
                 
                 // Update original data
@@ -614,13 +632,14 @@ async function saveProfileChanges() {
                 
                 return;
             } else {
-                const errorData = await response.json().catch(() => ({}));
+                const errorText = await response.text();
+                console.error('Backend save error response:', errorText);
                 console.error('Backend response error:', {
                     status: response.status,
                     statusText: response.statusText,
-                    errorData: errorData
+                    errorText: errorText
                 });
-                throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+                throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorText}`);
             }
         } catch (backendError) {
             console.error('Backend save failed, falling back to localStorage:', backendError);
@@ -657,7 +676,7 @@ function saveProfileToLocalStorage(profileData) {
         isEditMode = false;
         setFormReadOnly(true);
         
-        showMessage('Profile saved locally (database unavailable)', 'warning');
+        showMessage('Profile saved locally (database unavailable - changes will not persist across devices)', 'warning');
     } catch (error) {
         console.error('Error saving to localStorage:', error);
         showMessage('Error saving profile changes', 'error');

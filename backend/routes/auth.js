@@ -234,13 +234,26 @@ router.post('/register', async (req, res) => {
             userId: user.id
         });
 
+        // Generate JWT token for the new user
+        const token = jwt.sign(
+            { 
+                id: user.id, 
+                email: user.email, 
+                role: user.role,
+                name: `${user.firstName} ${user.lastName}`
+            },
+            process.env.JWT_SECRET || 'your-secret-key',
+            { expiresIn: '24h' }
+        );
+
         // Remove password from response
         const userResponse = user.toJSON();
         delete userResponse.password;
 
         res.status(201).json({
             message: 'User registered successfully',
-            user: userResponse
+            user: userResponse,
+            token: token
         });
     } catch (error) {
         console.error('Registration error:', error);

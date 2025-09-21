@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Chat Fix</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Chat Fix</h1>
+        <p>This page tests the fixed chat system with proper authentication flow.</p>
+        
+        <div id="status" class="status info">Ready to test</div>
+        
+        <div>
+            <button class="test-btn" onclick="testAuthentication()">Test Authentication</button>
+            <button class="test-btn" onclick="testWebSocket()">Test WebSocket</button>
+            <button class="test-btn" onclick="testRealTimeChat()">Test Real-time Chat</button>
+            <button class="test-btn" onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div>
+            <h3>Console Log</h3>
+            <div id="consoleLog" class="log"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let socket = null;
+        let currentUser = null;
+        
+        // Override console.log to capture logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        function logToPage(message, type = 'log') {
+            const logDiv = document.getElementById('consoleLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : '📝';
+            logDiv.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToPage(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToPage(args.join(' '), 'error');
+        };
+        
+        function clearLog() {
+            document.getElementById('consoleLog').textContent = '';
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const element = document.getElementById('status');
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+        
+        function testAuthentication() {
+            console.log('=== TESTING AUTHENTICATION ===');
+            
+            // Set test user
+            currentUser = {
+                id: 2,
+                firstName: 'Tarik',
+                lastName: 'Coralic',
+                role: 'student'
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('authToken', 'test-token-123');
+            
+            console.log('✅ Test user set:', currentUser);
+            updateStatus('Authentication successful', 'success');
+        }
+        
+        function testWebSocket() {
+            console.log('=== TESTING WEBSOCKET ===');
+            
+            if (socket) {
+                socket.disconnect();
+            }
+            
+            socket = io('http://localhost:5000');
+            
+            socket.on('connect', () => {
+                console.log('✅ WebSocket connected');
+                updateStatus('WebSocket connected', 'success');
+                
+                // Join as user
+                socket.emit('join', {
+                    userId: currentUser.id,
+                    userType: currentUser.role,
+                    name: `${currentUser.firstName} ${currentUser.lastName}`
+                });
+                console.log('📤 Join event sent');
+            });
+            
+            socket.on('connect_error', (error) => {
+                console.error('❌ WebSocket connection error:', error);
+                updateStatus('WebSocket connection failed', 'error');
+            });
+            
+            socket.on('joined', (data) => {
+                console.log('✅ Joined successfully:', data);
+            });
+            
+            socket.on('newMessage', (data) => {
+                console.log('📨 NEW MESSAGE RECEIVED:', data);
+                updateStatus('Real-time message received!', 'success');
+            });
+            
+            socket.on('userStatusUpdate', (data) => {
+                console.log('👤 User status update:', data);
+            });
+            
+            socket.on('messageNotification', (data) => {
+                console.log('🔔 Message notification:', data);
+            });
+        }
+        
+        function testRealTimeChat() {
+            console.log('=== TESTING REAL-TIME CHAT ===');
+            
+            if (!socket) {
+                console.log('❌ WebSocket not connected, connecting first...');
+                testWebSocket();
+                return;
+            }
+            
+            // Send a test message
+            socket.emit('sendMessage', {
+                receiverId: 3, // Send to psychologist
+                message: 'Hello from test page!',
+                senderId: currentUser.id,
+                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
+                messageId: 'test_' + Date.now()
+            });
+            
+            console.log('📤 Test message sent');
+            updateStatus('Test message sent - check console for real-time response', 'info');
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            console.log('🚀 Test Chat Fix Page Loaded');
+            testAuthentication();
+        });
+    </script>
+</body>
+</html>

@@ -30,3 +30,10 @@ async function testAdminEndpoints() {
 
 // Run the test
 testAdminEndpoints();
+
+
+
+
+
+
+

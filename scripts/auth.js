@@ -114,12 +114,13 @@ async function handleRegister(event) {
         // Show success message
         showSuccess('Registration successful! Redirecting to dashboard...');
     
-    // Store current user in localStorage
+        // Store current user and token in localStorage
         localStorage.setItem('currentUser', JSON.stringify(data.user));
+        localStorage.setItem('authToken', data.token);
     
         // Redirect after a short delay
         setTimeout(() => {
-    redirectToDashboard('student');
+            redirectToDashboard('student');
         }, 1500);
     } catch (error) {
         showError(error.message);
@@ -358,8 +359,8 @@ function checkAuthStatus() {
     const token = localStorage.getItem('authToken');
     
     if (!currentUser || !token) {
-        // No user or token, redirect to login
-        if (!window.location.pathname.includes('login.html') && !window.location.pathname.includes('register.html')) {
+        // No user or token, redirect to login only if not on auth pages
+        if (!window.location.pathname.includes('login.html') && !window.location.pathname.includes('register.html') && !window.location.pathname.includes('index.html')) {
             window.location.href = 'login.html';
         }
         return;
@@ -367,14 +368,18 @@ function checkAuthStatus() {
     
     // Check if token is valid
     if (!isTokenValid()) {
-        // Token is expired, try to refresh
-        refreshToken().then(refreshed => {
-            if (!refreshed) {
-                handleTokenExpiration();
-            }
-        });
-    } else if (shouldRefreshToken()) {
-        // Token is about to expire, refresh it
-        refreshToken();
+        // Token is expired, clear storage and redirect to login
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('authToken');
+        if (!window.location.pathname.includes('login.html') && !window.location.pathname.includes('register.html')) {
+            window.location.href = 'login.html';
+        }
+        return;
+    }
+    
+    // If we have a valid token and are on auth pages, redirect to appropriate dashboard
+    const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('register.html');
+    if (isAuthPage && currentUser && token) {
+        redirectToDashboard(currentUser.role);
     }
 } 

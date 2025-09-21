@@ -606,35 +606,120 @@ class PsychologistAppointmentsManager {
     }
 
     showSuccess(message) {
-        // Create a simple success notification
-        const notification = document.createElement('div');
-        notification.className = 'notification success';
-        notification.innerHTML = `
-            <i class="fas fa-check-circle"></i>
-            <span>${message}</span>
-        `;
-        
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.remove();
-        }, 3000);
+        this.showNotification(message, 'success');
     }
 
     showError(message) {
-        // Create a simple error notification
+        this.showNotification(message, 'error');
+    }
+
+    showNotification(message, type = 'info') {
+        // Remove any existing notifications to prevent overlap
+        const existingNotifications = document.querySelectorAll('.notification-toast');
+        existingNotifications.forEach(notif => notif.remove());
+        
+        // Create notification element
         const notification = document.createElement('div');
-        notification.className = 'notification error';
-        notification.innerHTML = `
-            <i class="fas fa-exclamation-circle"></i>
-            <span>${message}</span>
+        notification.className = `notification-toast notification-${type}`;
+        
+        // Calculate viewport dimensions
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        
+        // Determine positioning based on screen size
+        let topPosition = '20px';
+        let rightPosition = '20px';
+        let leftPosition = 'auto';
+        let maxWidth = '300px';
+        let width = 'auto';
+        
+        // Mobile responsive adjustments
+        if (viewportWidth <= 768) {
+            topPosition = '10px';
+            rightPosition = '10px';
+            leftPosition = '10px';
+            maxWidth = 'none';
+            width = 'calc(100% - 20px)';
+        } else if (viewportWidth <= 480) {
+            topPosition = '5px';
+            rightPosition = '5px';
+            leftPosition = '5px';
+            maxWidth = 'none';
+            width = 'calc(100% - 10px)';
+        }
+        
+        notification.style.cssText = `
+            position: fixed;
+            top: ${topPosition};
+            right: ${rightPosition};
+            left: ${leftPosition};
+            width: ${width};
+            max-width: ${maxWidth};
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            word-wrap: break-word;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInFromRight 0.3s ease-out;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         `;
+        
+        // Set background color based on type
+        switch (type) {
+            case 'success':
+                notification.style.backgroundColor = '#28a745';
+                notification.innerHTML = `<i class="fas fa-check-circle"></i><span>${message}</span>`;
+                break;
+            case 'error':
+                notification.style.backgroundColor = '#dc3545';
+                notification.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${message}</span>`;
+                break;
+            case 'warning':
+                notification.style.backgroundColor = '#ffc107';
+                notification.style.color = '#333';
+                notification.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>${message}</span>`;
+                break;
+            default:
+                notification.style.backgroundColor = '#17a2b8';
+                notification.innerHTML = `<i class="fas fa-info-circle"></i><span>${message}</span>`;
+        }
         
         document.body.appendChild(notification);
         
+        // Add animation styles if not already present
+        if (!document.querySelector('#notification-animation-styles')) {
+            const style = document.createElement('style');
+            style.id = 'notification-animation-styles';
+            style.textContent = `
+                @keyframes slideInFromRight {
+                    from { 
+                        transform: translateX(100%); 
+                        opacity: 0; 
+                    }
+                    to { 
+                        transform: translateX(0); 
+                        opacity: 1; 
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Remove notification after appropriate time
+        const duration = type === 'error' ? 5000 : 3000;
         setTimeout(() => {
-            notification.remove();
-        }, 5000);
+            if (notification.parentNode) {
+                notification.style.animation = 'slideInFromRight 0.3s ease-out reverse';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }
+        }, duration);
     }
 }
 
@@ -650,42 +735,11 @@ document.addEventListener('DOMContentLoaded', () => {
     appointmentsManager = new PsychologistAppointmentsManager();
 });
 
-// Add notification styles
+// Add notification styles (updated for responsive design)
 const style = document.createElement('style');
 style.textContent = `
-    .notification {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 1rem 1.5rem;
-        border-radius: 10px;
-        color: white;
-        font-weight: 600;
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        animation: slideIn 0.3s ease;
-    }
-
-    .notification.success {
-        background: linear-gradient(135deg, #4ecdc4, #44a08d);
-    }
-
-    .notification.error {
-        background: linear-gradient(135deg, #ff6b6b, #ee5a52);
-    }
-
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
+    /* Notification styles are now handled by the showNotification method */
+    /* This ensures consistent responsive behavior across all pages */
 
     /* Modal Styles */
     .modal-overlay {

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Notifications Test</title>
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .test-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .test-btn.success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .test-btn.error {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .test-btn.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .test-btn.info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .screen-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+        
+        .instructions {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .appointment-scenarios {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Appointment Notifications Test</h1>
+        
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <p>1. Click the buttons below to test different appointment notification types</p>
+            <p>2. Resize your browser window to test responsive behavior</p>
+            <p>3. Check that notifications appear properly positioned and don't go off-screen</p>
+            <p>4. On mobile devices, notifications should span the full width with proper margins</p>
+        </div>
+        
+        <div class="screen-info">
+            <div><strong>Screen Width:</strong> <span id="screenWidth"></span>px</div>
+            <div><strong>Screen Height:</strong> <span id="screenHeight"></span>px</div>
+            <div><strong>Device Type:</strong> <span id="deviceType"></span></div>
+        </div>
+        
+        <div class="appointment-scenarios">
+            <h3>Appointment Scenarios:</h3>
+            <p>Test these common appointment notification scenarios:</p>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn success" onclick="testSuccessNotification()">Test Success Notification</button>
+            <button class="test-btn error" onclick="testErrorNotification()">Test Error Notification</button>
+            <button class="test-btn warning" onclick="testWarningNotification()">Test Warning Notification</button>
+            <button class="test-btn info" onclick="testInfoNotification()">Test Info Notification</button>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testAppointmentScenarios()" style="background: #6c757d; color: white;">Test Appointment Scenarios</button>
+            <button class="test-btn" onclick="clearAllNotifications()" style="background: #dc3545; color: white;">Clear All Notifications</button>
+        </div>
+        
+        <h3>Expected Behavior:</h3>
+        <ul>
+            <li><strong>Desktop (>768px):</strong> Notifications appear in top-right corner with max-width of 300px</li>
+            <li><strong>Tablet (≤768px):</strong> Notifications span full width with 10px margins</li>
+            <li><strong>Mobile (≤480px):</strong> Notifications span full width with 5px margins</li>
+            <li><strong>All sizes:</strong> Notifications should never go off-screen or be cut off</li>
+            <li><strong>Icons:</strong> Each notification type should have appropriate FontAwesome icons</li>
+        </ul>
+        
+        <h3>Appointment Notification Types:</h3>
+        <ul>
+            <li><strong>Success:</strong> "Appointment scheduled successfully!" (3 seconds)</li>
+            <li><strong>Error:</strong> "Failed to schedule appointment" (5 seconds)</li>
+            <li><strong>Warning:</strong> "Please fill in all required fields" (3 seconds)</li>
+            <li><strong>Info:</strong> "Appointment rescheduled successfully!" (3 seconds)</li>
+        </ul>
+    </div>
+
+    <script>
+        // Update screen info
+        function updateScreenInfo() {
+            document.getElementById('screenWidth').textContent = window.innerWidth;
+            document.getElementById('screenHeight').textContent = window.innerHeight;
+            
+            let deviceType = 'Desktop';
+            if (window.innerWidth <= 480) {
+                deviceType = 'Mobile';
+            } else if (window.innerWidth <= 768) {
+                deviceType = 'Tablet';
+            }
+            document.getElementById('deviceType').textContent = deviceType;
+        }
+        
+        // Update screen info on load and resize
+        updateScreenInfo();
+        window.addEventListener('resize', updateScreenInfo);
+        
+        // Notification function (copied from psychologist-appointments.js)
+        function showNotification(message, type = 'info') {
+            // Remove any existing notifications to prevent overlap
+            const existingNotifications = document.querySelectorAll('.notification-toast');
+            existingNotifications.forEach(notif => notif.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification-toast notification-${type}`;
+            
+            // Calculate viewport dimensions
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Determine positioning based on screen size
+            let topPosition = '20px';
+            let rightPosition = '20px';
+            let leftPosition = 'auto';
+            let maxWidth = '300px';
+            let width = 'auto';
+            
+            // Mobile responsive adjustments
+            if (viewportWidth <= 768) {
+                topPosition = '10px';
+                rightPosition = '10px';
+                leftPosition = '10px';
+                maxWidth = 'none';
+                width = 'calc(100% - 20px)';
+            } else if (viewportWidth <= 480) {
+                topPosition = '5px';
+                rightPosition = '5px';
+                leftPosition = '5px';
+                maxWidth = 'none';
+                width = 'calc(100% - 10px)';
+            }
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: ${topPosition};
+                right: ${rightPosition};
+                left: ${leftPosition};
+                width: ${width};
+                max-width: ${maxWidth};
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                word-wrap: break-word;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideInFromRight 0.3s ease-out;
+                box-sizing: border-box;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            `;
+            
+            // Set background color based on type
+            switch (type) {
+                case 'success':
+                    notification.style.backgroundColor = '#28a745';
+                    notification.innerHTML = `<i class="fas fa-check-circle"></i><span>${message}</span>`;
+                    break;
+                case 'error':
+                    notification.style.backgroundColor = '#dc3545';
+                    notification.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${message}</span>`;
+                    break;
+                case 'warning':
+                    notification.style.backgroundColor = '#ffc107';
+                    notification.style.color = '#333';
+                    notification.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>${message}</span>`;
+                    break;
+                default:
+                    notification.style.backgroundColor = '#17a2b8';
+                    notification.innerHTML = `<i class="fas fa-info-circle"></i><span>${message}</span>`;
+            }
+            
+            document.body.appendChild(notification);
+            
+            // Add animation styles if not already present
+            if (!document.querySelector('#notification-animation-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-animation-styles';
+                style.textContent = `
+                    @keyframes slideInFromRight {
+                        from { 
+                            transform: translateX(100%); 
+                            opacity: 0; 
+                        }
+                        to { 
+                            transform: translateX(0); 
+                            opacity: 1; 
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Remove notification after appropriate time
+            const duration = type === 'error' ? 5000 : 3000;
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideInFromRight 0.3s ease-out reverse';
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }
+            }, duration);
+        }
+        
+        // Test functions
+        function testSuccessNotification() {
+            showNotification('Appointment scheduled successfully!', 'success');
+        }
+        
+        function testErrorNotification() {
+            showNotification('Failed to schedule appointment. Please try again.', 'error');
+        }
+        
+        function testWarningNotification() {
+            showNotification('Please fill in all required fields.', 'warning');
+        }
+        
+        function testInfoNotification() {
+            showNotification('Appointment rescheduled successfully!', 'info');
+        }
+        
+        function testAppointmentScenarios() {
+            showNotification('Appointment scheduled successfully!', 'success');
+            setTimeout(() => showNotification('Appointment marked as completed!', 'success'), 1000);
+            setTimeout(() => showNotification('Appointment cancelled successfully!', 'success'), 2000);
+            setTimeout(() => showNotification('Appointment rescheduled successfully!', 'info'), 3000);
+        }
+        
+        function clearAllNotifications() {
+            const notifications = document.querySelectorAll('.notification-toast');
+            notifications.forEach(notif => notif.remove());
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,46 +1,56 @@
+const { DataTypes } = require('sequelize');
 const sequelize = require('./config/database');
 
-async function updateNotificationEnumForAppointments() {
+async function updateNotificationEnum() {
     try {
-        console.log('Updating notifications table enum to include appointment types...');
+        console.log('🔄 Updating notification type enum to include appointment types...');
         
-        // First, let's check the current enum values
-        const [currentEnum] = await sequelize.query(`
-            SELECT COLUMN_TYPE
-            FROM INFORMATION_SCHEMA.COLUMNS
-            WHERE TABLE_SCHEMA = 'student_mental_health'
-            AND TABLE_NAME = 'notifications'
-            AND COLUMN_NAME = 'type'
-        `);
+        // Get the query interface
+        const queryInterface = sequelize.getQueryInterface();
         
-        console.log('Current enum values:', currentEnum[0].COLUMN_TYPE);
+        // Update the enum to include the new appointment types
+        await queryInterface.changeColumn('notifications', 'type', {
+            type: DataTypes.ENUM(
+                'assessment_assigned', 
+                'assessment_completed', 
+                'high_risk_assessment', 
+                'appointment_scheduled', 
+                'appointment_confirmed', 
+                'appointment_cancelled', 
+                'appointment_completed', 
+                'appointment_updated', 
+                'appointment_rescheduled', 
+                'call_request', 
+                'call_response', 
+                'call_cancelled', 
+                'meeting_link', 
+                'general'
+            ),
+            allowNull: false
+        });
         
-        // Update the enum to include appointment types
-        await sequelize.query(`
-            ALTER TABLE notifications 
-            MODIFY COLUMN type ENUM('assessment_assigned', 'assessment_completed', 'high_risk_assessment', 'appointment_scheduled', 'appointment_confirmed', 'appointment_cancelled', 'appointment_updated', 'general') NOT NULL
-        `);
-        
-        console.log('✅ Notifications table enum updated successfully');
-        
-        // Verify the update
-        const [updatedEnum] = await sequelize.query(`
-            SELECT COLUMN_TYPE
-            FROM INFORMATION_SCHEMA.COLUMNS
-            WHERE TABLE_SCHEMA = 'student_mental_health'
-            AND TABLE_NAME = 'notifications'
-            AND COLUMN_NAME = 'type'
-        `);
-        
-        console.log('Updated enum values:', updatedEnum[0].COLUMN_TYPE);
+        console.log('✅ Notification type enum updated successfully!');
+        console.log('📋 Added appointment types: appointment_completed, appointment_rescheduled');
         
     } catch (error) {
-        console.error('Error updating notifications enum:', error);
-    } finally {
-        await sequelize.close();
+        console.error('❌ Error updating notification enum:', error);
+        
+        // If the error is about enum values already existing, that's okay
+        if (error.message.includes('already exists') || error.message.includes('duplicate')) {
+            console.log('ℹ️  Enum values already exist, continuing...');
+        } else {
+            throw error;
+        }
     }
 }
 
-// Run the function
-updateNotificationEnumForAppointments();
-
+// Run the update
+updateNotificationEnum()
+    .then(() => {
+        console.log('🎉 Notification enum update completed!');
+        process.exit(0);
+    })
+    .catch((error) => {
+        console.error('💥 Failed to update notification enum:', error);
+        process.exit(1);
+    });

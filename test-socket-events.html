@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Socket Events</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.connected { background: #d4edda; color: #155724; }
+        .status.disconnected { background: #f8d7da; color: #721c24; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Socket Events</h1>
+        <p>This tests if the socket is receiving any events at all.</p>
+        
+        <div id="status" class="status disconnected">Disconnected</div>
+        
+        <div>
+            <button class="btn" onclick="connect()">Connect</button>
+            <button class="btn" onclick="disconnect()">Disconnect</button>
+            <button class="btn" onclick="sendTestMessage()">Send Test Message</button>
+            <button class="btn" onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div>
+            <h3>Event Log</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let socket = null;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+        
+        function updateStatus(status) {
+            const element = document.getElementById('status');
+            element.textContent = status;
+            element.className = `status ${status === 'Connected' ? 'connected' : 'disconnected'}`;
+        }
+        
+        function connect() {
+            log('🔌 Connecting to server...');
+            socket = io('http://localhost:5000');
+            
+            socket.on('connect', () => {
+                log('✅ Connected to server');
+                updateStatus('Connected');
+                
+                // Join as user 3 (psychologist)
+                socket.emit('join', {
+                    userId: 3,
+                    userType: 'psychologist',
+                    name: 'Test Psychologist'
+                });
+                log('📤 Join event sent');
+            });
+            
+            socket.on('disconnect', () => {
+                log('❌ Disconnected from server');
+                updateStatus('Disconnected');
+            });
+            
+            socket.on('connect_error', (error) => {
+                log('❌ Connection error: ' + error);
+                updateStatus('Connection Error');
+            });
+            
+            // Listen for ALL events
+            socket.onAny((eventName, ...args) => {
+                log(`🔍 Event received: ${eventName}`);
+                if (eventName === 'newMessage') {
+                    log('🎉 NEW MESSAGE DETECTED!');
+                }
+            });
+            
+            // Specific event handlers
+            socket.on('newMessage', (data) => {
+                log('📨 newMessage event: ' + JSON.stringify(data));
+            });
+            
+            socket.on('userTyping', (data) => {
+                log('⌨️ userTyping event: ' + JSON.stringify(data));
+            });
+            
+            socket.on('onlineUsers', (data) => {
+                log('👥 onlineUsers event: ' + JSON.stringify(data));
+            });
+            
+            socket.on('joined', (data) => {
+                log('✅ joined event: ' + JSON.stringify(data));
+            });
+        }
+        
+        function disconnect() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+                updateStatus('Disconnected');
+                log('🔌 Disconnected');
+            }
+        }
+        
+        function sendTestMessage() {
+            if (!socket) {
+                log('❌ Not connected');
+                return;
+            }
+            
+            log('📤 Sending test message...');
+            socket.emit('sendMessage', {
+                receiverId: 2,
+                message: 'Test message at ' + new Date().toLocaleTimeString(),
+                senderId: 3,
+                senderName: 'Test Psychologist',
+                messageId: 'test_' + Date.now()
+            });
+        }
+        
+        // Auto-connect on page load
+        window.addEventListener('load', () => {
+            log('🚀 Test page loaded');
+        });
+    </script>
+</body>
+</html>

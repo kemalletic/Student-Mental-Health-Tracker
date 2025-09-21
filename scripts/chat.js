@@ -1,506 +1,137 @@
-// Chat System JavaScript
+// ========================================
+// CLEAN CHAT SYSTEM - REIMPLEMENTED
+// ========================================
+
+// Global variables
 let currentUser = null;
 let currentConversation = null;
 let conversations = [];
-let socket = null;
-let typingTimeout = null;
+let chatSocket = null;
 
-// Make currentUser globally accessible for notifications
-window.currentUser = currentUser;
-
-// DOM Elements
-const conversationsList = document.getElementById('conversationsList');
-const chatMessages = document.getElementById('chatMessages');
-const chatInput = document.getElementById('chatInput');
-const chatInputForm = document.getElementById('chatInputForm');
-const chatInputContainer = document.getElementById('chatInputContainer');
-const chatMessagesHeader = document.getElementById('chatMessagesHeader');
-const chatContactName = document.getElementById('chatContactName');
-const chatContactStatus = document.getElementById('chatContactStatus');
-const chatAvatar = document.getElementById('chatAvatar');
-const chatHeaderSubtitle = document.getElementById('chatHeaderSubtitle');
-const mobileChatToggle = document.getElementById('mobileChatToggle');
-const chatSidebar = document.getElementById('chatSidebar');
-const mobileSidebarClose = document.getElementById('mobileSidebarClose');
+// DOM elements
+let chatMessages = null;
+let chatInput = null;
+let chatInputContainer = null;
+let chatContactName = null;
+let chatSidebar = null;
+let conversationsList = null;
 
 // Initialize chat system
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('=== CHAT SYSTEM INITIALIZING ===');
-    console.log('Current URL:', window.location.href);
-    console.log('Current pathname:', window.location.pathname);
+    console.log('🚀 Initializing clean chat system...');
+    
+    // Get DOM elements
+    initializeDOMElements();
     
     // Check authentication
-    checkAuthentication();
-    
-    // Set up event listeners
-    setupEventListeners();
-    
-    // Initialize Socket.IO
-    initializeSocket();
-    
-    // Initialize notifications
-    initializeNotifications();
-    
-    console.log('=== CHAT SYSTEM INITIALIZATION COMPLETE ===');
-});
-
-// Check if user is authenticated
-function checkAuthentication() {
-    const storedUser = localStorage.getItem('currentUser');
-    const authToken = localStorage.getItem('authToken');
-    console.log('=== CHAT AUTHENTICATION DEBUG ===');
-    console.log('Raw stored user data:', storedUser);
-    console.log('Auth token exists:', !!authToken);
-    console.log('Auth token preview:', authToken ? authToken.substring(0, 20) + '...' : 'No token');
-    console.log('================================');
-    
-    if (!storedUser) {
-        console.warn('No user data found in localStorage');
-        showMessage('No user data found. Please log in to access chat features.', 'error');
-        // Don't redirect immediately, let user see the message
-        setTimeout(() => {
-            window.location.href = 'login.html';
-        }, 3000);
+    if (!checkAuthentication()) {
+        console.log('❌ User not authenticated');
         return;
     }
     
+    // Initialize chat
+    initializeChat();
+});
+
+// Initialize DOM elements
+function initializeDOMElements() {
+    chatMessages = document.getElementById('chatMessages');
+    chatInput = document.getElementById('chatInput');
+    chatInputContainer = document.getElementById('chatInputContainer');
+    chatContactName = document.getElementById('chatContactName');
+    chatSidebar = document.getElementById('chatSidebar');
+    conversationsList = document.getElementById('conversationsList');
+    
+    console.log('✅ DOM elements initialized');
+}
+
+// Check user authentication
+function checkAuthentication() {
+    const userData = localStorage.getItem('currentUser');
+    const authToken = localStorage.getItem('authToken');
+    
+    if (!userData || !authToken) {
+        console.log('❌ No authentication data found');
+        return false;
+    }
+    
     try {
-        currentUser = JSON.parse(storedUser);
-        // Update global reference for notifications
-        window.currentUser = currentUser;
-        console.log('Parsed current user:', currentUser);
-        console.log('User ID:', currentUser.id);
-        console.log('User role:', currentUser.role);
-        console.log('User name:', currentUser.firstName, currentUser.lastName);
-        
-        // Update user role display
-        updateUserRoleDisplay();
-        
-        // Check if user data is valid
-        if (!currentUser.id || !currentUser.role) {
-            console.error('Invalid user data - missing id or role');
-            console.error('User object:', currentUser);
-            showMessage('Invalid user data. Please log in again.', 'error');
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
-            return;
-        }
-        
-        // Additional validation - convert to number if it's a string
-        const userId = parseInt(currentUser.id);
-        if (isNaN(userId) || userId <= 0) {
-            console.error('Invalid user ID:', currentUser.id);
-            showMessage('Invalid user ID. Please log in again.', 'error');
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
-            return;
-        }
-        
-        // Update the user ID to be a number
-        currentUser.id = userId;
-        
-        // Update UI with user info
-        updateUserInfo();
+        currentUser = JSON.parse(userData);
+        console.log('✅ User authenticated:', currentUser.firstName, currentUser.lastName);
+        return true;
+    } catch (error) {
+        console.error('❌ Error parsing user data:', error);
+        return false;
+    }
+}
+
+// Initialize chat system
+async function initializeChat() {
+    console.log('🔧 Initializing chat system...');
         
         // Load conversations
-        loadConversations();
-        
-        // Check if we should auto-open a specific psychologist chat
-        this.checkAutoOpenPsychologist();
-        
-    } catch (error) {
-        console.error('Error parsing user data:', error);
-        showMessage('Error loading user data', 'error');
-        setTimeout(() => {
-            window.location.href = 'login.html';
-        }, 2000);
-    }
+    await loadConversations();
+    
+    // Initialize socket connection
+    initializeSocket();
+    
+    // Setup event listeners
+    setupEventListeners();
+    
+    console.log('✅ Chat system initialized');
 }
 
-// Update user information in the UI
-function updateUserInfo() {
-    const userNameElements = document.querySelectorAll('#userName, #mobileUserName');
-    const userRoleElements = document.querySelectorAll('#userRole, #mobileUserRole');
-    
-    userNameElements.forEach(element => {
-        element.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
-    });
-    
-    userRoleElements.forEach(element => {
-        element.textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
-    });
-    
-    // Load user info and notifications
-    loadUserInfo();
-    loadNotifications();
-    setupNotificationListeners();
-}
-
-// Update user role display based on actual user role
-function updateUserRoleDisplay() {
-    const userRoleElement = document.getElementById('userRole');
-    if (userRoleElement && currentUser) {
-        const roleText = currentUser.role === 'psychologist' ? 'Psychologist' : 'Student';
-        userRoleElement.textContent = roleText;
-        console.log('User role display updated to:', roleText);
-    }
-}
-
-// Set up event listeners
-function setupEventListeners() {
-    // Chat input form submission
-    chatInputForm.addEventListener('submit', handleMessageSubmit);
-    
-    // Chat input typing
-    chatInput.addEventListener('input', handleTyping);
-    
-    // Mobile chat toggle
-    if (mobileChatToggle) {
-        mobileChatToggle.addEventListener('click', toggleMobileChat);
-        console.log('✅ Mobile chat toggle button initialized');
-    } else {
-        console.error('❌ Mobile chat toggle button not found!');
-    }
-    
-    // Mobile sidebar close button
-    if (mobileSidebarClose) {
-        mobileSidebarClose.addEventListener('click', closeMobileSidebar);
-    }
-    
-    // Auto-resize textarea
-    chatInput.addEventListener('input', autoResizeTextarea);
-    
-    // Mobile responsive event listeners
-    window.addEventListener('resize', handleWindowResize);
-    
-    // Close mobile sidebar when clicking outside
-    document.addEventListener('click', function(event) {
-        if (window.innerWidth <= 768 && 
-            chatSidebar.classList.contains('mobile-open') && 
-            !chatSidebar.contains(event.target) && 
-            !mobileChatToggle.contains(event.target)) {
-            closeMobileSidebar();
-        }
-    });
-    
-    // Close mobile sidebar on escape key
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && chatSidebar.classList.contains('mobile-open')) {
-            closeMobileSidebar();
-        }
-    });
-}
-
-// Initialize Socket.IO connection
-function initializeSocket() {
-    try {
-        console.log('🔌 Initializing Socket.IO connection...');
-        console.log('🔍 Testing server connection...');
-        
-        // Test if server is reachable
-        fetch('http://localhost:5000/api/health')
-            .then(response => response.json())
-            .then(data => {
-                console.log('✅ Server is reachable:', data);
-            })
-            .catch(error => {
-                console.error('❌ Server is not reachable:', error);
-            });
-        
-        socket = io('http://localhost:5000');
-        
-        socket.on('connect', () => {
-            console.log('✅ Connected to chat server');
-            console.log('Socket ID:', socket.id);
-            console.log('Socket connected:', socket.connected);
-            
-            // Join the user's room
-            socket.emit('join', {
-                userId: currentUser.id,
-                userType: currentUser.role,
-                role: currentUser.role,
-                name: `${currentUser.firstName} ${currentUser.lastName}`
-            });
-            
-            console.log('📤 Join event sent:', {
-                userId: currentUser.id,
-                userType: currentUser.role,
-                role: currentUser.role,
-                name: `${currentUser.firstName} ${currentUser.lastName}`
-            });
-            
-            // Test basic Socket.IO communication
-            console.log('🧪 Testing Socket.IO communication...');
-            socket.emit('testEvent', { 
-                message: 'Hello from frontend', 
-                userId: currentUser.id,
-                timestamp: new Date()
-            });
-            console.log('📤 Test event emitted');
-        });
-        
-        socket.on('connect_error', (error) => {
-            console.error('❌ Socket.IO connection error:', error);
-        });
-        
-        socket.on('disconnect', (reason) => {
-            console.log('❌ Socket.IO disconnected:', reason);
-        });
-        
-        socket.on('joined', (data) => {
-            console.log('✅ Joined chat room:', data);
-        });
-        
-        // Test event listener to see if we can receive any events
-        socket.onAny((eventName, ...args) => {
-            console.log('🔍 Received Socket.IO event:', eventName, args);
-        });
-        
-        // Test if we can receive a simple test event
-        socket.emit('testEvent', { message: 'Hello from frontend' });
-        
-        socket.on('testResponse', (data) => {
-            console.log('✅ Test response received:', data);
-        });
-        
-        // Test if we can receive events from other users
-        socket.on('testMessage', (data) => {
-            console.log('✅ Test message received from another user:', data);
-        });
-        
-        socket.on('newMessage', (data) => {
-            console.log('📨 Socket.IO newMessage event received:', data);
-            handleNewMessage(data);
-        });
-        
-        socket.on('messageSent', (data) => {
-            console.log('✅ Message sent confirmation:', data);
-            updateMessageStatus(data.messageId, data.status || 'sent');
-        });
-        
-        socket.on('userTyping', (data) => {
-            console.log('⌨️ Socket.IO userTyping event received:', data);
-            showTypingIndicator(data);
-        });
-        
-        socket.on('messageRead', (data) => {
-            console.log('📖 Message read:', data);
-            updateMessageReadStatus(data);
-        });
-        
-        socket.on('messageStatusUpdate', (data) => {
-            console.log('📊 Message status update:', data);
-            updateMessageStatus(data.messageId, data.status);
-        });
-        
-        // Handle real-time message status updates
-        socket.on('messageDelivered', (data) => {
-            console.log('📬 Message delivered:', data);
-            updateMessageStatus(data.messageId, 'delivered');
-        });
-        
-        socket.on('messageRead', (data) => {
-            console.log('📖 Message read confirmation:', data);
-            if (data.messageIds && Array.isArray(data.messageIds)) {
-                data.messageIds.forEach(messageId => {
-                    updateMessageStatus(messageId, 'read');
-                });
-            }
-        });
-        
-        socket.on('conversationUpdate', (data) => {
-            console.log('💬 Conversation update:', data);
-            handleConversationUpdate(data);
-        });
-        
-        // Handle user online/offline status
-        socket.on('userOnline', (data) => {
-            console.log('🟢 User came online:', data);
-            updateUserStatus(data.userId, 'online');
-        });
-        
-        socket.on('userOffline', (data) => {
-            console.log('🔴 User went offline:', data);
-            updateUserStatus(data.userId, 'offline');
-        });
-        
-        // Handle connection status
-        socket.on('connect', () => {
-            console.log('✅ Reconnected to chat server');
-            showConnectionStatus('Connected', 'success');
-        });
-        
-        socket.on('disconnect', () => {
-            console.log('❌ Disconnected from chat server');
-            showConnectionStatus('Disconnected', 'error');
-        });
-        
-        socket.on('connect_error', (error) => {
-            console.error('❌ Connection error:', error);
-            showConnectionStatus('Connection Error', 'error');
-        });
-        
-        socket.on('disconnect', () => {
-            console.log('Disconnected from chat server');
-        });
-        
-        socket.on('connect_error', (error) => {
-            console.error('Socket connection error:', error);
-        });
-        
-    } catch (error) {
-        console.error('Error initializing Socket.IO:', error);
-    }
-}
-
-// Load conversations for the current user
+// Load conversations from API
 async function loadConversations() {
     try {
-        const token = localStorage.getItem('authToken');
-        
-        if (!token) {
-            console.warn('No authentication token found, showing empty state');
-            showMessage('No authentication token found. Chat features may be limited.', 'info');
-            displayEmptyConversations();
-            return;
-        }
-        
-        console.log('Token found:', token.substring(0, 20) + '...');
-        console.log('Current user data:', currentUser);
-        console.log('Making request to:', 'http://localhost:5000/api/chat/conversations');
+        console.log('📥 Loading conversations...');
         
         const response = await fetch('http://localhost:5000/api/chat/conversations', {
+            method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`,
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
                 'Content-Type': 'application/json'
             }
         });
         
         if (!response.ok) {
-            console.error('Response not OK:', {
-                status: response.status,
-                statusText: response.statusText,
-                url: response.url
-            });
-            
-            if (response.status === 403) {
-                const errorData = await response.json();
-                console.error('Authentication error:', errorData);
-                showMessage(`Authentication failed: ${errorData.message}. Chat features may be limited.`, 'error');
-                displayEmptyConversations();
-                return;
-            }
-            
-            // Try to get error details
-            try {
-                const errorData = await response.json();
-                console.error('Error response data:', errorData);
-                throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.message || 'Unknown error'}`);
-            } catch (parseError) {
-                console.error('Could not parse error response:', parseError);
-                throw new Error(`HTTP error! status: ${response.status}, statusText: ${response.statusText}`);
-            }
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
         
         const data = await response.json();
-        conversations = data.conversations;
+        conversations = data.conversations || [];
         
-        console.log('✅ Conversations loaded:', conversations);
-        console.log('📊 Conversations data:', JSON.stringify(conversations, null, 2));
-        
-        if (conversations.length === 0) {
-            console.log('⚠️ No conversations found - this might be the issue');
-        } else {
-            console.log('🎉 Found conversations, calling displayConversations()');
-        }
-        
+        console.log('✅ Conversations loaded:', conversations.length);
         displayConversations();
         
     } catch (error) {
-        console.error('Error loading conversations:', error);
-        console.error('Error details:', {
-            message: error.message,
-            stack: error.stack,
-            name: error.name
-        });
-        showMessage(`Error loading conversations: ${error.message}`, 'error');
-        
-        // Show empty state
-        displayEmptyConversations();
+        console.error('❌ Error loading conversations:', error);
     }
 }
 
-// Display conversations in the sidebar
+// Display conversations in sidebar
 function displayConversations() {
-    console.log('🔄 displayConversations() called with:', conversations.length, 'conversations');
+    if (!conversationsList) return;
     
-    if (conversations.length === 0) {
-        console.log('⚠️ No conversations, showing empty state');
-        displayEmptyConversations();
-        return;
-    }
-    
-    console.log('🎯 Creating conversation elements...');
     conversationsList.innerHTML = '';
     
-    conversations.forEach((conversation, index) => {
-        console.log(`📝 Creating conversation ${index + 1}:`, conversation);
+    conversations.forEach(conversation => {
         const conversationElement = createConversationElement(conversation);
         conversationsList.appendChild(conversationElement);
-        console.log(`✅ Conversation element ${index + 1} added to DOM`);
     });
     
-    // Update header subtitle
-    chatHeaderSubtitle.textContent = `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`;
-    console.log('✅ Header subtitle updated');
-    
-    // Auto-open mobile sidebar if on mobile and conversations exist
-    if (window.innerWidth <= 768 && conversations.length > 0) {
-        console.log('📱 Auto-opening mobile sidebar for conversations');
-        chatSidebar.classList.add('mobile-open');
-    }
-    
-    // Update mobile toggle button with conversation count
-    updateMobileToggleButton();
-}
-
-// Display empty conversations state
-function displayEmptyConversations() {
-    conversationsList.innerHTML = `
-        <div class="no-conversations">
-            <i class="fas fa-comments"></i>
-            <h3>No Conversations Yet</h3>
-            <p>${currentUser.role === 'student' ? 'Your psychologist will appear here once assigned.' : 'Your students will appear here once they start conversations.'}</p>
-        </div>
-    `;
-    
-    chatHeaderSubtitle.textContent = 'No conversations yet';
-    
-    // Update mobile toggle button
-    updateMobileToggleButton();
+    console.log('✅ Conversations displayed');
 }
 
 // Create conversation element
 function createConversationElement(conversation) {
-    console.log('🔨 Creating conversation element for:', conversation);
-    
     const div = document.createElement('div');
     div.className = 'conversation-item';
-    div.dataset.userId = conversation.userId;
+    div.setAttribute('data-user-id', conversation.userId);
     
     const lastMessage = conversation.lastMessage || 'No messages yet';
-    const lastMessageTime = conversation.lastMessageTime ? formatTime(conversation.lastMessageTime) : '';
-    const unreadCount = conversation.unreadCount || 0;
-    
-    console.log('📋 Conversation details:', {
-        userId: conversation.userId,
-        name: `${conversation.firstName} ${conversation.lastName}`,
-        lastMessage: lastMessage,
-        lastMessageTime: lastMessageTime,
-        unreadCount: unreadCount
-    });
+    const lastMessageTime = conversation.lastMessageTime ? 
+        new Date(conversation.lastMessageTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
     
     div.innerHTML = `
         <div class="conversation-avatar">
@@ -512,22 +143,27 @@ function createConversationElement(conversation) {
         </div>
         <div class="conversation-meta">
             <div class="conversation-time">${lastMessageTime}</div>
-            ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}
+            ${conversation.unreadCount > 0 ? `<div class="unread-badge">${conversation.unreadCount}</div>` : ''}
         </div>
     `;
     
     // Add click event
     div.addEventListener('click', () => {
-        console.log('🖱️ Conversation clicked:', conversation);
         selectConversation(conversation);
     });
     
-    console.log('✅ Conversation element created successfully');
     return div;
 }
 
-// Select a conversation
+// Get user initials
+function getInitials(firstName, lastName) {
+    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+}
+
+// Select conversation
 function selectConversation(conversation) {
+    console.log('🎯 Selecting conversation:', conversation.firstName, conversation.lastName);
+    
     // Remove active class from all conversations
     document.querySelectorAll('.conversation-item').forEach(item => {
         item.classList.remove('active');
@@ -545,38 +181,35 @@ function selectConversation(conversation) {
     updateChatHeader(conversation);
     
     // Show chat input
+    if (chatInputContainer) {
     chatInputContainer.style.display = 'block';
+    }
     
     // Load messages
     loadMessages(conversation.userId);
     
-    // Mark messages as read
-    markMessagesAsRead(conversation.userId);
+    // Clear unread count
+    clearUnreadCount(conversation.userId);
     
-    // Close mobile sidebar on mobile
-    if (window.innerWidth <= 768) {
-        chatSidebar.classList.remove('mobile-open');
+    console.log('✅ Conversation selected');
+}
+
+// Update chat header
+function updateChatHeader(conversation) {
+    if (chatContactName) {
+    chatContactName.textContent = `${conversation.firstName} ${conversation.lastName}`;
     }
 }
 
-// Update chat header with conversation info
-function updateChatHeader(conversation) {
-    chatContactName.textContent = `${conversation.firstName} ${conversation.lastName}`;
-    chatContactStatus.textContent = conversation.role === 'psychologist' ? 'Psychologist' : 'Student';
-    chatAvatar.innerHTML = getInitials(conversation.firstName, conversation.lastName);
-    
-    chatMessagesHeader.style.display = 'flex';
-}
-
-// Load messages for a conversation
-async function loadMessages(otherUserId) {
+// Load messages for conversation
+async function loadMessages(userId) {
     try {
-        console.log('Loading messages for user:', otherUserId);
+        console.log('📥 Loading messages for user:', userId);
         
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`http://localhost:5000/api/chat/messages/${otherUserId}`, {
+        const response = await fetch(`http://localhost:5000/api/chat/messages/${userId}`, {
+            method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`,
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
                 'Content-Type': 'application/json'
             }
         });
@@ -586,101 +219,518 @@ async function loadMessages(otherUserId) {
         }
         
         const data = await response.json();
-        console.log('Messages loaded:', data.messages.length);
+        const messages = data.messages || [];
         
-        // Clear existing messages
+        console.log('✅ Messages loaded:', messages.length);
+        displayMessages(messages);
+        
+    } catch (error) {
+        console.error('❌ Error loading messages:', error);
+    }
+}
+
+// Display messages in chat
+function displayMessages(messages) {
+    if (!chatMessages) return;
+    
         chatMessages.innerHTML = '';
         
-        // Display messages
-        data.messages.forEach(message => {
+    messages.forEach(message => {
             const messageElement = createMessageElement(message);
             chatMessages.appendChild(messageElement);
         });
         
-        // Scroll to bottom
         scrollToBottom();
-        
-    } catch (error) {
-        console.error('Error loading messages:', error);
-        showMessage('Error loading messages', 'error');
-    }
+    console.log('✅ Messages displayed');
 }
 
 // Create message element
 function createMessageElement(message) {
     const div = document.createElement('div');
     div.className = `message ${message.senderId === currentUser.id ? 'sent' : 'received'}`;
-    div.dataset.messageId = message.id;
     
-    const time = formatTime(message.createdAt);
-    const statusIcon = getMessageStatusIcon(message.status);
+    const time = new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     
     div.innerHTML = `
-        <div class="message-avatar">
-            ${getInitials(message.sender.firstName, message.sender.lastName)}
-        </div>
-        <div class="message-content">
-            <p class="message-text">${escapeHtml(message.message)}</p>
-            <div class="message-meta">
+        <div class="message-content">${message.message}</div>
                 <div class="message-time">${time}</div>
-                ${message.senderId === currentUser.id ? `<div class="message-status">${statusIcon}</div>` : ''}
-            </div>
-        </div>
     `;
     
     return div;
 }
 
-// Handle message submission
-async function handleMessageSubmit(event) {
-    event.preventDefault();
+// Scroll to bottom of chat
+function scrollToBottom() {
+    if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+}
+
+// Initialize socket connection
+function initializeSocket() {
+    console.log('🔌 Initializing socket connection...');
     
-    if (!currentConversation) {
-        showMessage('Please select a conversation first', 'error');
+    // Check if Socket.IO is available
+    if (typeof io === 'undefined') {
+        console.error('❌ Socket.IO not loaded');
+        return;
+    }
+    
+    // Create socket connection
+    chatSocket = io('http://localhost:5000');
+    
+    chatSocket.on('connect', () => {
+        console.log('✅ Connected to chat server');
+        
+        // Join chat room
+        chatSocket.emit('join', {
+            userId: currentUser.id,
+            userType: currentUser.role,
+            name: `${currentUser.firstName} ${currentUser.lastName}`
+        });
+        
+        console.log('📤 Joined chat room');
+    });
+    
+    // Listen for ALL socket events for debugging
+    chatSocket.onAny((eventName, ...args) => {
+        console.log('🔍 Socket event received:', eventName, args);
+        if (eventName === 'newMessage') {
+            console.log('🎉 NEW MESSAGE EVENT DETECTED VIA onAny!');
+        }
+    });
+    
+    // Handle new messages
+    chatSocket.on('newMessage', (data) => {
+        console.log('🎉 NEW MESSAGE EVENT RECEIVED!');
+        console.log('📨 Message data:', data);
+        console.log('🔍 Current user ID:', currentUser?.id);
+        console.log('🔍 Message receiver ID:', data.receiverId);
+        console.log('🔍 Current conversation:', currentConversation);
+        handleNewMessage(data);
+    });
+    
+    // Handle typing indicators
+    chatSocket.on('userTyping', (data) => {
+        console.log('⌨️ Typing indicator received:', data);
+        handleTypingIndicator(data);
+    });
+    
+    // Handle online users
+    chatSocket.on('onlineUsers', (users) => {
+        console.log('👥 Online users received:', users);
+        updateOnlineUsers(users);
+    });
+    
+    console.log('✅ Socket connection initialized');
+}
+
+// Handle new message
+function handleNewMessage(data) {
+    console.log('🔧 Handling new message:', data);
+    
+    // Check if message is for current user
+    if (data.receiverId !== currentUser.id) {
+        console.log('❌ Message not for current user');
+        return;
+    }
+    
+    console.log('✅ Message is for current user');
+    
+    // Check if message is from current conversation
+    if (currentConversation && data.senderId !== currentConversation.userId) {
+        console.log('❌ Message not from current conversation, but will show notification');
+        // Don't return - we want to show notifications for all messages
+    } else {
+        console.log('✅ Message is from current conversation, will display');
+    }
+    
+    // Only add to chat if it's from the current conversation
+    if (currentConversation && data.senderId === currentConversation.userId) {
+        // Add message to chat
+    const messageElement = createMessageElement({
+            id: data.messageId,
+        senderId: data.senderId,
+        message: data.message,
+        createdAt: data.timestamp,
+        sender: {
+            firstName: data.senderName.split(' ')[0],
+            lastName: data.senderName.split(' ')[1] || ''
+            }
+    });
+    
+        if (chatMessages) {
+    chatMessages.appendChild(messageElement);
+    scrollToBottom();
+    console.log('✅ Message added to chat');
+        }
+    } else {
+        console.log('📱 Message not from current conversation, showing notification only');
+        showMessageNotification(data);
+    }
+    
+    // Update conversation list with new message
+    updateConversationLastMessage(data);
+}
+
+// Update conversation list with new message
+function updateConversationLastMessage(data) {
+    console.log('🔄 Updating conversation list with new message');
+    
+    // Find the conversation in the list
+    const conversationIndex = conversations.findIndex(conv => conv.userId === data.senderId);
+    if (conversationIndex !== -1) {
+        // Update the conversation
+        conversations[conversationIndex].lastMessage = data.message;
+        conversations[conversationIndex].lastMessageTime = data.timestamp;
+        conversations[conversationIndex].unreadCount = (conversations[conversationIndex].unreadCount || 0) + 1;
+        
+        // Update the UI
+        const conversationElement = document.querySelector(`[data-user-id="${data.senderId}"]`);
+        if (conversationElement) {
+            const lastMessageElement = conversationElement.querySelector('.conversation-last-message');
+            const timeElement = conversationElement.querySelector('.conversation-time');
+            const unreadElement = conversationElement.querySelector('.unread-badge');
+            
+            if (lastMessageElement) {
+                lastMessageElement.textContent = data.message;
+            }
+            if (timeElement) {
+                timeElement.textContent = new Date(data.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }
+            if (unreadElement) {
+                unreadElement.textContent = conversations[conversationIndex].unreadCount;
+            } else if (conversations[conversationIndex].unreadCount > 0) {
+                // Add unread badge if it doesn't exist
+                const metaElement = conversationElement.querySelector('.conversation-meta');
+                if (metaElement) {
+                    metaElement.innerHTML += `<div class="unread-badge">${conversations[conversationIndex].unreadCount}</div>`;
+                }
+            }
+        }
+        
+        console.log('✅ Conversation list updated');
+    }
+}
+
+// Clear unread count for conversation
+function clearUnreadCount(userId) {
+    console.log('🧹 Clearing unread count for user:', userId);
+    
+    // Find the conversation in the list
+    const conversationIndex = conversations.findIndex(conv => conv.userId === userId);
+    if (conversationIndex !== -1) {
+        // Clear unread count
+        conversations[conversationIndex].unreadCount = 0;
+        
+        // Update the UI
+        const conversationElement = document.querySelector(`[data-user-id="${userId}"]`);
+            if (conversationElement) {
+            const unreadElement = conversationElement.querySelector('.unread-badge');
+            if (unreadElement) {
+                unreadElement.remove();
+            }
+        }
+        
+        console.log('✅ Unread count cleared');
+    }
+}
+
+// Show message notification
+function showMessageNotification(data) {
+    console.log('🔔 Showing message notification:', data);
+    
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = 'message-notification';
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #007bff;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        max-width: 300px;
+        cursor: pointer;
+    `;
+    
+    notification.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 5px;">${data.senderName}</div>
+        <div style="font-size: 14px;">${data.message}</div>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+            }
+    }, 5000);
+    
+    // Click to focus conversation
+    notification.addEventListener('click', () => {
+        // Find and select the conversation
+        const conversation = conversations.find(conv => conv.userId === data.senderId);
+        if (conversation) {
+            selectConversation(conversation);
+        }
+        notification.remove();
+    });
+    
+    console.log('✅ Message notification shown');
+}
+
+// Handle typing indicator
+function handleTypingIndicator(data) {
+    console.log('⌨️ Handling typing indicator:', data);
+    
+    // Only show typing indicator if it's from current conversation
+    if (currentConversation && data.senderId === currentConversation.userId) {
+        // Show typing indicator
+        showTypingIndicator(data.senderName, data.isTyping);
+    }
+}
+
+// Show typing indicator
+function showTypingIndicator(senderName, isTyping) {
+    console.log('⌨️ Showing typing indicator:', senderName, isTyping);
+    
+    let typingElement = document.getElementById('typingIndicator');
+    
+    if (isTyping) {
+        if (!typingElement) {
+            typingElement = document.createElement('div');
+            typingElement.id = 'typingIndicator';
+            typingElement.className = 'typing-indicator';
+            typingElement.style.cssText = `
+                padding: 10px 15px;
+                color: #666;
+                font-style: italic;
+                font-size: 14px;
+                background: #f8f9fa;
+                border-radius: 8px;
+                margin: 5px 0;
+            `;
+            if (chatMessages) {
+                chatMessages.appendChild(typingElement);
+            }
+        }
+        typingElement.textContent = `${senderName} is typing...`;
+        typingElement.style.display = 'block';
+    } else {
+        if (typingElement) {
+            typingElement.style.display = 'none';
+        }
+    }
+}
+
+// Update online users
+function updateOnlineUsers(users) {
+    console.log('👥 Updating online users:', users);
+    
+    // Update online status in conversation list
+    users.forEach(user => {
+        const conversationElement = document.querySelector(`[data-user-id="${user.id}"]`);
+        if (conversationElement) {
+            // Add or update online indicator
+            let onlineIndicator = conversationElement.querySelector('.online-indicator');
+            if (!onlineIndicator) {
+                onlineIndicator = document.createElement('span');
+                onlineIndicator.className = 'online-indicator';
+                onlineIndicator.style.cssText = `
+                    width: 8px;
+                    height: 8px;
+                    background: #28a745;
+                    border-radius: 50%;
+                    display: inline-block;
+                    margin-left: 5px;
+                `;
+                const lastMessageElement = conversationElement.querySelector('.conversation-last-message');
+                if (lastMessageElement) {
+                    lastMessageElement.appendChild(onlineIndicator);
+                }
+            }
+            onlineIndicator.style.display = 'inline-block';
+        }
+    });
+}
+
+// Setup event listeners
+function setupEventListeners() {
+    // Send message on Enter key and handle typing
+    if (chatInput) {
+        let typingTimeout;
+        
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            } else {
+                // Send typing indicator
+                sendTypingIndicator(true);
+                
+                // Clear previous timeout
+                clearTimeout(typingTimeout);
+                
+                // Set timeout to stop typing indicator
+                typingTimeout = setTimeout(() => {
+                    sendTypingIndicator(false);
+                }, 1000);
+            }
+        });
+        
+        // Stop typing when input loses focus
+        chatInput.addEventListener('blur', () => {
+            sendTypingIndicator(false);
+            clearTimeout(typingTimeout);
+        });
+    }
+    
+    // Mobile sidebar functionality
+    setupMobileNavigation();
+}
+
+// Setup mobile navigation
+function setupMobileNavigation() {
+    const mobileChatToggle = document.getElementById('mobileChatToggle');
+    const mobileSidebarClose = document.getElementById('mobileSidebarClose');
+    
+    if (mobileChatToggle) {
+        mobileChatToggle.addEventListener('click', () => {
+            console.log('📱 Mobile chat toggle clicked');
+            if (chatSidebar) {
+                chatSidebar.classList.add('mobile-open');
+                console.log('✅ Mobile sidebar opened');
+            }
+        });
+    }
+    
+    if (mobileSidebarClose) {
+        mobileSidebarClose.addEventListener('click', () => {
+            console.log('📱 Mobile sidebar close clicked');
+            if (chatSidebar) {
+                chatSidebar.classList.remove('mobile-open');
+                console.log('✅ Mobile sidebar closed');
+            }
+        });
+    }
+    
+    // Close sidebar when clicking on a conversation (mobile)
+    if (conversationsList) {
+        conversationsList.addEventListener('click', (e) => {
+            const conversationItem = e.target.closest('.conversation-item');
+            if (conversationItem && window.innerWidth <= 768) {
+                // Close mobile sidebar after selecting conversation
+                setTimeout(() => {
+                    if (chatSidebar) {
+                        chatSidebar.classList.remove('mobile-open');
+                        console.log('✅ Mobile sidebar closed after conversation selection');
+                    }
+                }, 300);
+            }
+        });
+    }
+    
+    // Close sidebar when clicking outside (mobile)
+    document.addEventListener('click', (e) => {
+        if (window.innerWidth <= 768 && chatSidebar && chatSidebar.classList.contains('mobile-open')) {
+            const isClickInsideSidebar = chatSidebar.contains(e.target);
+            const isClickOnToggle = mobileChatToggle && mobileChatToggle.contains(e.target);
+            
+            if (!isClickInsideSidebar && !isClickOnToggle) {
+                chatSidebar.classList.remove('mobile-open');
+                console.log('✅ Mobile sidebar closed by outside click');
+            }
+        }
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768 && chatSidebar) {
+            chatSidebar.classList.remove('mobile-open');
+        }
+    });
+}
+
+// Send typing indicator
+function sendTypingIndicator(isTyping) {
+    if (!chatSocket || !currentConversation) return;
+    
+    console.log('⌨️ Sending typing indicator:', isTyping);
+    
+    chatSocket.emit('typing', {
+        receiverId: currentConversation.userId,
+        senderId: currentUser.id,
+        senderName: `${currentUser.firstName} ${currentUser.lastName}`,
+        isTyping: isTyping
+    });
+}
+
+// Send message on send button click
+function setupSendButton() {
+    const sendButton = document.getElementById('chatSendBtn');
+    console.log('🔍 Send button found:', sendButton);
+    if (sendButton) {
+        sendButton.addEventListener('click', (e) => {
+            console.log('🖱️ Send button clicked');
+            e.preventDefault();
+            sendMessage();
+        });
+        console.log('✅ Send button event listener added');
+    } else {
+        console.log('❌ Send button not found');
+    }
+    
+    // Prevent form submission
+    const chatForm = document.querySelector('form');
+    if (chatForm) {
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage();
+        });
+    }
+    
+    console.log('✅ Event listeners setup');
+}
+
+// Call setup functions
+setupSendButton();
+
+// Send message
+async function sendMessage() {
+    console.log('🔧 sendMessage function called');
+    console.log('🔍 chatInput:', chatInput);
+    console.log('🔍 currentConversation:', currentConversation);
+    
+    if (!chatInput || !currentConversation) {
+        console.log('❌ Cannot send message - missing chatInput or currentConversation');
         return;
     }
     
     const message = chatInput.value.trim();
     if (!message) {
+        console.log('❌ Cannot send message - empty message');
         return;
     }
     
-    // Generate temporary message ID for real-time updates
-    const tempMessageId = 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    
-    // Create temporary message element with "sending" status
-    const tempMessage = {
-        id: tempMessageId,
-        senderId: currentUser.id,
-        message: message,
-        createdAt: new Date(),
-        sender: {
-            firstName: currentUser.firstName,
-            lastName: currentUser.lastName
-        },
-        status: 'sending'
-    };
-    
-    const messageElement = createMessageElement(tempMessage);
-    chatMessages.appendChild(messageElement);
-    scrollToBottom();
-    
-    // Clear input immediately for better UX
-    chatInput.value = '';
-    autoResizeTextarea();
+    console.log('📤 Sending message:', message);
     
     try {
-        const token = localStorage.getItem('authToken');
+        // Send to API
         const response = await fetch('http://localhost:5000/api/chat/send', {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`,
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                receiverId: currentConversation.userId,
-                message: message,
-                messageType: 'text'
+            receiverId: currentConversation.userId,
+                message: message
             })
         });
         
@@ -689,566 +739,37 @@ async function handleMessageSubmit(event) {
         }
         
         const data = await response.json();
+        console.log('✅ Message sent successfully:', data);
         
-        // Replace temporary message with real message
-        const realMessageElement = createMessageElement(data.message);
-        messageElement.replaceWith(realMessageElement);
+        // Add message to chat immediately
+        const messageElement = createMessageElement(data.message);
+        if (chatMessages) {
+            chatMessages.appendChild(messageElement);
+            scrollToBottom();
+        }
         
-        // Send via Socket.IO for real-time delivery
-        if (socket) {
-            console.log('📤 Sending message via Socket.IO:', {
+        // Clear input
+        chatInput.value = '';
+        
+        // Send via socket for real-time delivery
+        if (chatSocket) {
+            chatSocket.emit('sendMessage', {
                 receiverId: currentConversation.userId,
                 message: message,
                 senderId: currentUser.id,
                 senderName: `${currentUser.firstName} ${currentUser.lastName}`,
                 messageId: data.message.id
             });
-            
-            socket.emit('sendMessage', {
-                receiverId: currentConversation.userId,
-                message: message,
-                senderId: currentUser.id,
-                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
-                messageId: data.message.id
-            });
-            
-            console.log('✅ Socket.IO sendMessage event emitted');
-            
-            // Update message status to sent immediately
-            updateMessageStatus(data.message.id, 'sent');
-        } else {
-            console.log('❌ No socket available for real-time delivery');
-            // Update status to sent even without socket
-            updateMessageStatus(data.message.id, 'sent');
+            console.log('📤 Message sent via socket for real-time delivery');
         }
         
-        // Update conversation list
-        updateConversationLastMessage(message);
+        console.log('✅ Message sent successfully');
         
     } catch (error) {
-        console.error('Error sending message:', error);
-        
-        // Update message status to failed
-        updateMessageStatus(tempMessageId, 'failed');
-        showMessage('Error sending message', 'error');
-    }
-}
-
-// Handle typing indicator
-function handleTyping() {
-    if (!currentConversation || !socket) {
-        console.log('❌ Typing blocked - no conversation or socket:', { 
-            hasConversation: !!currentConversation, 
-            hasSocket: !!socket 
-        });
-        return;
-    }
-    
-    console.log('⌨️ Typing detected, sending indicator...');
-    
-    // Clear existing timeout
-    if (typingTimeout) {
-        clearTimeout(typingTimeout);
-    }
-    
-    // Send typing indicator
-    const typingData = {
-        receiverId: currentConversation.userId,
-        senderId: currentUser.id,
-        senderName: `${currentUser.firstName} ${currentUser.lastName}`,
-        isTyping: true
-    };
-    
-    console.log('📤 Sending typing indicator via Socket.IO:', typingData);
-    socket.emit('typing', typingData);
-    
-    console.log('✅ Typing indicator sent');
-    
-    // Set timeout to stop typing indicator
-    typingTimeout = setTimeout(() => {
-        if (socket) {
-            console.log('⏰ Stopping typing indicator');
-            const stopTypingData = {
-                receiverId: currentConversation.userId,
-                senderId: currentUser.id,
-                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
-                isTyping: false
-            };
-            
-            console.log('📤 Sending stop typing indicator via Socket.IO:', stopTypingData);
-            socket.emit('typing', stopTypingData);
-        }
-    }, 1000);
-}
-
-// Show typing indicator
-function showTypingIndicator(data) {
-    console.log('⌨️ showTypingIndicator called with:', data);
-    console.log('Current conversation:', currentConversation);
-    console.log('Data sender ID:', data.senderId);
-    console.log('Current conversation user ID:', currentConversation?.userId);
-    
-    if (!currentConversation) {
-        console.log('❌ No current conversation, ignoring typing indicator');
-        return;
-    }
-    
-    if (data.senderId !== currentConversation.userId) {
-        console.log('❌ Typing not from current conversation user, ignoring');
-        return;
-    }
-    
-    console.log('✅ Processing typing indicator...');
-    
-    // Remove existing typing indicator
-    const existingIndicator = document.querySelector('.typing-indicator');
-    if (existingIndicator) {
-        existingIndicator.remove();
-    }
-    
-    if (data.isTyping) {
-        console.log('✅ Showing typing indicator');
-        const indicator = document.createElement('div');
-        indicator.className = 'typing-indicator';
-        indicator.innerHTML = `
-            <div class="typing-dots">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-            <span class="typing-text">${data.senderName} is typing...</span>
-        `;
-        chatMessages.appendChild(indicator);
-        scrollToBottom();
-    } else {
-        console.log('✅ Hiding typing indicator');
-    }
-}
-
-// Get message status icon
-function getMessageStatusIcon(status) {
-    const icons = {
-        'sending': '<i class="fas fa-clock" style="color: #94a3b8;" title="Sending..."></i>',
-        'sent': '<i class="fas fa-check" style="color: #94a3b8;" title="Sent"></i>',
-        'delivered': '<i class="fas fa-check-double" style="color: #3b82f6;" title="Delivered"></i>',
-        'read': '<i class="fas fa-check-double" style="color: #10b981;" title="Read"></i>',
-        'failed': '<i class="fas fa-exclamation-triangle" style="color: #ef4444;" title="Failed to send"></i>'
-    };
-    return icons[status] || icons['sent'];
-}
-
-// Update message status
-function updateMessageStatus(messageId, status) {
-    const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
-    if (messageElement) {
-        const statusElement = messageElement.querySelector('.message-status');
-        if (statusElement) {
-            statusElement.innerHTML = getMessageStatusIcon(status);
-        }
-    }
-}
-
-// Handle new message from Socket.IO
-function handleNewMessage(data) {
-    console.log('📨 handleNewMessage called with:', data);
-    console.log('Current conversation:', currentConversation);
-    console.log('Message sender ID:', data.senderId);
-    console.log('Current conversation user ID:', currentConversation?.userId);
-    
-    if (!currentConversation) {
-        console.log('❌ No current conversation, ignoring message');
-        return;
-    }
-    
-    if (data.senderId !== currentConversation.userId) {
-        console.log('❌ Message not from current conversation user, ignoring');
-        return;
-    }
-    
-    console.log('✅ Processing new message...');
-    
-    // Create and add message
-    const messageElement = createMessageElement({
-        id: data.messageId || 'temp_' + Date.now(),
-        senderId: data.senderId,
-        message: data.message,
-        createdAt: data.timestamp,
-        sender: {
-            firstName: data.senderName.split(' ')[0],
-            lastName: data.senderName.split(' ')[1] || ''
-        },
-        status: data.status || 'delivered'
-    });
-    
-    chatMessages.appendChild(messageElement);
-    scrollToBottom();
-    
-    console.log('✅ Message added to chat');
-    
-    // Update conversation list
-    updateConversationLastMessage(data.message);
-    
-    // Mark as read if conversation is active
-    markMessagesAsRead(data.senderId);
-    
-    // Send read receipt
-    if (socket) {
-        socket.emit('messageRead', {
-            senderId: data.senderId,
-            receiverId: currentUser.id,
-            messageIds: [data.messageId]
-        });
-        console.log('✅ Read receipt sent');
-    }
-}
-
-// Update conversation last message
-function updateConversationLastMessage(message) {
-    if (!currentConversation) return;
-    
-    const conversationElement = document.querySelector(`[data-user-id="${currentConversation.userId}"]`);
-    if (conversationElement) {
-        const lastMessageElement = conversationElement.querySelector('.conversation-last-message');
-        if (lastMessageElement) {
-            lastMessageElement.textContent = message;
-        }
-        
-        const timeElement = conversationElement.querySelector('.conversation-time');
-        if (timeElement) {
-            timeElement.textContent = formatTime(new Date());
-        }
-        
-        // Move conversation to top of list
-        const conversationsList = document.getElementById('conversationsList');
-        if (conversationsList && conversationElement.parentNode === conversationsList) {
-            conversationsList.insertBefore(conversationElement, conversationsList.firstChild);
-        }
-    }
-}
-
-// Mark messages as read
-async function markMessagesAsRead(senderId) {
-    try {
-        const token = localStorage.getItem('authToken');
-        
-        // Get all unread message IDs for this conversation
-        const unreadMessages = document.querySelectorAll(`[data-message-id]:not(.sent) .message-status`);
-        const messageIds = [];
-        
-        // Find unread messages from this sender
-        const messages = document.querySelectorAll('.message:not(.sent)');
-        messages.forEach(message => {
-            const messageId = message.dataset.messageId;
-            if (messageId && !messageId.startsWith('temp_')) {
-                messageIds.push(parseInt(messageId));
-            }
-        });
-        
-        if (messageIds.length > 0) {
-            await fetch(`http://localhost:5000/api/chat/mark-read-bulk`, {
-                method: 'PUT',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    messageIds: messageIds,
-                    senderId: senderId
-                })
-            });
-        }
-        
-        // Update unread badge
-        const conversationElement = document.querySelector(`[data-user-id="${senderId}"]`);
-        if (conversationElement) {
-            const unreadBadge = conversationElement.querySelector('.unread-badge');
-            if (unreadBadge) {
-                unreadBadge.remove();
-            }
-        }
-        
-    } catch (error) {
-        console.error('Error marking messages as read:', error);
-    }
-}
-
-// Update message read status
-function updateMessageReadStatus(data) {
-    console.log('📖 Message read by:', data.receiverId);
-    
-    if (data.messageIds && Array.isArray(data.messageIds)) {
-        data.messageIds.forEach(messageId => {
-            updateMessageStatus(messageId, 'read');
-        });
-    }
-}
-
-// Handle conversation updates
-function handleConversationUpdate(data) {
-    // Update conversation list if needed
-    if (data.type === 'newMessage') {
-        // Find and update the conversation
-        const conversationElement = document.querySelector(`[data-user-id="${data.senderId}"]`);
-        if (conversationElement) {
-            const lastMessageElement = conversationElement.querySelector('.conversation-last-message');
-            if (lastMessageElement) {
-                lastMessageElement.textContent = data.message;
-            }
-            
-            const timeElement = conversationElement.querySelector('.conversation-time');
-            if (timeElement) {
-                timeElement.textContent = formatTime(new Date());
-            }
-            
-            // Move to top
-            const conversationsList = document.getElementById('conversationsList');
-            if (conversationsList) {
-                conversationsList.insertBefore(conversationElement, conversationsList.firstChild);
-            }
-        }
-    }
-}
-
-// Toggle mobile chat sidebar
-function toggleMobileChat() {
-    chatSidebar.classList.toggle('mobile-open');
-    
-    // Add/remove body scroll lock
-    if (chatSidebar.classList.contains('mobile-open')) {
-        document.body.style.overflow = 'hidden';
-    } else {
-        document.body.style.overflow = '';
-    }
-}
-
-// Close mobile sidebar when clicking outside
-function closeMobileSidebar() {
-    if (window.innerWidth <= 768 && chatSidebar.classList.contains('mobile-open')) {
-        chatSidebar.classList.remove('mobile-open');
-        document.body.style.overflow = '';
-    }
-}
-
-// Handle window resize
-function handleWindowResize() {
-    if (window.innerWidth > 768) {
-        chatSidebar.classList.remove('mobile-open');
-        document.body.style.overflow = '';
-    }
-}
-
-// Update mobile toggle button (removed badge functionality)
-function updateMobileToggleButton() {
-    // No longer adding conversation count badge
-    // Function kept for potential future use
-}
-
-// Auto-resize textarea
-function autoResizeTextarea() {
-    chatInput.style.height = 'auto';
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
-}
-
-// Scroll chat to bottom
-function scrollToBottom() {
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-// Check if we should auto-open a specific psychologist chat
-function checkAutoOpenPsychologist() {
-    const psychologistId = localStorage.getItem('openChatWithPsychologist');
-    if (psychologistId && currentUser.role === 'student') {
-        console.log('🎯 Auto-opening chat with psychologist:', psychologistId);
-        
-        // Clear the stored ID so it doesn't auto-open again
-        localStorage.removeItem('openChatWithPsychologist');
-        
-        // Wait for conversations to load, then auto-select the psychologist
-        setTimeout(() => {
-            const conversationElement = document.querySelector(`[data-user-id="${psychologistId}"]`);
-            if (conversationElement) {
-                console.log('✅ Found psychologist conversation, auto-selecting...');
-                conversationElement.click();
-            } else {
-                console.log('⚠️ Psychologist conversation not found, may need to wait longer');
-                // Try again after a longer delay
-                setTimeout(() => {
-                    const retryElement = document.querySelector(`[data-user-id="${psychologistId}"]`);
-                    if (retryElement) {
-                        console.log('✅ Found psychologist conversation on retry, auto-selecting...');
-                        retryElement.click();
-                    }
-                }, 1000);
-            }
-        }, 500); // Wait 500ms for conversations to load
-    }
-}
-
-// Utility functions
-function getInitials(firstName, lastName) {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-}
-
-function formatTime(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = (now - date) / (1000 * 60 * 60);
-    
-    if (diffInHours < 24) {
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } else if (diffInHours < 48) {
-        return 'Yesterday';
-    } else {
-        return date.toLocaleDateString();
-    }
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// Show message function
-function showMessage(message, type = 'info') {
-    // Create message element
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message-toast ${type}`;
-    messageDiv.innerHTML = `
-        <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
-        <span>${message}</span>
-    `;
-    
-    // Add to page
-    document.body.appendChild(messageDiv);
-    
-    // Show message
-    setTimeout(() => {
-        messageDiv.classList.add('show');
-    }, 100);
-    
-    // Hide message
-    setTimeout(() => {
-        messageDiv.classList.remove('show');
-        setTimeout(() => {
-            messageDiv.remove();
-        }, 300);
-    }, 3000);
-}
-
-// Update user online/offline status
-function updateUserStatus(userId, status) {
-    if (currentConversation && currentConversation.userId == userId) {
-        const statusElement = document.getElementById('chatContactStatus');
-        if (statusElement) {
-            statusElement.textContent = status === 'online' ? 'Online' : 'Offline';
-            statusElement.style.color = status === 'online' ? '#10b981' : '#6b7280';
-        }
-    }
-}
-
-// Show connection status
-function showConnectionStatus(message, type) {
-    // Remove existing status if any
-    const existingStatus = document.querySelector('.connection-status');
-    if (existingStatus) {
-        existingStatus.remove();
-    }
-    
-    // Create status element
-    const statusDiv = document.createElement('div');
-    statusDiv.className = `connection-status ${type}`;
-    statusDiv.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'wifi' : 'exclamation-triangle'}"></i>
-        <span>${message}</span>
-    `;
-    
-    // Add to chat header
-    const chatHeader = document.getElementById('chatMessagesHeader');
-    if (chatHeader) {
-        chatHeader.appendChild(statusDiv);
-        
-        // Auto-hide after 3 seconds for success messages
-        if (type === 'success') {
-            setTimeout(() => {
-                if (statusDiv.parentNode) {
-                    statusDiv.remove();
-                }
-            }, 3000);
-        }
-    }
-}
-
-// Go to dashboard function
-function goToDashboard() {
-    if (currentUser.role === 'student') {
-        window.location.href = 'student-dashboard.html';
-    } else if (currentUser.role === 'psychologist') {
-        window.location.href = 'psychologist-dashboard.html';
-    } else {
-        window.location.href = 'admin-dashboard.html';
-    }
-}
-
-// Load assessments function
-function loadAssessments() {
-    if (currentUser.role === 'student') {
-        window.location.href = 'student-dashboard.html#assessments';
-    } else if (currentUser.role === 'psychologist') {
-        window.location.href = 'psychologist-dashboard.html#assessments';
+        console.error('❌ Error sending message:', error);
     }
 }
 
 // Export functions for global access
-window.goToDashboard = goToDashboard;
-window.loadAssessments = loadAssessments;
-
-// Debug function to check chat state
-window.debugChatState = function() {
-    console.log('=== CHAT DEBUG STATE ===');
-    console.log('Current user:', currentUser);
-    console.log('Current conversation:', currentConversation);
-    console.log('Conversations:', conversations);
-    console.log('Socket connected:', socket ? socket.connected : 'No socket');
-    console.log('LocalStorage currentUser:', localStorage.getItem('currentUser'));
-    console.log('LocalStorage authToken:', localStorage.getItem('authToken') ? 'Exists' : 'Missing');
-    console.log('Page URL:', window.location.href);
-    console.log('Page loaded at:', new Date().toISOString());
-    console.log('=======================');
-};
-
-// Test function to simulate student login
-window.testStudentChat = function() {
-    const testStudent = {
-        id: 1,
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john.doe@student.com',
-        role: 'student'
-    };
-    
-    localStorage.setItem('currentUser', JSON.stringify(testStudent));
-    localStorage.setItem('authToken', 'test-token-123');
-    
-    console.log('Test student data set:', testStudent);
-    showMessage('Test student login set! Refresh the page to test.', 'success');
-};
-
-// Debug function to check localStorage
-window.debugLocalStorage = function() {
-    console.log('=== LocalStorage Debug ===');
-    console.log('currentUser:', localStorage.getItem('currentUser'));
-    console.log('authToken:', localStorage.getItem('authToken'));
-    
-    try {
-        const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-        console.log('Parsed user:', user);
-        console.log('User ID:', user.id);
-        console.log('User role:', user.role);
-        console.log('User name:', user.firstName, user.lastName);
-    } catch (e) {
-        console.error('Error parsing user:', e);
-    }
-    
-    console.log('========================');
-};
+window.sendMessage = sendMessage;
+window.selectConversation = selectConversation;

@@ -406,10 +406,33 @@
     position: fixed;
     top: 20px;
     right: 20px;
-    z-index: 1000;
-    animation: slideIn 0.3s ease;
+    z-index: 10000;
+    animation: slideInFromRight 0.3s ease-out;
     max-width: 300px;
     word-wrap: break-word;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    padding: 15px 20px;
+    color: white;
+    font-weight: 500;
+    box-sizing: border-box;
+}
+
+.notification-toast.success {
+    background-color: #28a745;
+}
+
+.notification-toast.error {
+    background-color: #dc3545;
+}
+
+.notification-toast.warning {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.notification-toast.info {
+    background-color: #17a2b8;
 }
 
 /* Animations */
@@ -470,6 +493,14 @@
         min-width: auto;
         max-width: none;
     }
+    
+    .notification-toast {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+        width: calc(100% - 20px);
+    }
 }
 
 @media (max-width: 480px) {
@@ -507,6 +538,14 @@
         font-size: 0.8rem;
         top: 0.2rem;
         right: 0.2rem;
+    }
+    
+    .notification-toast {
+        top: 5px;
+        right: 5px;
+        left: 5px;
+        max-width: none;
+        width: calc(100% - 10px);
     }
 }
 

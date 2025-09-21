@@ -316,6 +316,153 @@ router.get('/patients', authenticateToken, requirePsychologist, async (req, res)
     }
 });
 
+// Get patients with risk assessment based on last 3 reviewed assessments
+router.get('/patients-with-risk', authenticateToken, requirePsychologist, async (req, res) => {
+    try {
+        const psychologistId = req.user.id;
+        
+        // Get all patients for this psychologist
+        const patients = await PsychologistPatient.findAll({
+            where: { psychologistId },
+            include: [{
+                model: User,
+                as: 'student',
+                attributes: ['id', 'firstName', 'lastName', 'email', 'studentId', 'institution']
+            }]
+        });
+
+        // For each patient, get their last 3 reviewed assessments
+        const patientsWithRisk = await Promise.all(patients.map(async (patient) => {
+            const studentId = patient.student.id;
+            
+            // Get last 3 completed assessments that have been reviewed
+            const lastAssessments = await Assessment.findAll({
+                where: { 
+                    studentId,
+                    status: 'completed'
+                },
+                include: [{
+                    model: AssessmentReview,
+                    as: 'review',
+                    where: { psychologistId }, // Only reviews by this psychologist
+                    required: true, // Only assessments that have been reviewed
+                    attributes: ['overallRiskLevel', 'riskScore', 'reviewedAt', 'isUrgent']
+                }],
+                order: [['completedAt', 'DESC']],
+                limit: 3
+            });
+
+            // Calculate risk level based on last 3 assessments
+            const calculatedRisk = calculatePatientRiskLevel(lastAssessments);
+            
+            return {
+                ...patient.student.dataValues,
+                latestRiskLevel: calculatedRisk.riskLevel,
+                riskScore: calculatedRisk.riskScore,
+                riskTrend: calculatedRisk.trend,
+                lastAssessmentDate: lastAssessments.length > 0 ? lastAssessments[0].completedAt : null,
+                assessmentCount: lastAssessments.length,
+                isUrgent: calculatedRisk.isUrgent,
+                riskDetails: calculatedRisk.details
+            };
+        }));
+
+        res.json({
+            success: true,
+            patients: patientsWithRisk
+        });
+    } catch (error) {
+        console.error('Error fetching patients with risk assessment:', error);
+        res.status(500).json({ 
+            success: false,
+            error: 'Failed to fetch patients with risk assessment',
+            details: error.message
+        });
+    }
+});
+
+// Calculate patient risk level based on last 3 assessments
+function calculatePatientRiskLevel(assessments) {
+    if (assessments.length === 0) {
+        return {
+            riskLevel: 'unknown',
+            riskScore: 0,
+            trend: 'stable',
+            isUrgent: false,
+            details: 'No reviewed assessments available'
+        };
+    }
+
+    // Risk level weights (higher number = higher risk)
+    const riskWeights = {
+        'no_risk': 0,
+        'low': 1,
+        'moderate': 2,
+        'high': 3,
+        'critical': 4
+    };
+
+    // Calculate weighted average risk
+    let totalWeight = 0;
+    let weightedSum = 0;
+    let urgentCount = 0;
+    let riskLevels = [];
+
+    assessments.forEach((assessment, index) => {
+        const riskLevel = assessment.review.overallRiskLevel || 'low';
+        const weight = assessments.length - index; // More recent assessments have higher weight
+        const riskWeight = riskWeights[riskLevel] || 1;
+        
+        totalWeight += weight;
+        weightedSum += riskWeight * weight;
+        riskLevels.push(riskLevel);
+        
+        if (assessment.review.isUrgent) {
+            urgentCount++;
+        }
+    });
+
+    const averageRiskWeight = totalWeight > 0 ? weightedSum / totalWeight : 1;
+    
+    // Determine risk level based on weighted average
+    let calculatedRiskLevel = 'low';
+    if (averageRiskWeight >= 3.5) {
+        calculatedRiskLevel = 'critical';
+    } else if (averageRiskWeight >= 2.5) {
+        calculatedRiskLevel = 'high';
+    } else if (averageRiskWeight >= 1.5) {
+        calculatedRiskLevel = 'moderate';
+    } else if (averageRiskWeight >= 0.5) {
+        calculatedRiskLevel = 'low';
+    } else {
+        calculatedRiskLevel = 'no_risk';
+    }
+
+    // Calculate trend
+    let trend = 'stable';
+    if (assessments.length >= 2) {
+        const recent = riskWeights[riskLevels[0]] || 1;
+        const previous = riskWeights[riskLevels[1]] || 1;
+        
+        if (recent > previous) {
+            trend = 'increasing';
+        } else if (recent < previous) {
+            trend = 'decreasing';
+        }
+    }
+
+    // Calculate risk score (0-100, higher = more risk)
+    const riskScore = Math.round(averageRiskWeight * 25); // Scale to 0-100
+
+    return {
+        riskLevel: calculatedRiskLevel,
+        riskScore: Math.min(riskScore, 100),
+        trend: trend,
+        isUrgent: urgentCount > 0,
+        details: `Based on ${assessments.length} recent assessment${assessments.length > 1 ? 's' : ''}`
+    };
+}
+
 // Create a new assessment
 router.post('/create', authenticateToken, requirePsychologist, async (req, res) => {
     try {

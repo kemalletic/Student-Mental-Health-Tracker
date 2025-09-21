@@ -412,20 +412,56 @@ function saveDraft() {
 
 // Show notification
 function showNotification(message, type = 'info') {
+    // Remove any existing notifications to prevent overlap
+    const existingNotifications = document.querySelectorAll('.notification-toast');
+    existingNotifications.forEach(notif => notif.remove());
+    
     // Create notification element
     const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
+    notification.className = `notification-toast notification-${type}`;
+    
+    // Calculate viewport dimensions
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    // Determine positioning based on screen size
+    let topPosition = '20px';
+    let rightPosition = '20px';
+    let leftPosition = 'auto';
+    let maxWidth = '300px';
+    let width = 'auto';
+    
+    // Mobile responsive adjustments
+    if (viewportWidth <= 768) {
+        topPosition = '10px';
+        rightPosition = '10px';
+        leftPosition = '10px';
+        maxWidth = 'none';
+        width = 'calc(100% - 20px)';
+    } else if (viewportWidth <= 480) {
+        topPosition = '5px';
+        rightPosition = '5px';
+        leftPosition = '5px';
+        maxWidth = 'none';
+        width = 'calc(100% - 10px)';
+    }
+    
     notification.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
+        top: ${topPosition};
+        right: ${rightPosition};
+        left: ${leftPosition};
+        width: ${width};
+        max-width: ${maxWidth};
         padding: 15px 20px;
-        border-radius: 5px;
+        border-radius: 8px;
         color: white;
         font-weight: 500;
-        z-index: 1000;
-        max-width: 300px;
+        z-index: 10000;
         word-wrap: break-word;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        animation: slideInFromRight 0.3s ease-out;
+        box-sizing: border-box;
     `;
     
     // Set background color based on type
@@ -447,9 +483,33 @@ function showNotification(message, type = 'info') {
     notification.textContent = message;
     document.body.appendChild(notification);
     
+    // Add animation styles if not already present
+    if (!document.querySelector('#notification-animation-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-animation-styles';
+        style.textContent = `
+            @keyframes slideInFromRight {
+                from { 
+                    transform: translateX(100%); 
+                    opacity: 0; 
+                }
+                to { 
+                    transform: translateX(0); 
+                    opacity: 1; 
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
     // Remove notification after 5 seconds
     setTimeout(() => {
-        notification.remove();
+        if (notification.parentNode) {
+            notification.style.animation = 'slideInFromRight 0.3s ease-out reverse';
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }
     }, 5000);
 }
 

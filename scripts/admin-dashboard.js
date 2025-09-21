@@ -814,10 +814,6 @@ function showAnalytics() {
     alert('Detailed analytics view will be implemented');
 }
 
-function showSystemSettings() {
-    alert('System settings panel will be implemented');
-}
-
 function showDetailedAnalytics() {
     alert('Detailed analytics will be implemented');
 }

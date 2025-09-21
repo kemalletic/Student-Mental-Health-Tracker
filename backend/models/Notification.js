@@ -16,7 +16,7 @@ const Notification = sequelize.define('Notification', {
         }
     },
     type: {
-        type: DataTypes.ENUM('assessment_assigned', 'assessment_completed', 'high_risk_assessment', 'appointment_scheduled', 'appointment_confirmed', 'appointment_cancelled', 'appointment_updated', 'call_request', 'call_response', 'call_cancelled', 'meeting_link', 'general'),
+        type: DataTypes.ENUM('assessment_assigned', 'assessment_completed', 'high_risk_assessment', 'appointment_scheduled', 'appointment_confirmed', 'appointment_cancelled', 'appointment_completed', 'appointment_updated', 'appointment_rescheduled', 'call_request', 'call_response', 'call_cancelled', 'meeting_link', 'general'),
         allowNull: false
     },
     title: {

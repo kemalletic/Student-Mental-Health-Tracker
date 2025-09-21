@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Frontend Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Chat Frontend Test</h1>
+        
+        <div class="test-section">
+            <h3>1. Authentication Test</h3>
+            <button class="test-button" onclick="testAuthentication()">Test Authentication</button>
+            <div id="authStatus" class="status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. WebSocket Connection Test</h3>
+            <button class="test-button" onclick="testWebSocket()">Test WebSocket</button>
+            <div id="wsStatus" class="status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. API Connection Test</h3>
+            <button class="test-button" onclick="testAPI()">Test API</button>
+            <div id="apiStatus" class="status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. Conversations Test</h3>
+            <button class="test-button" onclick="testConversations()">Test Conversations</button>
+            <div id="convStatus" class="status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>5. Create Test User</h3>
+            <button class="test-button" onclick="createTestUser()">Create Test Student</button>
+            <button class="test-button" onclick="createTestPsychologist()">Create Test Psychologist</button>
+            <div id="userStatus" class="status"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Console Log</h3>
+            <div id="consoleLog" class="log"></div>
+            <button class="test-button" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let socket = null;
+        let testUser = null;
+        
+        // Override console.log to capture logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function logToPage(message, type = 'log') {
+            const logDiv = document.getElementById('consoleLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '📝';
+            logDiv.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToPage(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToPage(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            logToPage(args.join(' '), 'warn');
+        };
+        
+        function clearLog() {
+            document.getElementById('consoleLog').textContent = '';
+        }
+        
+        function updateStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+        
+        async function testAuthentication() {
+            console.log('=== TESTING AUTHENTICATION ===');
+            
+            const storedUser = localStorage.getItem('currentUser');
+            const authToken = localStorage.getItem('authToken');
+            
+            console.log('Stored user:', storedUser);
+            console.log('Auth token exists:', !!authToken);
+            
+            if (!storedUser) {
+                updateStatus('authStatus', '❌ No user data found in localStorage', 'error');
+                return;
+            }
+            
+            try {
+                const user = JSON.parse(storedUser);
+                console.log('Parsed user:', user);
+                
+                if (!user.id || !user.role) {
+                    updateStatus('authStatus', '❌ Invalid user data - missing id or role', 'error');
+                    return;
+                }
+                
+                updateStatus('authStatus', `✅ User authenticated: ${user.firstName} ${user.lastName} (${user.role})`, 'success');
+                testUser = user;
+            } catch (error) {
+                console.error('Error parsing user data:', error);
+                updateStatus('authStatus', '❌ Error parsing user data', 'error');
+            }
+        }
+        
+        async function testWebSocket() {
+            console.log('=== TESTING WEBSOCKET CONNECTION ===');
+            
+            try {
+                socket = io('http://localhost:5000');
+                
+                socket.on('connect', () => {
+                    console.log('✅ WebSocket connected');
+                    updateStatus('wsStatus', '✅ WebSocket connected successfully', 'success');
+                });
+                
+                socket.on('connect_error', (error) => {
+                    console.error('❌ WebSocket connection error:', error);
+                    updateStatus('wsStatus', '❌ WebSocket connection failed', 'error');
+                });
+                
+                socket.on('disconnect', (reason) => {
+                    console.log('❌ WebSocket disconnected:', reason);
+                    updateStatus('wsStatus', '❌ WebSocket disconnected', 'error');
+                });
+                
+                // Test basic communication
+                socket.emit('testEvent', { message: 'Hello from test page' });
+                
+                socket.on('testResponse', (data) => {
+                    console.log('✅ Test response received:', data);
+                });
+                
+            } catch (error) {
+                console.error('Error initializing WebSocket:', error);
+                updateStatus('wsStatus', '❌ Error initializing WebSocket', 'error');
+            }
+        }
+        
+        async function testAPI() {
+            console.log('=== TESTING API CONNECTION ===');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/health');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ API health check:', data);
+                updateStatus('apiStatus', `✅ API connected - ${data.connectedUsers} users online`, 'success');
+            } catch (error) {
+                console.error('❌ API connection failed:', error);
+                updateStatus('apiStatus', '❌ API connection failed', 'error');
+            }
+        }
+        
+        async function testConversations() {
+            console.log('=== TESTING CONVERSATIONS ===');
+            
+            if (!testUser) {
+                updateStatus('convStatus', '❌ No authenticated user - run authentication test first', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+                updateStatus('convStatus', '❌ No auth token found', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/chat/conversations', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Conversations loaded:', data.conversations);
+                updateStatus('convStatus', `✅ Found ${data.conversations.length} conversations`, 'success');
+            } catch (error) {
+                console.error('❌ Error loading conversations:', error);
+                updateStatus('convStatus', '❌ Error loading conversations', 'error');
+            }
+        }
+        
+        function createTestUser() {
+            console.log('=== CREATING TEST STUDENT ===');
+            
+            const testStudent = {
+                id: 1,
+                firstName: 'John',
+                lastName: 'Doe',
+                email: 'john.doe@student.com',
+                role: 'student'
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(testStudent));
+            localStorage.setItem('authToken', 'test-token-123');
+            
+            console.log('✅ Test student created:', testStudent);
+            updateStatus('userStatus', '✅ Test student created and logged in', 'success');
+            testUser = testStudent;
+        }
+        
+        function createTestPsychologist() {
+            console.log('=== CREATING TEST PSYCHOLOGIST ===');
+            
+            const testPsychologist = {
+                id: 2,
+                firstName: 'Dr. Jane',
+                lastName: 'Smith',
+                email: 'jane.smith@psychologist.com',
+                role: 'psychologist'
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(testPsychologist));
+            localStorage.setItem('authToken', 'test-token-456');
+            
+            console.log('✅ Test psychologist created:', testPsychologist);
+            updateStatus('userStatus', '✅ Test psychologist created and logged in', 'success');
+            testUser = testPsychologist;
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            console.log('🚀 Chat Frontend Test Page Loaded');
+            console.log('Click the test buttons to diagnose issues');
+        });
+    </script>
+</body>
+</html>

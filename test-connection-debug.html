@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.connected { background: #d4edda; color: #155724; }
+        .status.disconnected { background: #f8d7da; color: #721c24; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Connection Debug Test</h1>
+        <p>This tests if both users can connect and if the receiver is found in connectedUsers.</p>
+        
+        <div>
+            <h3>👨‍🎓 Student (User 2)</h3>
+            <div id="studentStatus" class="status disconnected">Disconnected</div>
+            <button class="btn" onclick="connectStudent()">Connect Student</button>
+            <button class="btn" onclick="disconnectStudent()">Disconnect Student</button>
+        </div>
+        
+        <div>
+            <h3>👩‍⚕️ Psychologist (User 3)</h3>
+            <div id="psychologistStatus" class="status disconnected">Disconnected</div>
+            <button class="btn" onclick="connectPsychologist()">Connect Psychologist</button>
+            <button class="btn" onclick="disconnectPsychologist()">Disconnect Psychologist</button>
+        </div>
+        
+        <div>
+            <h3>📤 Send Test Message</h3>
+            <button class="btn" onclick="sendTestMessage()">Send Test Message (Student → Psychologist)</button>
+            <button class="btn" onclick="sendTestMessageReverse()">Send Test Message (Psychologist → Student)</button>
+        </div>
+        
+        <div>
+            <h3>Event Log</h3>
+            <div id="log" class="log"></div>
+            <button class="btn" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let studentSocket = null;
+        let psychologistSocket = null;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+        
+        function updateStatus(userType, status) {
+            const element = document.getElementById(userType + 'Status');
+            element.textContent = status;
+            element.className = `status ${status === 'Connected' ? 'connected' : 'disconnected'}`;
+        }
+        
+        function connectStudent() {
+            log('🔌 Connecting student...');
+            studentSocket = io('http://localhost:5000');
+            
+            studentSocket.on('connect', () => {
+                log('✅ Student connected');
+                updateStatus('student', 'Connected');
+                
+                const joinData = {
+                    userId: 2,
+                    userType: 'student',
+                    name: 'Tarik Coralic'
+                };
+                
+                log('📤 Student join data: ' + JSON.stringify(joinData));
+                studentSocket.emit('join', joinData);
+            });
+            
+            studentSocket.on('newMessage', (data) => {
+                log('📨 Student received newMessage: ' + JSON.stringify(data));
+            });
+            
+            studentSocket.on('messageNotification', (data) => {
+                log('🔔 Student received notification: ' + JSON.stringify(data));
+            });
+            
+            studentSocket.on('connect_error', (error) => {
+                log('❌ Student connection error: ' + error);
+                updateStatus('student', 'Connection Error');
+            });
+        }
+        
+        function connectPsychologist() {
+            log('🔌 Connecting psychologist...');
+            psychologistSocket = io('http://localhost:5000');
+            
+            psychologistSocket.on('connect', () => {
+                log('✅ Psychologist connected');
+                updateStatus('psychologist', 'Connected');
+                
+                const joinData = {
+                    userId: 3,
+                    userType: 'psychologist',
+                    name: 'Cokk Cok'
+                };
+                
+                log('📤 Psychologist join data: ' + JSON.stringify(joinData));
+                psychologistSocket.emit('join', joinData);
+            });
+            
+            psychologistSocket.on('newMessage', (data) => {
+                log('📨 Psychologist received newMessage: ' + JSON.stringify(data));
+            });
+            
+            psychologistSocket.on('messageNotification', (data) => {
+                log('🔔 Psychologist received notification: ' + JSON.stringify(data));
+            });
+            
+            psychologistSocket.on('connect_error', (error) => {
+                log('❌ Psychologist connection error: ' + error);
+                updateStatus('psychologist', 'Connection Error');
+            });
+        }
+        
+        function disconnectStudent() {
+            if (studentSocket) {
+                studentSocket.disconnect();
+                studentSocket = null;
+                updateStatus('student', 'Disconnected');
+                log('🔌 Student disconnected');
+            }
+        }
+        
+        function disconnectPsychologist() {
+            if (psychologistSocket) {
+                psychologistSocket.disconnect();
+                psychologistSocket = null;
+                updateStatus('psychologist', 'Disconnected');
+                log('🔌 Psychologist disconnected');
+            }
+        }
+        
+        function sendTestMessage() {
+            if (!studentSocket || !psychologistSocket) {
+                log('❌ Both users must be connected to send test message');
+                return;
+            }
+            
+            const messageData = {
+                receiverId: 3,
+                message: 'Test message from student at ' + new Date().toLocaleTimeString(),
+                senderId: 2,
+                senderName: 'Tarik Coralic',
+                messageId: 'test_' + Date.now()
+            };
+            
+            log('📤 Sending test message: ' + JSON.stringify(messageData));
+            studentSocket.emit('sendMessage', messageData);
+        }
+        
+        function sendTestMessageReverse() {
+            if (!studentSocket || !psychologistSocket) {
+                log('❌ Both users must be connected to send test message');
+                return;
+            }
+            
+            const messageData = {
+                receiverId: 2,
+                message: 'Test message from psychologist at ' + new Date().toLocaleTimeString(),
+                senderId: 3,
+                senderName: 'Cokk Cok',
+                messageId: 'test_' + Date.now()
+            };
+            
+            log('📤 Sending test message: ' + JSON.stringify(messageData));
+            psychologistSocket.emit('sendMessage', messageData);
+        }
+        
+        // Auto-connect on page load
+        window.addEventListener('load', () => {
+            log('🚀 Connection Debug Test Page Loaded');
+        });
+    </script>
+</body>
+</html>

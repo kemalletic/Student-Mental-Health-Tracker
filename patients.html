@@ -165,6 +165,17 @@
             border-radius: 50%;
         }
         
+        .risk-critical {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-color: #f5c6cb;
+            animation: pulse-critical 2s infinite;
+        }
+        
+        .risk-critical::before {
+            background: #dc3545;
+        }
+        
         .risk-high {
             background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
             color: #721c24;
@@ -193,6 +204,71 @@
         
         .risk-low::before {
             background: #28a745;
+        }
+        
+        .risk-no-risk {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+        
+        .risk-no-risk::before {
+            background: #17a2b8;
+        }
+        
+        .risk-unknown {
+            background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%);
+            color: #6c757d;
+            border-color: #d6d8db;
+        }
+        
+        .risk-unknown::before {
+            background: #6c757d;
+        }
+        
+        .risk-details {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+        
+        .urgent-badge {
+            background: #dc3545;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            animation: pulse-urgent 1.5s infinite;
+        }
+        
+        .trend-increasing {
+            color: #dc3545;
+            margin-left: 0.3rem;
+        }
+        
+        .trend-decreasing {
+            color: #28a745;
+            margin-left: 0.3rem;
+        }
+        
+        .trend-stable {
+            color: #6c757d;
+            margin-left: 0.3rem;
+        }
+        
+        @keyframes pulse-critical {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        @keyframes pulse-urgent {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
         }
         
         .patient-actions {
@@ -1842,13 +1918,42 @@
 
         async function loadPatients() {
             try {
-                const response = await fetch(`http://localhost:5000/api/auth/psychologist/${currentUser.id}/patients`);
+                // Try to load patients with risk assessment first
+                const response = await fetch('http://localhost:5000/api/assessments/patients-with-risk', {
+                    headers: {
+                        'Authorization': `Bearer ${btoa(JSON.stringify(currentUser))}`
+                    }
+                });
                 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        patients = data.patients;
+                        displayPatients(patients);
+                        return;
+                    }
                 }
                 
-                patients = await response.json();
+                // Fallback to basic patient loading
+                console.log('Falling back to basic patient loading...');
+                const fallbackResponse = await fetch(`http://localhost:5000/api/auth/psychologist/${currentUser.id}/patients`);
+                
+                if (!fallbackResponse.ok) {
+                    throw new Error(`HTTP error! status: ${fallbackResponse.status}`);
+                }
+                
+                const basicPatients = await fallbackResponse.json();
+                // Add default risk data for basic patients
+                patients = basicPatients.map(patient => ({
+                    ...patient,
+                    latestRiskLevel: 'unknown',
+                    riskScore: 0,
+                    riskTrend: 'stable',
+                    lastAssessmentDate: null,
+                    assessmentCount: 0,
+                    isUrgent: false,
+                    riskDetails: 'No assessment data available'
+                }));
                 displayPatients(patients);
                 
             } catch (error) {
@@ -1876,18 +1981,25 @@
             patientsGrid.style.display = 'grid';
             patientsGrid.innerHTML = patientsToShow.map(patient => {
                 const initials = `${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}`;
-                const riskClass = patient.latestRiskLevel === 'high' ? 'risk-high' : 
-                                patient.latestRiskLevel === 'moderate' ? 'risk-moderate' : 'risk-low';
+                const riskClass = getRiskClass(patient.latestRiskLevel);
+                const trendIcon = getTrendIcon(patient.riskTrend);
+                const urgentBadge = patient.isUrgent ? '<span class="urgent-badge">URGENT</span>' : '';
                 
                 return `
                     <div class="patient-card" data-patient-id="${patient.id}">
                         <div class="patient-header">
                             <div class="patient-avatar">${initials}</div>
                             <div class="patient-info">
-                                <h3>${patient.firstName} ${patient.lastName}</h3>
+                                <h3>${patient.firstName} ${patient.lastName} ${urgentBadge}</h3>
                                 <p>${patient.email}</p>
                                 <div class="risk-indicator ${riskClass}">
+                                    <i class="fas fa-circle"></i>
                                     ${patient.latestRiskLevel || 'Unknown'} Risk
+                                    ${patient.riskScore ? `(${patient.riskScore}%)` : ''}
+                                    ${trendIcon}
+                                </div>
+                                <div class="risk-details">
+                                    ${patient.riskDetails || 'No assessment data available'}
                                 </div>
                             </div>
                         </div>
@@ -1898,12 +2010,12 @@
                                 <div class="stat-label">Assessments</div>
                             </div>
                             <div class="stat-item">
-                                <div class="stat-value">${patient.highRiskCount || 0}</div>
-                                <div class="stat-label">High Risk</div>
+                                <div class="stat-value">${patient.lastAssessmentDate ? new Date(patient.lastAssessmentDate).toLocaleDateString() : 'N/A'}</div>
+                                <div class="stat-label">Last Assessment</div>
                             </div>
                             <div class="stat-item">
-                                <div class="stat-value">${patient.lastAssessmentDays || 'N/A'}</div>
-                                <div class="stat-label">Days Ago</div>
+                                <div class="stat-value">${patient.riskTrend || 'stable'}</div>
+                                <div class="stat-label">Trend</div>
                             </div>
                         </div>
                         
@@ -1947,6 +2059,38 @@
             document.getElementById('loading').style.display = 'none';
             document.getElementById('error').style.display = 'block';
             document.getElementById('errorMessage').textContent = message;
+        }
+
+        // Helper function to get risk class based on risk level
+        function getRiskClass(riskLevel) {
+            switch(riskLevel) {
+                case 'critical':
+                    return 'risk-critical';
+                case 'high':
+                    return 'risk-high';
+                case 'moderate':
+                    return 'risk-moderate';
+                case 'low':
+                    return 'risk-low';
+                case 'no_risk':
+                    return 'risk-no-risk';
+                default:
+                    return 'risk-unknown';
+            }
+        }
+
+        // Helper function to get trend icon based on trend
+        function getTrendIcon(trend) {
+            switch(trend) {
+                case 'increasing':
+                    return '<i class="fas fa-arrow-up trend-increasing"></i>';
+                case 'decreasing':
+                    return '<i class="fas fa-arrow-down trend-decreasing"></i>';
+                case 'stable':
+                    return '<i class="fas fa-minus trend-stable"></i>';
+                default:
+                    return '<i class="fas fa-minus trend-stable"></i>';
+            }
         }
 
         // Global variables for modals

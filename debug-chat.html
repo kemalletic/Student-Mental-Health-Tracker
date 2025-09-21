@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Chat - Real-time Messaging</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .debug-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.connected { background: #d4edda; color: #155724; }
+        .status.disconnected { background: #f8d7da; color: #721c24; }
+        .status.connecting { background: #d1ecf1; color: #0c5460; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-btn:hover {
+            background: #0056b3;
+        }
+        .test-btn.danger {
+            background: #dc3545;
+        }
+        .test-btn.danger:hover {
+            background: #c82333;
+        }
+        .messages {
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f9f9f9;
+        }
+        .message {
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+        }
+        .message.sent {
+            background: #007bff;
+            color: white;
+            text-align: right;
+        }
+        .message.received {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🐛 Debug Chat - Real-time Messaging</h1>
+        
+        <div class="debug-section">
+            <h3>Connection Status</h3>
+            <div id="connectionStatus" class="status disconnected">Disconnected</div>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="connectToChat()">Connect to Chat</button>
+                <button class="test-btn danger" onclick="disconnectFromChat()">Disconnect</button>
+                <button class="test-btn" onclick="testMessage()">Send Test Message</button>
+            </div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>User Information</h3>
+            <div id="userInfo">No user data</div>
+            <button class="test-btn" onclick="setTestUser()">Set Test User</button>
+        </div>
+        
+        <div class="debug-section">
+            <h3>Messages</h3>
+            <div id="messages" class="messages"></div>
+            <input type="text" id="messageInput" placeholder="Type a message..." style="width: 100%; padding: 10px; margin: 10px 0;">
+            <button class="test-btn" onclick="sendMessage()">Send Message</button>
+        </div>
+        
+        <div class="debug-section">
+            <h3>WebSocket Events Log</h3>
+            <div id="wsLog" class="log"></div>
+            <button class="test-btn" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let socket = null;
+        let currentUser = null;
+        
+        // Override console.log to capture logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function logToPage(message, type = 'log') {
+            const logDiv = document.getElementById('wsLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '📝';
+            logDiv.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToPage(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToPage(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            logToPage(args.join(' '), 'warn');
+        };
+        
+        function clearLog() {
+            document.getElementById('wsLog').textContent = '';
+        }
+        
+        function updateConnectionStatus(status) {
+            const element = document.getElementById('connectionStatus');
+            element.textContent = status;
+            element.className = `status ${status === 'Connected' ? 'connected' : status === 'Connecting...' ? 'connecting' : 'disconnected'}`;
+        }
+        
+        function addMessage(message, type = 'received') {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function setTestUser() {
+            currentUser = {
+                id: 2,
+                firstName: 'Tarik',
+                lastName: 'Coralic',
+                role: 'student'
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('authToken', 'test-token-123');
+            
+            document.getElementById('userInfo').innerHTML = `
+                <strong>User ID:</strong> ${currentUser.id}<br>
+                <strong>Name:</strong> ${currentUser.firstName} ${currentUser.lastName}<br>
+                <strong>Role:</strong> ${currentUser.role}
+            `;
+            
+            console.log('✅ Test user set:', currentUser);
+        }
+        
+        function connectToChat() {
+            if (socket) {
+                console.log('⚠️ Already connected, disconnecting first...');
+                socket.disconnect();
+            }
+            
+            console.log('🔌 Connecting to chat server...');
+            updateConnectionStatus('Connecting...');
+            
+            // Check if Socket.IO is available
+            if (typeof io === 'undefined') {
+                console.error('❌ Socket.IO library not loaded!');
+                updateConnectionStatus('Socket.IO not loaded');
+                return;
+            }
+            
+            socket = io('http://localhost:5000');
+            
+            // Connection events
+            socket.on('connect', () => {
+                console.log('✅ Connected to server');
+                console.log('Socket ID:', socket.id);
+                updateConnectionStatus('Connected');
+                
+                // Join as user
+                if (currentUser) {
+                    socket.emit('join', {
+                        userId: currentUser.id,
+                        userType: currentUser.role,
+                        name: `${currentUser.firstName} ${currentUser.lastName}`
+                    });
+                    console.log('📤 Join event sent for user:', currentUser.id);
+                } else {
+                    console.warn('⚠️ No current user set, cannot join');
+                }
+            });
+            
+            socket.on('connect_error', (error) => {
+                console.error('❌ Connection error:', error);
+                updateConnectionStatus('Connection Error');
+            });
+            
+            socket.on('disconnect', (reason) => {
+                console.log('❌ Disconnected:', reason);
+                updateConnectionStatus('Disconnected');
+            });
+            
+            // Chat events
+            socket.on('joined', (data) => {
+                console.log('✅ Joined successfully:', data);
+            });
+            
+            socket.on('newMessage', (data) => {
+                console.log('📨 NEW MESSAGE RECEIVED:', data);
+                addMessage(`${data.senderName}: ${data.message}`, 'received');
+            });
+            
+            socket.on('messageSent', (data) => {
+                console.log('✅ Message sent confirmation:', data);
+            });
+            
+            socket.on('userTyping', (data) => {
+                console.log('⌨️ Typing indicator:', data);
+            });
+            
+            socket.on('userStatusUpdate', (data) => {
+                console.log('👤 User status update:', data);
+            });
+            
+            socket.on('messageNotification', (data) => {
+                console.log('🔔 Message notification:', data);
+                addMessage(`NOTIFICATION: ${data.senderName}: ${data.message}`, 'received');
+            });
+            
+            // Test events
+            socket.on('testResponse', (data) => {
+                console.log('🧪 Test response:', data);
+            });
+            
+            socket.on('testMessage', (data) => {
+                console.log('🧪 Test message:', data);
+                addMessage(`TEST: ${data.message}`, 'received');
+            });
+            
+            // Log all events
+            socket.onAny((eventName, ...args) => {
+                console.log(`🔍 Event received: ${eventName}`, args);
+            });
+        }
+        
+        function disconnectFromChat() {
+            if (socket) {
+                console.log('🔌 Disconnecting...');
+                socket.disconnect();
+                socket = null;
+                updateConnectionStatus('Disconnected');
+            }
+        }
+        
+        function testMessage() {
+            if (!socket) {
+                console.log('❌ Not connected');
+                return;
+            }
+            
+            console.log('🧪 Sending test event...');
+            socket.emit('testEvent', { 
+                message: 'Hello from debug page', 
+                userId: currentUser?.id,
+                timestamp: new Date()
+            });
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) {
+                console.log('❌ No message to send');
+                return;
+            }
+            
+            if (!socket) {
+                console.log('❌ Not connected');
+                return;
+            }
+            
+            if (!currentUser) {
+                console.log('❌ No user set');
+                return;
+            }
+            
+            console.log('📤 Sending message:', message);
+            addMessage(`You: ${message}`, 'sent');
+            
+            // Send via Socket.IO
+            socket.emit('sendMessage', {
+                receiverId: 3, // Send to psychologist
+                message: message,
+                senderId: currentUser.id,
+                senderName: `${currentUser.firstName} ${currentUser.lastName}`,
+                messageId: 'debug_' + Date.now()
+            });
+            
+            input.value = '';
+        }
+        
+        // Allow Enter key to send messages
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // Auto-set test user on page load
+        window.addEventListener('load', () => {
+            console.log('🚀 Debug Chat Page Loaded');
+            setTestUser();
+        });
+    </script>
+</body>
+</html>

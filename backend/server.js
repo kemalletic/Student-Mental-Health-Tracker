@@ -81,6 +81,8 @@ app.use('/api/assessment-reviews', assessmentReviewRoutes);
 
 // WebSocket connection handling
 const connectedUsers = new Map(); // userId -> socket
+const userSessions = new Map(); // userId -> { socket, lastSeen, status }
+const typingUsers = new Map(); // userId -> { isTyping, lastTyping, targetUserId }
 
 // Helper function to update message status in database
 async function updateMessageStatus(messageId, status) {
@@ -89,6 +91,9 @@ async function updateMessageStatus(messageId, status) {
         const updateData = { status };
         if (status === 'delivered') {
             updateData.deliveredAt = new Date();
+        } else if (status === 'read') {
+            updateData.isRead = true;
+            updateData.readAt = new Date();
         }
         
         await Chat.update(updateData, {
@@ -97,6 +102,89 @@ async function updateMessageStatus(messageId, status) {
         console.log(`✅ Message ${messageId} status updated to ${status}`);
     } catch (error) {
         console.error('Error updating message status:', error);
+    }
+}
+
+// Helper function to broadcast user status updates
+function broadcastUserStatus(userId, status) {
+    const userSession = userSessions.get(userId);
+    if (!userSession) return;
+    
+    // Notify all connected users about status change
+    connectedUsers.forEach((socket, connectedUserId) => {
+        if (connectedUserId !== userId && socket.connected) {
+            socket.emit('userStatusUpdate', {
+                userId: userId,
+                status: status,
+                lastSeen: userSession.lastSeen,
+                timestamp: new Date()
+            });
+        }
+    });
+}
+
+// Helper function to handle typing indicators with debouncing
+function handleTypingIndicator(userId, targetUserId, isTyping) {
+    const typingKey = `${userId}_${targetUserId}`;
+    
+    if (isTyping) {
+        typingUsers.set(typingKey, {
+            isTyping: true,
+            lastTyping: new Date(),
+            targetUserId: targetUserId,
+            userId: userId
+        });
+        
+        // Clear typing indicator after 3 seconds of inactivity
+        setTimeout(() => {
+            const currentTyping = typingUsers.get(typingKey);
+            if (currentTyping && currentTyping.isTyping) {
+                typingUsers.delete(typingKey);
+                const targetSocket = connectedUsers.get(targetUserId);
+                if (targetSocket) {
+                    targetSocket.emit('userTyping', {
+                        senderId: userId,
+                        isTyping: false,
+                        timestamp: new Date()
+                    });
+                }
+            }
+        }, 3000);
+    } else {
+        typingUsers.delete(typingKey);
+    }
+}
+
+// Helper function to get online users
+function getOnlineUsers() {
+    const onlineUsers = [];
+    userSessions.forEach((session, userId) => {
+        if (session.status === 'online') {
+            onlineUsers.push({
+                userId: userId,
+                lastSeen: session.lastSeen,
+                status: session.status
+            });
+        }
+    });
+    return onlineUsers;
+}
+
+// Helper function to get unread message count
+async function getUnreadCount(userId, senderId) {
+    try {
+        const Chat = require('./models/Chat');
+        const count = await Chat.count({
+            where: {
+                senderId: senderId,
+                receiverId: userId,
+                isRead: false
+            }
+        });
+        return count;
+    } catch (error) {
+        console.error('Error getting unread count:', error);
+        return 0;
     }
 }
 
@@ -123,6 +211,27 @@ io.on('connection', (socket) => {
             }
         });
     });
+    
+    // Handle test newMessage event
+    socket.on('testNewMessage', (data) => {
+        console.log('🧪 Test newMessage event received:', data);
+        console.log('🔍 Sender socket ID:', socket.id);
+        console.log('🔍 Sender user ID:', socket.userId);
+        console.log('🔍 About to emit newMessage to socket:', socket.id);
+        
+        // Echo the newMessage event back to the sender
+        socket.emit('newMessage', data);
+        console.log('📤 Echoed newMessage event back to sender');
+        
+        // Also try emitting to the specific socket
+        console.log('🔍 Trying direct socket emit...');
+        socket.emit('newMessage', {
+            ...data,
+            timestamp: new Date(),
+            status: 'delivered'
+        });
+        console.log('📤 Direct socket emit completed');
+    });
 
     // User joins (student or psychologist)
     socket.on('join', (data) => {
@@ -131,10 +240,31 @@ io.on('connection', (socket) => {
         const { userId, userType, name, role } = data;
         console.log('🔍 Debug - Extracted values:', { userId, userType, name, role });
         console.log('Setting connected user with ID:', userId, 'Type:', typeof userId);
+        
+        // Store user session information
+        const userSession = {
+            socket: socket,
+            lastSeen: new Date(),
+            status: 'online',
+            userType: userType || role,
+            userName: name
+        };
+        
         connectedUsers.set(userId, socket);
+        userSessions.set(userId, userSession);
+        
         socket.userId = userId;
-        socket.userType = userType || role; // Use role as fallback if userType is missing
+        socket.userType = userType || role;
         socket.userName = name;
+        
+        console.log('✅ User added to connectedUsers:', {
+            userId: userId,
+            socketId: socket.id,
+            userType: userType || role,
+            userName: name,
+            totalConnected: connectedUsers.size
+        });
+        console.log('🔍 Current connected users:', Array.from(connectedUsers.keys()));
         
         // Join a room based on user type
         const actualUserType = userType || role;
@@ -146,8 +276,21 @@ io.on('connection', (socket) => {
         console.log('Connected users after join:', Array.from(connectedUsers.keys()));
         console.log('Socket joined rooms:', Array.from(socket.rooms));
         
+        // Broadcast user online status
+        broadcastUserStatus(userId, 'online');
+        
+        // Send online users list to the newly connected user
+        socket.emit('onlineUsers', getOnlineUsers());
+        
         // Notify the user they're connected
-        socket.emit('joined', { userId, userType, name });
+        socket.emit('joined', { 
+            userId, 
+            userType: actualUserType, 
+            name,
+            onlineUsers: getOnlineUsers().length
+        });
+        
+        console.log(`✅ User ${userId} (${name}) joined and is now online`);
     });
 
     // Handle room joining
@@ -217,26 +360,50 @@ io.on('connection', (socket) => {
         }
     });
 
-    // Handle chat messages
-    socket.on('sendMessage', (data) => {
-        const { receiverId, message, senderId, senderName, messageId } = data;
+    // Handle chat messages with enhanced real-time features
+    socket.on('sendMessage', async (data) => {
+        const { receiverId, message, senderId, senderName, messageId, messageType = 'text' } = data;
         const receiverSocket = connectedUsers.get(receiverId);
+        const senderSession = userSessions.get(senderId);
         
         console.log('📨 Real-time message:', { senderId, receiverId, message: message.substring(0, 50) + '...' });
         console.log('🔍 Connected users:', Array.from(connectedUsers.keys()));
+        console.log('🔍 Connected users details:', Array.from(connectedUsers.entries()).map(([id, socket]) => ({
+            id: id,
+            socketId: socket.id,
+            userId: socket.userId,
+            connected: socket.connected
+        })));
         console.log('🔍 Looking for receiver ID:', receiverId, 'Type:', typeof receiverId);
         console.log('🔍 Receiver socket found:', !!receiverSocket);
+        console.log('🔍 Receiver socket details:', receiverSocket ? {
+            id: receiverSocket.id,
+            userId: receiverSocket.userId,
+            connected: receiverSocket.connected
+        } : 'Not found');
         
-        if (receiverSocket) {
+        // Update sender's last seen
+        if (senderSession) {
+            senderSession.lastSeen = new Date();
+        }
+        
+        // Create message data with enhanced information
+        const messageData = {
+            senderId,
+            senderName,
+            receiverId,
+            message,
+            messageId,
+            messageType,
+            timestamp: new Date(),
+            status: receiverSocket ? 'delivered' : 'sent'
+        };
+        
+        if (receiverSocket && receiverSocket.connected) {
             console.log('📤 Emitting newMessage to receiver socket:', receiverSocket.id);
-            receiverSocket.emit('newMessage', {
-                senderId,
-                senderName,
-                message,
-                messageId,
-                timestamp: new Date(),
-                status: 'delivered'
-            });
+            console.log('📤 Receiver user ID:', receiverSocket.userId);
+            console.log('📤 Message data:', messageData);
+            receiverSocket.emit('newMessage', messageData);
             console.log('✅ Message delivered to receiver');
             
             // Emit conversation update to receiver
@@ -244,13 +411,25 @@ io.on('connection', (socket) => {
                 type: 'newMessage',
                 senderId,
                 message,
-                timestamp: new Date()
+                timestamp: new Date(),
+                unreadCount: await getUnreadCount(receiverId, senderId)
             });
             
             // Update message status to delivered in database
-            updateMessageStatus(messageId, 'delivered');
+            await updateMessageStatus(messageId, 'delivered');
+            
+            // Send notification to receiver if they're not in the chat
+            receiverSocket.emit('messageNotification', {
+                senderId,
+                senderName,
+                message: message.substring(0, 100) + (message.length > 100 ? '...' : ''),
+                timestamp: new Date(),
+                messageId
+            });
         } else {
             console.log('❌ Receiver not online, message will be delivered when they connect');
+            // Store message for later delivery
+            await updateMessageStatus(messageId, 'sent');
         }
         
         // Confirm message sent to sender
@@ -259,9 +438,20 @@ io.on('connection', (socket) => {
             timestamp: new Date(),
             status: receiverSocket ? 'delivered' : 'sent'
         });
+        
+        // Broadcast message activity to all connected users
+        connectedUsers.forEach((userSocket, userId) => {
+            if (userId !== senderId && userId !== receiverId && userSocket.connected) {
+                userSocket.emit('messageActivity', {
+                    senderId,
+                    receiverId,
+                    timestamp: new Date()
+                });
+            }
+        });
     });
 
-    // Handle typing indicators
+    // Handle typing indicators with enhanced debouncing
     socket.on('typing', (data) => {
         const { receiverId, senderId, senderName, isTyping } = data;
         const receiverSocket = connectedUsers.get(receiverId);
@@ -271,7 +461,10 @@ io.on('connection', (socket) => {
         console.log('🔍 Looking for receiver ID:', receiverId, 'Type:', typeof receiverId);
         console.log('🔍 Receiver socket found:', !!receiverSocket);
         
-        if (receiverSocket) {
+        // Handle typing indicator with debouncing
+        handleTypingIndicator(senderId, receiverId, isTyping);
+        
+        if (receiverSocket && receiverSocket.connected) {
             console.log('📤 Emitting userTyping to receiver socket:', receiverSocket.id);
             receiverSocket.emit('userTyping', {
                 senderId,
@@ -339,21 +532,144 @@ io.on('connection', (socket) => {
         }
     });
 
+    // Handle user status requests
+    socket.on('getUserStatus', (data) => {
+        const { userId } = data;
+        const userSession = userSessions.get(userId);
+        
+        if (userSession) {
+            socket.emit('userStatusResponse', {
+                userId: userId,
+                status: userSession.status,
+                lastSeen: userSession.lastSeen,
+                timestamp: new Date()
+            });
+        } else {
+            socket.emit('userStatusResponse', {
+                userId: userId,
+                status: 'offline',
+                lastSeen: null,
+                timestamp: new Date()
+            });
+        }
+    });
+
+    // Handle typing status requests
+    socket.on('getTypingStatus', (data) => {
+        const { userId, targetUserId } = data;
+        const typingKey = `${userId}_${targetUserId}`;
+        const typingData = typingUsers.get(typingKey);
+        
+        socket.emit('typingStatusResponse', {
+            userId: userId,
+            targetUserId: targetUserId,
+            isTyping: typingData ? typingData.isTyping : false,
+            timestamp: new Date()
+        });
+    });
+
+    // Handle message search requests
+    socket.on('searchMessages', async (data) => {
+        const { searchTerm, conversationId, limit = 50 } = data;
+        const userId = socket.userId;
+        
+        try {
+            const Chat = require('./models/Chat');
+            const User = require('./models/User');
+            
+            const messages = await Chat.findAll({
+                where: {
+                    [Op.or]: [
+                        { senderId: userId, receiverId: conversationId },
+                        { senderId: conversationId, receiverId: userId }
+                    ],
+                    message: {
+                        [Op.like]: `%${searchTerm}%`
+                    }
+                },
+                include: [{
+                    model: User,
+                    as: 'sender',
+                    attributes: ['id', 'firstName', 'lastName']
+                }],
+                order: [['createdAt', 'DESC']],
+                limit: limit
+            });
+            
+            socket.emit('searchResults', {
+                searchTerm,
+                conversationId,
+                messages: messages.reverse(), // Show oldest first
+                timestamp: new Date()
+            });
+        } catch (error) {
+            console.error('Error searching messages:', error);
+            socket.emit('searchError', {
+                message: 'Error searching messages',
+                timestamp: new Date()
+            });
+        }
+    });
+
+    // Handle message reactions
+    socket.on('messageReaction', (data) => {
+        const { messageId, reaction, senderId } = data;
+        const messageSenderSocket = connectedUsers.get(senderId);
+        
+        if (messageSenderSocket) {
+            messageSenderSocket.emit('messageReactionReceived', {
+                messageId,
+                reaction,
+                timestamp: new Date()
+            });
+        }
+    });
+
     // User disconnects
     socket.on('disconnect', () => {
         if (socket.userId) {
+            console.log(`👋 User ${socket.userId} (${socket.userName}) disconnected`);
+            
+            // Remove from connectedUsers
+            connectedUsers.delete(socket.userId);
+            console.log('🔍 Removed user from connectedUsers. Remaining users:', Array.from(connectedUsers.keys()));
+            
+            // Update user session status
+            const userSession = userSessions.get(socket.userId);
+            if (userSession) {
+                userSession.status = 'offline';
+                userSession.lastSeen = new Date();
+            }
+            
+            // Broadcast user offline status
+            broadcastUserStatus(socket.userId, 'offline');
+            
             // Notify connected students if a psychologist goes offline
             if (socket.userType === 'psychologist') {
                 // Find all students connected to this psychologist
                 connectedUsers.forEach((userSocket, userId) => {
-                    if (userSocket && userSocket.userType === 'student') {
-                        // You could add logic here to check if this student is assigned to this psychologist
-                        userSocket.emit('psychologistOffline', { psychologistId: socket.userId });
+                    if (userSocket && userSocket.userType === 'student' && userSocket.connected) {
+                        userSocket.emit('psychologistOffline', { 
+                            psychologistId: socket.userId,
+                            timestamp: new Date()
+                        });
                     }
                 });
             }
             
+            // Clean up typing indicators
+            const typingKeysToDelete = [];
+            typingUsers.forEach((typingData, key) => {
+                if (typingData.userId === socket.userId || typingData.targetUserId === socket.userId) {
+                    typingKeysToDelete.push(key);
+                }
+            });
+            typingKeysToDelete.forEach(key => typingUsers.delete(key));
+            
+            // Remove from connected users
             connectedUsers.delete(socket.userId);
+            
+            console.log(`✅ User ${socket.userId} cleanup completed`);
         }
     });
 });
@@ -363,7 +679,17 @@ app.get('/api/health', (req, res) => {
     res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
-        connectedUsers: connectedUsers.size
+        connectedUsers: connectedUsers.size,
+        onlineUsers: getOnlineUsers().length,
+        activeTyping: typingUsers.size,
+        features: {
+            realTimeMessaging: true,
+            typingIndicators: true,
+            readReceipts: true,
+            onlineStatus: true,
+            messageSearch: true,
+            messageReactions: true
+        }
     });
 });
 

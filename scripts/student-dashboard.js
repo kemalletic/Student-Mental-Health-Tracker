@@ -31,10 +31,33 @@ class StudentDashboard {
 
     checkAuth() {
         this.currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const token = localStorage.getItem('authToken');
         
-        if (!this.currentUser.id) {
-        console.log('No user found, redirecting to login');
-        window.location.href = 'login.html';
+        if (!this.currentUser.id || !token) {
+            console.log('No user or token found, redirecting to login');
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('authToken');
+            window.location.href = 'login.html';
+            return false;
+        }
+
+        // Verify token is valid (basic check)
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const currentTime = Date.now() / 1000;
+            
+            if (payload.exp < currentTime) {
+                console.log('Token expired, redirecting to login');
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('authToken');
+                window.location.href = 'login.html';
+                return false;
+            }
+        } catch (error) {
+            console.log('Invalid token, redirecting to login');
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('authToken');
+            window.location.href = 'login.html';
             return false;
         }
 
