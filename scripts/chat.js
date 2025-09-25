@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
     
+    // Initialize role-based navigation
+    initializeRoleBasedNavigation();
+    
     // Initialize chat
     initializeChat();
 });
@@ -63,6 +66,56 @@ function checkAuthentication() {
         console.error('❌ Error parsing user data:', error);
         return false;
     }
+}
+
+// Initialize role-based navigation
+function initializeRoleBasedNavigation() {
+    console.log('🔧 Initializing role-based navigation...');
+    
+    if (!currentUser) {
+        console.log('❌ No current user found for navigation');
+        return;
+    }
+    
+    // Update user name and role display
+    const userName = document.getElementById('userName');
+    const userRole = document.getElementById('userRole');
+    const mobileUserName = document.getElementById('mobileUserName');
+    const mobileUserRole = document.getElementById('mobileUserRole');
+    
+    if (userName) {
+        userName.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+    }
+    if (userRole) {
+        userRole.textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+    }
+    if (mobileUserName) {
+        mobileUserName.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+    }
+    if (mobileUserRole) {
+        mobileUserRole.textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+    }
+    
+    // Show/hide navigation based on role
+    const studentNavs = document.querySelectorAll('.student-nav');
+    const psychologistNavs = document.querySelectorAll('.psychologist-nav');
+    
+    if (currentUser.role === 'student') {
+        console.log('✅ Showing student navigation');
+        studentNavs.forEach(nav => nav.style.display = 'block');
+        psychologistNavs.forEach(nav => nav.style.display = 'none');
+    } else if (currentUser.role === 'psychologist') {
+        console.log('✅ Showing psychologist navigation');
+        studentNavs.forEach(nav => nav.style.display = 'none');
+        psychologistNavs.forEach(nav => nav.style.display = 'block');
+    } else {
+        console.log('❌ Unknown user role:', currentUser.role);
+        // Default to student navigation
+        studentNavs.forEach(nav => nav.style.display = 'block');
+        psychologistNavs.forEach(nav => nav.style.display = 'none');
+    }
+    
+    console.log('✅ Role-based navigation initialized');
 }
 
 // Initialize chat system

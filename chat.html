@@ -1434,20 +1434,21 @@
 
             </div>
             
-            <ul class="nav-links">
-                <li>
+            <ul class="nav-links" id="navLinks">
+                <!-- Student Navigation (default) -->
+                <li class="student-nav" style="display: none;">
                     <a href="student-dashboard.html">
                         <i class="fas fa-home"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="take-assessment.html">
                         <i class="fas fa-clipboard-check"></i>
                         <span>Take Assessment</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="my-psychologist.html">
                         <i class="fas fa-user-md"></i>
                         <span>My Psychologist</span>
@@ -1459,34 +1460,86 @@
                         <span>Chat</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="appointments.html">
                         <i class="fas fa-calendar-alt"></i>
                         <span>Appointments</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="progress.html">
                         <i class="fas fa-chart-line"></i>
                         <span>Progress</span>
                     </a>
                 </li>
-                <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
-                    </a>
-                </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Call</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="resources.html">
                         <i class="fas fa-book"></i>
                         <span>Resources</span>
+                    </a>
+                </li>
+                
+                <!-- Psychologist Navigation -->
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                
+                <!-- Common Navigation -->
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -1495,7 +1548,7 @@
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="userName">Loading...</h3>
-                        <p class="user-role">Student</p>
+                        <p class="user-role" id="userRole">Loading...</p>
                     </div>
                     <div class="user-actions">
                         <div class="notification-bell" id="notificationBell">
@@ -1541,26 +1594,28 @@
                 </button>
             </div>
             
-            <ul class="mobile-nav-links">
+            <ul class="mobile-nav-links" id="mobileNavLinks">
                 <li>
                     <a href="index.html">
                         <i class="fas fa-home"></i>
                         <span>Home</span>
                     </a>
                 </li>
-                <li>
+                
+                <!-- Student Mobile Navigation -->
+                <li class="student-nav" style="display: none;">
                     <a href="student-dashboard.html">
                         <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="take-assessment.html">
                         <i class="fas fa-clipboard-check"></i>
                         <span>Take Assessment</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="my-psychologist.html">
                         <i class="fas fa-user-md"></i>
                         <span>My Psychologist</span>
@@ -1572,34 +1627,86 @@
                         <span>Chat</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="appointments.html">
                         <i class="fas fa-calendar-alt"></i>
                         <span>Appointments</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="progress.html">
                         <i class="fas fa-chart-line"></i>
                         <span>Progress</span>
                     </a>
                 </li>
-                <li>
-                    <a href="user-profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>Profile</span>
-                    </a>
-                </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="external-video-call.html">
                         <i class="fas fa-video"></i>
                         <span>Video Call</span>
                     </a>
                 </li>
-                <li>
+                <li class="student-nav" style="display: none;">
                     <a href="resources.html">
                         <i class="fas fa-book"></i>
                         <span>Resources</span>
+                    </a>
+                </li>
+                
+                <!-- Psychologist Mobile Navigation -->
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="psychologist-dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="patients.html">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="add-patient.html">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Patient</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="create-assessment.html">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Create Assessment</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="review-assessments.html">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Assessments</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="psychologist-appointments.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="chat.html">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </a>
+                </li>
+                <li class="psychologist-nav" style="display: none;">
+                    <a href="external-video-call.html">
+                        <i class="fas fa-video"></i>
+                        <span>Video Calls</span>
+                    </a>
+                </li>
+                
+                <!-- Common Mobile Navigation -->
+                <li>
+                    <a href="user-profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
                     </a>
                 </li>
             </ul>
@@ -1608,7 +1715,7 @@
                 <div class="user-profile">
                     <div class="user-info">
                         <h3 class="user-name" id="mobileUserName">Loading...</h3>
-                        <p class="user-role" id="userRole">Student</p>
+                        <p class="user-role" id="mobileUserRole">Loading...</p>
                     </div>
                     <div class="user-actions">
                         
